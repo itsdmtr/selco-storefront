@@ -1,0 +1,83 @@
+{% extends "layouts/gallery.njk" %}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+{% from "partials/form-field.njk" import inputClasses %}
+{% set title = "Data demo" %}
+{% set prd = "PR-LOC-01/02/05/06/10/16/18/20, PR-PRC-01/03/04/06/11, PR-FUL-08, PR-XCT-10" %}
+{% set intro = "Fictional data from local Supabase via the data-access module. Sign in as a test persona, change the postcode, or simulate failures, and watch price and availability change." %}
+{% block head %}<script type="module" src="/js/data-demo.js"></script>{% endblock %}
+{% block content %}
+  <div x-data="initDataDemo" @data-retry.window="onRetry" class="space-y-6">
+    <form class="grid gap-4 rounded-lg border border-divider p-4 md:grid-cols-3" @submit.prevent="applyPostcode" aria-label="Demo controls">
+      <div>
+        <label for="persona" class="mb-1 block font-medium text-ink">Persona</label>
+        <select id="persona" class="{{ inputClasses() | trim }}" :value="persona" @change="onPersonaChange">
+          <option value="anonymous">Logged-out visitor</option>
+          <option value="diy">DIY homeowner</option>
+          <option value="trade">Trade builder (account pricing)</option>
+        </select>
+      </div>
+      <div>
+        <label for="demo-postcode" class="mb-1 block font-medium text-ink">Postcode</label>
+        <div class="flex gap-2">
+          <input id="demo-postcode" type="text" class="{{ inputClasses() | trim }} uppercase" autocomplete="postal-code" :value="postcode" @input="onPostcodeInput" aria-describedby="demo-postcode-hint" />
+          <button type="submit" class="{{ buttonClasses('primary') | trim }}">Set</button>
+        </div>
+        <p id="demo-postcode-hint" class="mt-1 text-sm text-ink-muted">Try ZY1 4AB, ZY3 1AA, ZY9 9ZZ (no delivery) or leave empty.</p>
+        <button type="button" class="{{ buttonClasses('ghost') | trim }} -ml-4 text-sm" @click="clearLocation">Browse without a location</button>
+      </div>
+      <fieldset>
+        <legend class="mb-1 font-medium text-ink">Simulate (PR-XCT-10)</legend>
+        {% for f in [['price-unavailable', 'Price unavailable', 'simPrice'], ['stock-unavailable', 'Stock unavailable', 'simStock'], ['slow', 'Slow responses (2.5 s)', 'simSlow']] %}
+          <div class="flex min-h-(--size-target-min) items-center gap-2">
+            <input id="sim-{{ f[0] }}" type="checkbox" class="size-6 accent-primary" data-flag="{{ f[0] }}" :checked="{{ f[2] }}" @change="toggleFlag" />
+            <label for="sim-{{ f[0] }}">{{ f[1] }}</label>
+          </div>
+        {% endfor %}
+      </fieldset>
+    </form>
+
+    <div class="space-y-1 rounded-md bg-surface p-3 text-sm" role="status" aria-live="polite">
+      <p><span class="font-bold">Customer:</span> <span x-text="customerText"></span></p>
+      <p><span class="font-bold">Location:</span> <span x-text="locationText"></span></p>
+      <p x-show="loading" class="inline-flex items-center gap-1.5 text-ink-muted">{{ icon('loader', 16, '', 'animate-spin') }} Loading…</p>
+    </div>
+
+    <p x-show="error" x-cloak class="flex items-start gap-2 rounded-md bg-error-subtle p-3 text-error" role="alert">{{ icon('alert-circle', 18, '', 'mt-0.5') }}<span x-text="error"></span></p>
+
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" :aria-busy="loading">
+      <template x-for="item in items" :key="item.key">
+        <li>
+          <article class="flex h-full flex-col gap-3 rounded-lg border border-divider bg-bg p-3">
+            <div class="relative overflow-hidden rounded-md bg-surface">
+              <svg viewBox="0 0 4 3" width="400" height="300" class="h-auto w-full text-divider" aria-hidden="true"><rect width="4" height="3" fill="currentColor"/></svg>
+              <p x-show="item.hasBadge" class="absolute top-2 left-2 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-on-primary" x-text="item.badge"></p>
+            </div>
+            <div>
+              <h2 class="text-base font-medium text-ink" x-text="item.name"></h2>
+              <p class="font-mono text-xs text-ink-muted">Item code <span x-text="item.sku"></span></p>
+            </div>
+            <div x-show="item.priceAvailable">
+              <p><span class="text-xl font-bold text-ink" x-text="item.priceMain"></span> <span class="text-sm" x-text="item.priceMainLabel"></span></p>
+              <p class="text-sm text-ink-muted" x-text="item.priceOther"></p>
+              <p class="text-sm text-ink-muted" x-show="item.altUom" x-text="item.altUom"></p>
+              <p class="text-sm" x-show="item.hasSaving"><span class="text-ink-muted" x-text="item.standardText"></span> <span class="font-bold text-price-saving" x-text="item.savingText"></span></p>
+              <p class="text-sm text-ink-muted" x-show="item.reason" x-text="item.reason"></p>
+              <p class="text-sm text-ink-muted" x-show="item.byMethod" x-text="item.byMethod"></p>
+            </div>
+            <p x-show="item.priceUnavailable" class="flex items-start gap-2 rounded-md bg-unavailable-subtle p-2 text-sm text-unavailable">{{ icon('cloud-off', 16, '', 'mt-0.5') }}<span>Price temporarily unavailable</span></p>
+            <div class="space-y-1 text-sm">
+              <p class="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 data-[status=in_stock]:bg-success-subtle data-[status=in_stock]:text-success data-[status=low]:bg-warning-subtle data-[status=low]:text-warning data-[status=out_of_stock]:bg-error-subtle data-[status=out_of_stock]:text-error data-[status=unavailable]:bg-unavailable-subtle data-[status=unavailable]:text-unavailable" :data-status="item.collectStatus">{{ icon('store', 16) }}<span class="font-medium">Collect:</span> <span x-text="item.collectText"></span></p>
+              <p class="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 data-[status=always_available]:bg-success-subtle data-[status=always_available]:text-success data-[status=in_stock]:bg-success-subtle data-[status=in_stock]:text-success data-[status=low]:bg-warning-subtle data-[status=low]:text-warning data-[status=out_of_stock]:bg-error-subtle data-[status=out_of_stock]:text-error data-[status=unavailable]:bg-unavailable-subtle data-[status=unavailable]:text-unavailable" :data-status="item.deliverStatus">{{ icon('truck', 16) }}<span class="font-medium">Delivery:</span> <span x-text="item.deliverText"></span></p>
+            </div>
+            <div class="mt-auto grid grid-cols-2 gap-2">
+              <button type="button" class="{{ buttonClasses('primary', true) | trim }}" :disabled="item.cannotCollect">Collect</button>
+              <button type="button" class="{{ buttonClasses('secondary', true) | trim }}" :disabled="item.cannotDeliver">Deliver</button>
+            </div>
+            <p x-show="item.blocked" class="text-sm text-unavailable">We can’t confirm price or stock right now, so this can’t be added yet.</p>
+          </article>
+        </li>
+      </template>
+    </ul>
+  </div>
+{% endblock %}

@@ -1,3 +1,8 @@
 packages:
   - design-system
   - prototype
+
+# Supply-chain hygiene: don't install versions published in the last day, and
+# only let packages we've reviewed run install scripts.
+allowBuilds:
+  simple-git-hooks: true

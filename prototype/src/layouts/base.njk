@@ -6,8 +6,9 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>{{ title }} – Selco prototype</title>
     <link rel="stylesheet" href="/css/main.css" />
-    <script type="module" src="/js/main.js"></script>
+    {# Page scripts register Alpine components, so they must load before main.js starts Alpine. #}
     {% block head %}{% endblock %}
+    <script type="module" src="/js/main.js"></script>
   </head>
   <body class="min-h-dvh bg-bg text-fg antialiased">
     <a href="#main" class="sr-only-focusable fixed top-2 left-2 z-(--z-toast) rounded-md bg-primary px-4 py-2 text-on-primary">Skip to content</a>

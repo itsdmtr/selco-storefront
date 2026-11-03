@@ -1,7 +1,7 @@
 {
   "name": "selco-storefront",
   "private": true,
-  "description": "Selco eCommerce storefront – design system, prototype (Layer A) and Hyvä theme (Layer B)",
+  "description": "Selco eCommerce storefront \u2013 design system, prototype (Layer A) and Hyv\u00e4 theme (Layer B)",
   "license": "UNLICENSED",
   "type": "module",
   "packageManager": "pnpm@12.10.1",
@@ -16,7 +16,7 @@
     "tokens:check": "pnpm --filter @selco/design-system check",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:a11y": "playwright test --project=chromium tests/e2e/a11y.spec.ts",
+    "test:a11y": "playwright test tests/e2e/a11y.spec.ts",
     "lhci": "lhci autorun",
     "lint": "eslint . && stylelint \"**/*.css\" && prettier --check .",
     "format": "prettier --write .",
@@ -28,7 +28,8 @@
     "magento:setup": "bash magento/bin/setup.sh",
     "magento:up": "cd magento && ddev start",
     "magento:down": "cd magento && ddev stop",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "lint:html": "eslint --no-warn-ignored prototype/dist"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged"
@@ -42,15 +43,28 @@
       "stylelint --fix",
       "prettier --write"
     ],
-    "*.{html,njk}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
     "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@eslint/js": "10.0.1",
+    "@html-eslint/eslint-plugin": "0.67.0",
+    "@html-eslint/parser": "0.67.0",
+    "@lhci/cli": "0.15.1",
+    "@playwright/test": "1.64.1",
+    "eslint": "10.14.0",
+    "globals": "17.14.0",
+    "lint-staged": "17.6.0",
+    "prettier": "3.9.10",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "simple-git-hooks": "2.14.0",
+    "stylelint": "17.16.0",
+    "stylelint-config-standard": "40.0.0",
+    "supabase": "3.0.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1",
     "vitest": "5.1.0"
   }
 }
