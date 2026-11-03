@@ -1,0 +1,24 @@
+{% from "partials/wireframe/wf.njk" import note %}
+{% from "partials/icon.njk" import icon %}
+{% macro breadcrumbs(items) %}
+  <nav aria-label="Breadcrumb" class="text-sm">
+    <ol class="flex flex-wrap items-center gap-1">
+      {% for b in items %}
+        <li class="flex items-center gap-1">{% if not loop.last %}<a href="#" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">{{ b }}</a>{{ icon('chevron-right', 12) }}{% else %}<span aria-current="page" class="text-ink-muted">{{ b }}</span>{% endif %}</li>
+      {% endfor %}
+    </ol>
+  </nav>
+{% endmacro %}
+
+{% macro locationBar(state = 'set') %}
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-border bg-surface px-3 py-2 text-sm">
+    {% if state == 'set' %}
+      <span class="inline-flex items-center gap-1.5">{{ icon('store', 16) }} Collect: <strong class="text-ink">Northgate Trade Centre</strong></span>
+      <span class="inline-flex items-center gap-1.5">{{ icon('truck', 16) }} Deliver: <strong class="text-ink">ZY1 4AB</strong></span>
+      <a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Change</a>
+    {% else %}
+      <span class="inline-flex items-center gap-1.5">{{ icon('info', 16) }} Showing prices and stock across all branches.</span>
+      <a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Enter your postcode</a>
+    {% endif %}
+  </div>
+{% endmacro %}

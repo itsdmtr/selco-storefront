@@ -1,0 +1,84 @@
+{% extends "layouts/wireframe.njk" %}
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill, region, phone %}
+{% from "partials/wireframe/basket-bits.njk" import line, summary %}
+{% from "partials/wireframe/products.njk" import cardSet %}
+{% from "partials/icon.njk" import icon %}
+{% set title = "7. Basket" %}
+{% set slug = "basket" %}
+{% set basketLabel = "5 · £229.19" %}
+{% block content %}
+<div class="space-y-8">
+  <div class="flex flex-wrap items-baseline justify-between gap-2"><h1 class="text-3xl font-bold">Basket <span class="text-xl font-regular text-ink-muted">(5 lines)</span></h1><span class="text-sm underline underline-offset-4">Continue shopping</span></div>
+
+  <div class="space-y-2">
+    <p class="flex flex-wrap items-center gap-2 rounded-md border border-border p-3 text-sm">{{ icon('user', 16) }} Trade customer? <strong>Sign in at checkout</strong> to see your account prices. Your basket is kept.</p>
+    {{ note('PR-CHK-02', 'No sign-in needed to build a basket; identification happens at checkout and the basket survives it.') }}
+    <p class="flex flex-wrap items-start gap-2 rounded-md bg-warning-subtle p-3 text-sm text-warning">{{ icon('alert', 16, '', 'mt-0.5') }}<span><strong>After signing in:</strong> 2 prices changed and your total went down by £4.20. Changed lines are marked.</span></p>
+    {{ note('PR-PRC-12', 'Shown only when sign-in changes prices; changed lines identified; total change stated.') }}
+  </div>
+
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
+    <div class="space-y-6">
+      {% call region('Collection group', 'PR-FUL-05 · PR-LOC-13 · PR-LOC-08', 'Grouped by how items reach the customer, with the branch stated. Stock re-checked here and changes explained.') %}
+        <section class="rounded-lg border border-border" aria-label="Collect from Northgate Trade Centre">
+          <header class="flex flex-wrap items-start justify-between gap-2 border-b border-divider bg-surface p-4">
+            <div><p class="flex items-center gap-2 font-bold text-ink">{{ icon('store', 18) }} Collect from Northgate Trade Centre</p><p class="text-sm">Ready within 1 hour of ordering (placeholder) · Open until 17:00</p></div>
+            <a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center text-sm underline underline-offset-4">Change branch</a>
+          </header>
+          <ul class="divide-y divide-divider">
+            {{ line('Sample cement 25 kg', 'TST-10001', 10, '£5.50', '£55.00', 'Multi-buy applied: −£6.25') }}
+            {{ line('Sample sharp sand 20 kg', 'TST-10002', 6, '£3.40', '£20.40', '', 'Only 6 available to collect, so we reduced this from 10.') }}
+            {{ line('Sample solvent cleaner 1 L', 'TST-10004', 1, '£8.99', '£8.99', '', 'Age-restricted: collection only, ID checked in branch.', true, '') }}
+          </ul>
+        </section>
+        <div class="flex flex-wrap gap-x-3">{{ note('PR-PRC-10', 'Promotion shown on the line it applies to, with its value.') }}{{ note('PR-FUL-06', '“Deliver instead” per line re-evaluates price and availability; explains if unavailable.') }}{{ note('PR-FUL-08', 'Restricted line can’t be moved to delivery.') }}</div>
+      {% endcall %}
+
+      {% call region('Delivery group', 'PR-FUL-04/05/07/10/13 · PR-CHK-05', 'Same product can appear in both groups as separate lines. Options within delivery with charges stated before choosing. Free-delivery threshold says what it measures.') %}
+        <section class="rounded-lg border border-border" aria-label="Delivery to ZY1 4AB">
+          <header class="space-y-3 border-b border-divider bg-surface p-4">
+            <div class="flex flex-wrap items-start justify-between gap-2"><div><p class="flex items-center gap-2 font-bold text-ink">{{ icon('truck', 18) }} Delivery to ZY1 4AB</p><p class="text-sm">From Riverside Depot · choose a date at checkout (not confirmed until dispatch)</p></div><a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center text-sm underline underline-offset-4">Change postcode</a></div>
+            <div class="grid gap-2 sm:grid-cols-2">
+              {% for o in [['Standard delivery', '£15.00 · from 2 working days', true], ['Option B (placeholder)', 'Charge and conditions shown here', false]] %}
+                <div class="rounded-md border p-3 text-sm {{ 'border-2 border-ink' if o[2] else 'border-border' }}"><p class="font-bold text-ink">{{ o[0] }}</p><p>{{ o[1] }}</p></div>
+              {% endfor %}
+            </div>
+            <div class="space-y-1 text-sm"><p>Spend <strong>£108.40</strong> more on <strong>delivery items</strong> for free delivery. Collection items don’t count.</p><div class="h-2 rounded-full bg-divider"><div class="h-2 w-5/12 rounded-full bg-ink-muted"></div></div></div>
+          </header>
+          <ul class="divide-y divide-divider">
+            {{ line('Sample cement 25 kg', 'TST-10001', 4, '£5.75', '£23.00', '', '', true, 'Collect instead') }}
+            {{ line('Sample C24 timber 4.8 m', 'TST-10005', 7, '£9.80', '£68.60', '', '', true, 'Collect instead') }}
+          </ul>
+        </section>
+      {% endcall %}
+
+      {% call region('Data unavailable variant', 'PR-XCT-10', 'If any line’s price or availability can’t be confirmed, that line says so and checkout is paused – never charged at a stale value.') %}
+        <p class="flex items-start gap-2 rounded-md bg-unavailable-subtle p-3 text-sm text-unavailable">{{ icon('cloud-off', 16, '', 'mt-0.5') }}<span>We can’t confirm the price of 1 item right now. You can keep shopping; checkout opens once prices are back. <span class="underline underline-offset-4">Try again</span></span></p>
+      {% endcall %}
+    </div>
+
+    <aside class="space-y-4 lg:sticky lg:top-4 lg:self-start" aria-label="Summary">
+      {{ summary() }}
+      {{ note('Summary', 'Per-group subtotals, delivery charge, savings, ex/inc VAT. Sticky on desktop; on mobile a sticky bar shows total + Checkout.') }}
+      <div class="space-y-2 rounded-lg border border-border p-4 text-sm"><p class="font-bold text-ink">Loyalty</p><p>Spend £X more to reach the next tier.</p><div class="h-2 rounded-full bg-divider"><div class="h-2 w-1/2 rounded-full bg-ink-muted"></div></div></div>
+      {{ note('PR-CHK-04', 'Next-tier prompt reflects current position; hidden at top tier; agrees with the account area.') }}
+    </aside>
+  </div>
+
+  {% call region('Recommended with your order', 'PS-PDP-20', 'Cross-sell (Emarsys / manual picks).') %}
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{{ cardSet('bsk-reco', 4, 'ex') }}</ul>
+  {% endcall %}
+
+  {% call region('Mobile and empty state', 'PR-XCT-03', 'Sticky total and Checkout on mobile. Empty basket offers a route back and recent items.') %}
+    <div class="flex flex-wrap gap-6">
+      {% call phone('Sticky checkout bar') %}
+        <div class="space-y-2 p-4">{{ box('Groups and lines (scrolling)', 'h-56') }}</div>
+        <div class="flex items-center justify-between gap-3 border-t border-ink p-3 shadow-lg"><p class="text-sm">Total <strong class="text-ink">£229.19</strong><br /><span class="text-ink-muted">inc. VAT</span></p>{{ pill('Checkout', 'primary') }}</div>
+      {% endcall %}
+      {% call phone('Empty basket') %}
+        <div class="space-y-3 p-6 text-center"><p class="text-lg font-bold text-ink">Your basket is empty</p><p class="text-sm">Reorder from past purchases or keep browsing.</p>{{ pill('Buy it again', 'secondary', 'w-full') }}{{ pill('Shop categories', 'primary', 'w-full') }}</div>
+      {% endcall %}
+    </div>
+  {% endcall %}
+</div>
+{% endblock %}

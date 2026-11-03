@@ -11,6 +11,17 @@ export const GALLERY_PAGES = [
   '/components/mini-basket.html',
   '/components/modal-drawer.html',
   '/components/toast-alert.html',
+  '/wireframes/index.html',
+  '/wireframes/homepage.html',
+  '/wireframes/location.html',
+  '/wireframes/mega-menu.html',
+  '/wireframes/category.html',
+  '/wireframes/listing.html',
+  '/wireframes/product.html',
+  '/wireframes/basket.html',
+  '/wireframes/checkout.html',
+  '/wireframes/confirmation.html',
+  '/wireframes/viewer.html',
 ] as const;
 
 /** Required test widths (CLAUDE.md). */

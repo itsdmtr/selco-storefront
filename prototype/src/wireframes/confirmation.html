@@ -1,0 +1,32 @@
+{% extends "layouts/wireframe.njk" %}
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill, region %}
+{% from "partials/icon.njk" import icon %}
+{% set title = "9. Order confirmation" %}
+{% set slug = "confirmation" %}
+{% set header = "checkout" %}
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6">
+  <div class="space-y-2 text-center">
+    <p class="inline-flex size-12 items-center justify-center rounded-full border-2 border-ink">{{ icon('check', 24) }}</p>
+    <h1 class="text-3xl font-bold">Thank you – order placed</h1>
+    <p>Order reference <strong class="font-mono text-ink">TST-ORD-000123</strong></p>
+    <p class="text-sm">We’ve emailed your confirmation with the same reference.</p>
+    {{ note('PR-FUL-09 · PR-CHK-08', 'ONE reference however the order is fulfilled; emails and order history use it too (PS-NOT-01).') }}
+  </div>
+
+  {% call region('What happens next – per group', 'PR-CHK-08 · PR-CHK-05', 'Each group says what to expect. Reflects what was actually committed after validation, not what was in the basket.') %}
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="space-y-2 rounded-lg border border-border p-4"><p class="flex items-center gap-2 font-bold text-ink">{{ icon('store', 18) }} Collect · 3 items</p><p class="text-sm">Northgate Trade Centre. We’ll email when it’s ready – usually within an hour (placeholder). Bring your reference and photo ID for age-restricted items.</p><span class="text-sm underline underline-offset-4">Directions and opening times</span></div>
+      <div class="space-y-2 rounded-lg border border-border p-4"><p class="flex items-center gap-2 font-bold text-ink">{{ icon('truck', 18) }} Delivery · 2 items</p><p class="text-sm">To 12 Sample Road, ZY1 4AB. Requested date: Fri 06/11/2026. We’ll confirm the slot when it’s dispatched – not guaranteed until then.</p></div>
+    </div>
+    <p class="flex items-start gap-2 rounded-md bg-warning-subtle p-3 text-sm text-warning">{{ icon('alert', 16, '', 'mt-0.5') }}<span>Variant: “1 item changed when we confirmed your order: Sample sharp sand – 6 available, not 10. You haven’t been charged for the difference.”</span></p>
+  {% endcall %}
+
+  {% call region('Summary and next actions', 'PR-ACC-01 · PR-ANL-01/02', 'Totals, payment method, links to order details and account. GA4 purchase event fires once; split-fulfilment orders are distinguishable.') %}
+    <div class="grid gap-4 md:grid-cols-2">
+      <dl class="space-y-1 rounded-lg border border-border p-4 text-sm"><div class="flex justify-between"><dt>Subtotal ex. VAT</dt><dd>£190.99</dd></div><div class="flex justify-between"><dt>VAT</dt><dd>£38.20</dd></div><div class="flex justify-between font-bold text-ink"><dt>Paid on trade account</dt><dd>£229.19</dd></div></dl>
+      <div class="space-y-2">{{ pill('View order details', 'primary', 'w-full') }}{{ pill('Continue shopping', 'secondary', 'w-full') }}{{ pill('Save items as a project list', 'ghost', 'w-full') }}</div>
+    </div>
+  {% endcall %}
+</div>
+{% endblock %}

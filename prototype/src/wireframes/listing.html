@@ -1,0 +1,118 @@
+{% extends "layouts/wireframe.njk" %}
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill, region, phone %}
+{% from "partials/wireframe/products.njk" import cardSet %}
+{% from "partials/wireframe/page-bits.njk" import breadcrumbs, locationBar %}
+{% from "partials/product-card.njk" import productCard %}
+{% from "partials/icon.njk" import icon %}
+{% set title = "5. Product listing page" %}
+{% set slug = "listing" %}
+
+{% macro facet(name, options, open = true) %}
+  <div class="border-b border-divider py-3">
+    <p class="flex min-h-(--size-target-min) items-center justify-between font-bold text-ink">{{ name }}<span aria-hidden="true">{{ '−' if open else '+' }}</span></p>
+    {% if open %}
+      <ul class="mt-1 space-y-1 text-sm">
+        {% for o in options %}<li class="flex min-h-(--size-target-min) items-center gap-2"><span class="size-5 shrink-0 rounded-sm border border-border {{ 'bg-primary' if o[2] else '' }}" aria-hidden="true"></span><span class="flex-1">{{ o[0] }}</span><span class="text-ink-muted">({{ o[1] }})</span></li>{% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="space-y-2">
+    {{ breadcrumbs(['Home', 'Building materials', 'Cement and aggregates', 'Cement']) }}
+    <div class="flex flex-wrap items-baseline gap-x-3"><h1 class="text-3xl font-bold">Cement</h1><span class="text-ink-muted">312 products</span></div>
+  </div>
+
+  <div class="space-y-1">
+    {{ locationBar('set') }}
+    {{ note('PR-LOC-14 · PR-LOC-16', 'Availability on every card is for this location. With no location set the bar says prices and stock are company-level.') }}
+  </div>
+
+  {% call region('Subcategory shortcuts', 'PR-NAV-01', 'Horizontal scroll on mobile (Walmart category chips).') %}
+    <ul class="flex gap-3 overflow-x-auto pb-1 text-sm">{% for c in ['General-purpose', 'Rapid-set', 'White cement', 'Mortar', 'Lime', 'Additives'] %}<li class="w-24 shrink-0 text-center"><a href="/wireframes/listing.html" class="block space-y-1">{{ box('Img', 'h-16') }}<span class="inline-flex min-h-(--size-target-min) items-center underline-offset-4 hover:underline">{{ c }}</span></a></li>{% endfor %}</ul>
+  {% endcall %}
+
+  {% call region('Toolbar', 'PR-NAV-03 · PS-CAT-05', 'Desktop: quick filter pills + sort. Mobile: “Filter (2)” opens the drawer; Sort is a native select.') %}
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="inline-flex min-h-(--size-target) items-center gap-1.5 rounded-full border border-ink px-3 text-sm font-medium lg:hidden">Filter (2)</span>
+      {% for p in ['Available to collect today', 'Available for delivery', 'Brand', 'Price', 'Strength'] %}<span class="hidden min-h-(--size-target) items-center gap-1 rounded-full border border-border px-3 text-sm lg:inline-flex">{{ p }}{{ icon('chevron-down', 14) }}</span>{% endfor %}
+      <span class="ml-auto inline-flex min-h-(--size-target) items-center gap-1 rounded-md border border-border px-3 text-sm">Sort: Relevance{{ icon('chevron-down', 14) }}</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 text-sm">
+      {% for c in ['Available to collect today', 'Brand: Sample brand'] %}<span class="inline-flex min-h-(--size-target-min) items-center gap-1 rounded-full bg-secondary px-3">{{ c }}{{ icon('x', 14) }}<span class="sr-only">Remove filter</span></span>{% endfor %}
+      <span class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Clear all</span>
+      {{ note('PR-NAV-03', 'Several facets at once; active filters visible and individually removable; counts reflect the combination.') }}
+    </div>
+  {% endcall %}
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
+    <aside aria-label="Filters" class="hidden lg:block">
+      {{ facet('Availability', [['Collect today at Northgate', 186, true], ['Delivery to ZY1 4AB', 241, false], ['Show items not sold at my branches', 38, false]]) }}
+      {{ note('PR-LOC-05/06', 'Availability facets per method; not-ranged items can be shown or hidden.') }}
+      {{ facet('Brand', [['Sample brand', 64, true], ['Brand B', 41, false], ['Brand C', 22, false]]) }}
+      {{ facet('Price', [['Under £5', 40, false], ['£5 – £10', 120, false], ['£10 +', 52, false]]) }}
+      {{ facet('Bag size', [], false) }}
+      {{ facet('Strength', [], false) }}
+      {{ facet('Rating', [], false) }}
+      {{ note('PR-OPS-04', 'Facet URLs default to noindex; indexable combinations set by the business.') }}
+    </aside>
+
+    <div class="flex flex-col gap-6">
+      {% call region('Category content (optional)', 'PR-NAV-06', 'Above or within the listing as configured; on mobile it sits after the first products so it doesn’t displace them.', 'order-2 lg:order-none') %}
+        {{ box('CMS content block', 'h-20') }}
+      {% endcall %}
+
+      {% call region('Results grid', 'PR-NAV-02 · PR-FUL-02 · PR-PRC-01/06/11 · PR-PRC-09', 'Real product card: price for this customer, availability per method, separate Collect / Deliver actions; adding opens the mini-basket preview without leaving the page (PR-CHK-01). 1 column on phones → 2 from 640 px → 3 → 4.', 'order-1 lg:order-none') %}
+        <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{{ cardSet('plp', 8, 'inc') }}</ul>
+        {{ note('Open design question', 'Two actions and possibly two prices in one card on a phone – the PRD flags this for a partner proposal (PR-NAV-02 note). Options to test: compact card with “Add” opening a method chooser, or list view for trade.') }}
+      {% endcall %}
+
+      {% call region('Not sold at your branches', 'PR-LOC-06 · PR-LOC-11', 'Items not ranged at either branch are moved below ranged ones, legible without opening, and route to the stock finder instead of add.', 'order-3 lg:order-none') %}
+        <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {% for n in ['Sample facing brick', 'Sample white cement 25 kg'] %}
+            <li>{{ productCard({ id: 'plp-nr-' + loop.index, name: n, sku: 'TST-2000' + loop.index, price: { status: 'available', mode: 'inc', exVat: 4.2, uom: 'each' }, collection: { method: 'collection', status: 'not_ranged', place: 'Northgate' }, delivery: { method: 'delivery', status: 'not_ranged', place: 'Riverside' }, href: '/wireframes/product.html' }) }}</li>
+          {% endfor %}
+        </ul>
+      {% endcall %}
+
+      {% call region('Loading more', 'PR-NAV-04 · PR-OPS-04', 'Further items load without a page transition; position kept when returning from a product; real paginated links remain for crawlers.', 'order-4 lg:order-none') %}
+        <div class="space-y-2 text-center">
+          <p class="text-sm">Showing 24 of 312</p>
+          <div class="mx-auto h-1.5 max-w-xs rounded-full bg-divider"><div class="h-1.5 w-1/12 rounded-full bg-ink-muted"></div></div>
+          {{ pill('Load more products', 'secondary') }}
+          <p class="text-xs text-ink-muted">Page links 1 2 3 … 13 (crawlable)</p>
+        </div>
+      {% endcall %}
+    </div>
+  </div>
+
+  {% call region('Recently viewed and about this category', 'PR-OPS-08', 'Recently viewed items; editorial text for search and AI discoverability.') %}
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2"><ul class="grid grid-cols-4 gap-3">{% for i in range(4) %}<li>{{ box('Item', 'h-20') }}</li>{% endfor %}</ul><div>{{ lines(4) }}</div></div>
+  {% endcall %}
+
+  {% call region('Mobile – filter drawer and add feedback', 'PR-NAV-03 · PR-CHK-01', 'Full-height drawer with selected filters at the top and a sticky “Show N results” button (Walmart pattern). After adding, a bottom sheet confirms and shows the grouped basket preview.') %}
+    <div class="flex flex-wrap gap-6">
+      {% call phone('All filters') %}
+        <div class="flex items-center justify-between border-b border-divider p-3"><span class="font-bold text-ink">Filters</span>{{ icon('x', 18) }}</div>
+        <div class="space-y-2 p-4 text-sm">
+          <p class="font-bold text-ink">Selected</p>
+          <div class="flex flex-wrap gap-2">{% for c in ['Collect today', 'Sample brand'] %}<span class="inline-flex min-h-(--size-target-min) items-center gap-1 rounded-full bg-secondary px-3">{{ c }}{{ icon('x', 12) }}</span>{% endfor %}</div>
+          {% for f in ['Availability', 'Brand', 'Price', 'Bag size', 'Strength'] %}<p class="flex min-h-(--size-target) items-center justify-between border-b border-divider">{{ f }}<span aria-hidden="true">+</span></p>{% endfor %}
+        </div>
+        <div class="flex gap-2 border-t border-divider p-3">{{ pill('Clear all', 'secondary') }}{{ pill('Show 186 results', 'primary', 'flex-1') }}</div>
+      {% endcall %}
+      {% call phone('Added to basket') %}
+        <div class="space-y-2 p-4">{{ box('Listing behind (dimmed)', 'h-40') }}</div>
+        <div class="space-y-2 rounded-t-lg border-t border-ink p-4 shadow-lg">
+          <p class="flex items-center gap-2 font-bold text-ink">{{ icon('check', 18) }} Added for collection</p>
+          <p class="text-sm">10 × Sample cement 25 kg · Northgate Trade Centre</p>
+          <p class="text-sm text-ink-muted">Basket: 3 to collect · 1 to deliver</p>
+          <div class="grid grid-cols-2 gap-2">{{ pill('Keep shopping', 'secondary') }}{{ pill('View basket', 'primary') }}</div>
+        </div>
+      {% endcall %}
+    </div>
+  {% endcall %}
+</div>
+{% endblock %}

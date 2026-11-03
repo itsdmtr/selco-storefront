@@ -1,0 +1,26 @@
+{% extends "layouts/gallery.njk" %}
+{% set title = "Mobile + desktop view" %}
+{% block content %}
+  <div x-data="initViewer" class="space-y-4">
+    <div class="max-w-sm">
+      <label for="wf-page" class="mb-1 block font-medium text-ink">Wireframe</label>
+      <select id="wf-page" class="block min-h-(--size-target) w-full appearance-none rounded-md border border-border bg-bg px-3 text-base text-ink" :value="src" @change="choose">
+        {% for p in [['homepage', 'Homepage'], ['location', 'Location select'], ['mega-menu', 'Mega menu'], ['category', 'Category landing'], ['listing', 'Product listing'], ['product', 'Product details'], ['basket', 'Basket'], ['checkout', 'Checkout'], ['confirmation', 'Order confirmation']] %}
+          <option value="/wireframes/{{ p[0] }}.html">{{ p[1] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex flex-col gap-6 xl:flex-row xl:items-start">
+      <figure class="shrink-0">
+        <figcaption class="mb-1 text-xs font-bold text-ink-muted uppercase">Mobile – 390 px</figcaption>
+        <iframe title="Mobile view" class="h-[760px] w-[390px] max-w-full rounded-lg border-2 border-ink" :src="src" src="/wireframes/homepage.html"></iframe>
+      </figure>
+      <figure class="min-w-0 flex-1">
+        <figcaption class="mb-1 text-xs font-bold text-ink-muted uppercase">Desktop – 1280 px (scaled to fit)</figcaption>
+        <div class="h-[760px] overflow-hidden rounded-lg border-2 border-ink">
+          <iframe title="Desktop view" class="h-[1266px] w-[1280px] origin-top-left scale-[0.6]" :src="src" src="/wireframes/homepage.html"></iframe>
+        </div>
+      </figure>
+    </div>
+  </div>
+{% endblock %}

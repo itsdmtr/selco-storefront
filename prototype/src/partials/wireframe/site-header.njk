@@ -1,0 +1,116 @@
+{#
+  Wireframe site header – structure follows the Selco draft; patterns from
+  Walmart (location pill + popover). `variant`: full | checkout
+#}
+{% from "partials/wireframe/wf.njk" import note, box, pill %}
+{% from "partials/icon.njk" import icon %}
+
+{% macro siteHeader(variant = 'full', basket = '3 · £186.40', signedIn = false) %}
+  {% if variant == 'checkout' %}
+    <header class="border-b border-divider bg-bg">
+      <div class="container-page flex items-center justify-between gap-3 py-3">
+        <span class="inline-flex min-h-(--size-target) items-center rounded-md border border-dashed border-border px-3 text-sm font-bold text-ink">Logo</span>
+        <span class="inline-flex items-center gap-1.5 text-sm text-ink">{{ icon('check', 16) }} Secure checkout</span>
+        <a href="#help" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Help</a>
+      </div>
+      <div class="container-page">{{ note('PR-CHK-01–09', 'Focused header: no navigation or search, so the customer stays in checkout. Help stays reachable (PR-AST-01).') }}</div>
+    </header>
+  {% else %}
+    <header class="border-b border-divider bg-bg">
+      {# 1. Announcement bar #}
+      <div class="bg-secondary">
+        <div class="container-page flex items-center justify-between gap-3 py-2 text-sm">
+          <p class="text-ink"><span class="font-bold">New:</span> Announcement or loyalty message – placeholder copy. <a href="#" class="underline underline-offset-4">Learn more</a></p>
+          <span class="inline-flex size-(--size-target-min) items-center justify-center text-ink" aria-hidden="true">{{ icon('x', 16) }}</span>
+        </div>
+        <div class="container-page pb-1">{{ note('PR-NAV-08 · PR-CHK-04', 'CMS-managed, dismissible. Can carry loyalty tier messaging.') }}</div>
+      </div>
+
+      {# 2. Utility bar – desktop #}
+      <div class="hidden border-b border-divider lg:block">
+        <div class="container-page flex items-center justify-between gap-4 py-2 text-sm">
+          <nav aria-label="Information"><ul class="flex gap-4"><li><a href="#" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Trade services</a></li><li><a href="#" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Help</a></li><li><a href="#" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Blog</a></li></ul></nav>
+          <div class="flex items-center gap-4">
+            <a href="#" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Activate account</a>
+            <a href="#" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Get a trade card</a>
+            <span class="inline-flex items-center gap-2 text-ink" role="group" aria-label="Show prices">Prices: <span class="rounded-sm border border-border px-2 py-0.5">Ex. VAT</span><span class="rounded-sm bg-primary px-2 py-0.5 text-on-primary">Inc. VAT</span></span>
+          </div>
+        </div>
+        <div class="container-page pb-1">{{ note('PS-GLB-10 · PS-ACC-02/05', 'VAT preference persists; trade default ex. VAT. Trade card and activation entry points. On mobile these move into the menu drawer.') }}</div>
+      </div>
+
+      {# 3. Main bar #}
+      <div class="container-page flex flex-wrap items-center gap-3 py-3 lg:flex-nowrap">
+        <span class="inline-flex size-(--size-target) items-center justify-center rounded-md border border-border lg:hidden">{{ icon('menu', 20) }}<span class="sr-only">Menu</span></span>
+        <span class="inline-flex min-h-(--size-target) items-center rounded-md border border-dashed border-border px-3 text-sm font-bold text-ink">Logo</span>
+
+        <a href="/wireframes/location.html" class="order-last flex min-h-(--size-target) w-full items-center gap-3 rounded-md border border-border px-3 py-1.5 text-left lg:order-none lg:w-auto lg:min-w-72">
+          {{ icon('map-pin', 20) }}
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-bold text-ink">Where do you want your items?</span>
+            <span class="flex items-center gap-1 text-xs whitespace-nowrap text-ink-muted">{{ icon('truck', 12) }}<span>ZY1 4AB</span><span aria-hidden="true">·</span>{{ icon('store', 12) }}<span class="truncate">Northgate Trade Centre</span></span>
+          </span>
+          {{ icon('chevron-down', 18) }}
+        </a>
+
+        <div class="order-last w-full min-w-0 lg:order-none lg:flex-1">
+          <span class="flex min-h-(--size-target) items-center justify-between rounded-full border border-border px-4 text-sm text-ink-muted">Search products, brands and item codes…{{ icon('search', 20) }}</span>
+        </div>
+
+        <div class="ml-auto flex items-center gap-1 text-sm lg:ml-0">
+          <a href="#" class="hidden min-h-(--size-target) flex-col items-center justify-center px-2 sm:flex">{{ icon('map-pin', 20) }}<span>Branches</span></a>
+          <a href="#" class="flex min-h-(--size-target) flex-col items-center justify-center px-2">{{ icon('user', 20) }}<span>{{ 'Account' if signedIn else 'Log in' }}</span></a>
+          <a href="/wireframes/basket.html" class="flex min-h-(--size-target) flex-col items-center justify-center px-2">{{ icon('basket', 20) }}<span>{{ basket }}</span></a>
+        </div>
+      </div>
+      <div class="container-page flex flex-wrap gap-x-3 pb-2">
+        {{ note('PR-LOC-01/02/03', 'Location chip names BOTH contexts: delivery postcode and collection branch. Opens the location selector. Mobile: full-width row under search.') }}
+        {{ note('PS-GLB-04 · PS-SCH-02', 'Fredhopper search with suggestions; accepts item codes.') }}
+        {{ note('PR-LOC-12 · PS-GLB-09 · PR-CHK-01', 'Branches, log in, basket (count + total, opens mini-basket preview).') }}
+      </div>
+
+      {# 4. Category row – desktop #}
+      <nav aria-label="Categories" class="hidden border-t border-divider lg:block">
+        <ul class="container-page flex items-center gap-1 py-1 text-sm">
+          <li><a href="/wireframes/mega-menu.html" class="inline-flex min-h-(--size-target) items-center gap-1.5 rounded-md border border-border px-3 font-medium text-ink">{{ icon('menu', 16) }} All categories {{ icon('chevron-down', 14) }}</a></li>
+          {% for c in ['Building materials', 'Timber and sheet', 'Kitchens and bathrooms', 'Flooring and tiling', 'Plumbing and heating', 'Tools and workwear', 'Decorating', 'Electrical', 'Ironmongery', 'Fixings'] %}
+            <li><a href="/wireframes/category.html" class="inline-flex min-h-(--size-target) items-center px-2 text-ink underline-offset-4 hover:underline">{{ c }}</a></li>
+          {% endfor %}
+        </ul>
+        <div class="container-page pb-1">{{ note('PS-GLB-02 · PR-NAV-01', 'Top-level categories from the category tree (CMS-maintainable, PR-OPS-03). "All categories" opens the mega menu.') }}</div>
+      </nav>
+
+      {# 5. Delivery / ordering banner #}
+      <div class="border-t border-divider bg-surface">
+        <p class="container-page py-1.5 text-center text-xs text-ink">Ordering and delivery message – placeholder copy</p>
+        <div class="container-page pb-1 text-center">{{ note('PS-GLB-08', 'Delivery and ordering banner (parity).') }}</div>
+      </div>
+    </header>
+  {% endif %}
+{% endmacro %}
+
+{% macro siteFooter() %}
+  <footer class="mt-12 border-t border-divider bg-surface">
+    <div class="container-page grid gap-8 py-8 md:grid-cols-2 lg:grid-cols-5">
+      <div class="lg:col-span-2 space-y-2">
+        <p class="font-bold text-ink">Trade offers by email</p>
+        <span class="flex min-h-(--size-target) items-center rounded-md border border-border bg-bg px-3 text-sm text-ink-muted">Email address</span>
+        {{ note('Emarsys', 'Sign-up only after consent (PR-ANL-03, PR-XCT-09).') }}
+      </div>
+      {% for col in [['Help', ['Contact us', 'FAQs', 'Returns', 'Delivery']], ['Trade', ['Trade accounts', 'Click and collect', 'Calculators', 'Estimators']], ['About', ['About us', 'Branches', 'Careers', 'Sustainability']]] %}
+        <nav aria-label="{{ col[0] }}">
+          <p class="font-bold text-ink">{{ col[0] }}</p>
+          <ul class="mt-1 space-y-0.5 text-sm">{% for l in col[1] %}<li><a href="#" class="inline-flex min-h-(--size-target-min) items-center underline-offset-4 hover:underline">{{ l }}</a></li>{% endfor %}</ul>
+        </nav>
+      {% endfor %}
+    </div>
+    <div class="container-page flex flex-wrap items-center justify-between gap-3 border-t border-divider py-4 text-xs text-ink-muted">
+      <span>Social links · payment methods · legal links · company details</span>
+      <div class="flex flex-wrap gap-x-3">{{ note('PR-AST-01', 'Floating Help launcher on every page: opens assisted help without leaving the page or covering the journey.') }}{{ note('PS-GLB-06 · PR-CMS-07', 'Footer and social links are business-maintained.') }}{{ note('PR-CMS-04', 'Policy documents served by Selco, not a third-party host.') }}</div>
+    </div>
+  </footer>
+  {# Assisted help launcher – reachable on every page without leaving it. #}
+  <div class="fixed right-4 bottom-4 z-(--z-sticky)">
+    <span class="inline-flex min-h-(--size-target) items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-on-primary shadow-md">{{ icon('info', 18) }} Help</span>
+  </div>
+{% endmacro %}

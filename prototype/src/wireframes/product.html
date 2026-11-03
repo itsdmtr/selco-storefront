@@ -1,0 +1,132 @@
+{% extends "layouts/wireframe.njk" %}
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill, region, phone %}
+{% from "partials/wireframe/products.njk" import cardSet %}
+{% from "partials/wireframe/page-bits.njk" import breadcrumbs %}
+{% from "partials/price.njk" import price %}
+{% from "partials/stock-badge.njk" import stockBadge %}
+{% from "partials/quantity.njk" import quantity %}
+{% from "partials/icon.njk" import icon %}
+{% set title = "6. Product details page" %}
+{% set slug = "product" %}
+
+{% macro methodPanel(iconName, title, where, change, badge, extra, cta, priceText = '', primary = true) %}
+  <div class="space-y-2 rounded-lg border border-border p-3">
+    <div class="flex items-start justify-between gap-2">
+      <p class="flex items-center gap-2 font-bold text-ink">{{ icon(iconName, 20) }}{{ title }}</p>
+      {% if priceText %}<p class="text-right text-sm"><span class="font-bold text-ink">{{ priceText }}</span><br /><span class="text-ink-muted">ex. VAT</span></p>{% endif %}
+    </div>
+    <p class="text-sm">{{ where }} <a href="/wireframes/location.html" class="underline underline-offset-4">{{ change }}</a></p>
+    {{ stockBadge(badge) }}
+    {% if extra %}<p class="text-sm text-ink-muted">{{ extra }}</p>{% endif %}
+    {{ pill(cta, 'primary' if primary else 'secondary', 'w-full') }}
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="space-y-10">
+  <div class="space-y-2">
+    {{ breadcrumbs(['Home', 'Building materials', 'Cement and aggregates', 'Cement', 'Sample cement 25 kg']) }}
+    {{ note('PS-PDP-01', 'Root-level product URL (parity); breadcrumbs from the primary category path.') }}
+  </div>
+
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    {% call region('Gallery', 'PS-PDP-03 · PR-XCT-01', 'Thumbnails + main image (swipe on mobile), zoom, video slot. Main image is the LCP element.') %}
+      <div class="grid grid-cols-[64px_1fr] gap-3">
+        <div class="space-y-2">{% for i in range(5) %}{{ box(i + 1, 'h-16') }}{% endfor %}</div>
+        {{ box('Main product image', 'h-80 lg:h-[480px]') }}
+      </div>
+    {% endcall %}
+
+    <div class="space-y-5">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-3">{{ box('Brand logo', 'h-10 w-28') }}<span class="flex gap-2 text-sm"><span class="underline underline-offset-4">Add to project list</span><span class="underline underline-offset-4">Share</span></span></div>
+        <h1 class="text-2xl font-bold">Sample cement 25 kg</h1>
+        <p class="font-mono text-sm text-ink-muted">Item code TST-10001</p>
+        <p class="text-sm">★★★★☆ 4.6 · <span class="underline underline-offset-4">128 reviews</span></p>
+        <p class="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-on-primary">{{ icon('tag', 14) }}Offer</p>
+        <div class="flex flex-wrap gap-x-3">
+          {{ note('PS-PDP-02/04/18/21', 'Item code, brand, Yotpo rating, add to project list.') }}
+          {{ note('PR-PRC-09', 'Badge driven by product data, same everywhere.') }}
+        </div>
+      </div>
+
+      {% call region('Price', 'PR-PRC-01/04/05/11 · PS-GLB-10 · PS-CAT-10', 'Customer’s own price from first sight; standard price and saving when lower; reason and tier; ex/inc VAT; alternative unit.') %}
+        {{ price({ status: 'available', mode: 'ex', exVat: 5.5, standardExVat: 6.25, uom: 'bag', reason: 'Your trade account price', tier: 'Silver (placeholder)' }) }}
+      {% endcall %}
+
+      {% call region('Options', 'PS-PDP-22', 'Variant selection (single level today).') %}
+        <div class="flex flex-wrap gap-2">{% for v in ['25 kg', '10 kg', 'Pallet of 56'] %}<span class="inline-flex min-h-(--size-target) items-center rounded-md border px-3 text-sm {{ 'border-2 border-ink font-bold' if loop.first else 'border-border' }}">{{ v }}</span>{% endfor %}</div>
+      {% endcall %}
+
+      {% call region('How do you want it?', 'PR-PDP-01 · PR-FUL-02 · PR-LOC-05/08/09', 'One quantity, two separate actions. Each method shows its own branch, availability and price; changing branch or postcode updates all three together.') %}
+        {{ quantity('pdp-qty', 40, 10) }}
+        <div class="grid gap-3 sm:grid-cols-2">
+          {{ methodPanel('store', 'Collect', 'From Northgate Trade Centre ·', 'Change branch', { method: 'collection', status: 'in_stock', qty: 40 }, 'Ready within 1 hour (placeholder)', 'Collect 10', '£5.50') }}
+          {{ methodPanel('truck', 'Deliver', 'To ZY1 4AB from Riverside Depot ·', 'Change', { method: 'delivery', status: 'in_stock', qty: 120 }, 'Delivery dates shown at checkout – not confirmed until dispatch', 'Deliver 10', '£5.75', false) }}
+        </div>
+        <p class="text-sm"><a href="#stock-finder" class="inline-flex min-h-(--size-target-min) items-center gap-1 underline underline-offset-4">{{ icon('map-pin', 16) }} Check stock at other branches</a></p>
+        <div class="flex flex-wrap gap-x-3">
+          {{ note('PR-PRC-06', 'Two prices only when the branches differ; one price otherwise.') }}
+          {{ note('PR-CHK-05', 'Delivery wording never says confirmed or guaranteed.') }}
+          {{ note('PR-LOC-08', 'Quantity above a method’s stock shows a message and the stock finder, and disables only that action.') }}
+        </div>
+      {% endcall %}
+
+      {% call region('Calculator (only when the product has one)', 'PR-PDP-02', 'Which calculator appears is a product attribute; result feeds the quantity.') %}
+        <div class="space-y-2 rounded-lg border border-border p-3"><p class="font-bold text-ink">How much do I need?</p><div class="grid grid-cols-2 gap-2">{{ box('Length (m)', 'h-11') }}{{ box('Width (m)', 'h-11') }}</div>{{ pill('Use 12 bags', 'secondary') }}</div>
+      {% endcall %}
+    </div>
+  </div>
+
+  {% call region('Edge states of the buy box', 'PR-XCT-10 · PR-LOC-06 · PR-PDP-05 · PR-LOC-10', 'Shown in place of the normal panels.') %}
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div class="space-y-2 rounded-lg border border-border p-3"><p class="text-xs font-bold text-ink-muted uppercase">Price unavailable</p>{{ price({ status: 'unavailable' }) }}<span class="inline-flex min-h-(--size-target) w-full items-center justify-center rounded-md bg-disabled text-sm font-medium text-on-disabled">Collect (disabled)</span><p class="text-sm">Both actions disabled until price is back.</p></div>
+      <div class="space-y-2 rounded-lg border border-border p-3"><p class="text-xs font-bold text-ink-muted uppercase">Not sold at your branches</p>{{ stockBadge({ method: 'collection', status: 'not_ranged', place: 'Northgate' }) }}{{ stockBadge({ method: 'delivery', status: 'not_ranged', place: 'Riverside' }) }}{{ pill('Find a branch that sells it', 'secondary', 'w-full') }}</div>
+      <div class="space-y-2 rounded-lg border border-border p-3"><p class="text-xs font-bold text-ink-muted uppercase">Age-restricted</p><p class="text-sm"><strong>Collection only.</strong> We check ID in branch, so this item can’t be delivered.</p>{{ stockBadge({ method: 'delivery', status: 'restricted' }) }}</div>
+      <div class="space-y-2 rounded-lg border border-border p-3"><p class="text-xs font-bold text-ink-muted uppercase">Out of stock, always available</p>{{ stockBadge({ method: 'collection', status: 'out_of_stock', place: 'Northgate' }) }}{{ stockBadge({ method: 'delivery', status: 'always_available' }) }}<p class="text-sm">Delivery can still be ordered.</p></div>
+    </div>
+  {% endcall %}
+
+  {% call region('Product information', 'PS-PDP-13/14/15/16 · PR-OPS-08', 'Benefits, description, specifications, datasheets and supplier links. Accordions on mobile, tabs or sections on desktop. Structured data matches the published price and availability position (PR-LOC-15).') %}
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+      <div class="space-y-3">
+        <div class="flex flex-wrap gap-2 border-b border-divider text-sm">{% for t in ['Overview', 'Specifications', 'Datasheets and downloads', 'Delivery and returns'] %}<span class="inline-flex min-h-(--size-target) items-center px-3 {{ 'border-b-2 border-ink font-bold' if loop.first else '' }}">{{ t }}</span>{% endfor %}</div>
+        {{ lines(5) }}
+        <ul class="list-disc space-y-1 pl-5 text-sm"><li>Key benefit placeholder</li><li>Key benefit placeholder</li><li>Key benefit placeholder</li></ul>
+      </div>
+      <dl class="divide-y divide-divider rounded-md border border-border text-sm">{% for s in ['Weight', 'Bag size', 'Strength class', 'Coverage'] %}<div class="flex justify-between px-3 py-2"><dt>{{ s }}</dt><dd class="text-ink-muted">value</dd></div>{% endfor %}</dl>
+    </div>
+  {% endcall %}
+
+  {% call region('Reviews and FAQs', 'PS-PDP-18 · PS-PDP-19 · PR-XCT-04', 'Yotpo reviews and product FAQs – third-party embeds must meet WCAG 2.2 AA.') %}
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">{{ box('Reviews summary + list (Yotpo)', 'h-48') }}<ul class="divide-y divide-divider rounded-md border border-border text-sm">{% for q in ['How many bags per m³?', 'Is it suitable for footings?', 'Shelf life?'] %}<li class="flex min-h-(--size-target) items-center justify-between px-3">{{ q }}<span aria-hidden="true">+</span></li>{% endfor %}</ul></div>
+  {% endcall %}
+
+  {% call region('Related, upsell and cross-sell', 'PR-PDP-04 · PS-PDP-20', 'Manual picks (product or category level) replace or precede automated Emarsys recommendations.') %}
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{{ cardSet('pdp-rel', 4, 'ex') }}</ul>
+  {% endcall %}
+
+  {% call region('Stock finder drawer', 'PR-LOC-11 · PR-XCT-08', 'From the PDP and from any unavailable message. Branch, quantity and distance from the customer’s postcode, nearest first; switch collection branch directly. Rate-limited so stock can’t be scraped.') %}
+    <div id="stock-finder" class="max-w-xl rounded-lg border border-ink shadow-lg">
+      <div class="flex items-center justify-between border-b border-divider p-4"><p class="text-lg font-bold text-ink">Stock near ZY1 4AB</p>{{ icon('x', 18) }}</div>
+      <ul class="divide-y divide-divider">
+        {% for b in [['Northgate Trade Centre', '2.1 miles', '40 in stock', true], ['Riverside Depot', '3.4 miles', '12 in stock', false], ['Hillside Yard', '8.0 miles', 'Out of stock', false], ['Eastfield Branch', '11.2 miles', 'Not sold here', false]] %}
+          <li class="flex items-center justify-between gap-3 p-4"><div><p class="font-bold text-ink">{{ b[0] }}{% if b[3] %} <span class="text-sm font-regular">(your branch)</span>{% endif %}</p><p class="text-sm">{{ b[1] }} · {{ b[2] }}</p></div>{% if not b[3] and loop.index == 2 %}{{ pill('Collect from here', 'secondary') }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endcall %}
+
+  {% call region('Mobile', 'PR-XCT-03', 'Order: gallery → name/price → fulfilment panels → info. A sticky bar keeps both actions reachable after scrolling past the panels.') %}
+    <div class="flex flex-wrap gap-6">
+      {% call phone('Sticky action bar') %}
+        <div class="space-y-2 p-4">{{ box('Product info (scrolled)', 'h-56') }}</div>
+        <div class="space-y-2 border-t border-ink p-3 shadow-lg">
+          <p class="text-sm"><strong class="text-ink">£5.50</strong> ex. VAT · Qty 10</p>
+          <div class="grid grid-cols-2 gap-2">{{ pill('Collect', 'primary') }}{{ pill('Deliver', 'secondary') }}</div>
+        </div>
+      {% endcall %}
+    </div>
+  {% endcall %}
+</div>
+{% endblock %}

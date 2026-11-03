@@ -1,0 +1,94 @@
+{% extends "layouts/wireframe.njk" %}
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill, region, phone %}
+{% from "partials/wireframe/basket-bits.njk" import summary %}
+{% from "partials/icon.njk" import icon %}
+{% set title = "8. Checkout" %}
+{% set slug = "checkout" %}
+{% set header = "checkout" %}
+
+{% macro step(n, title, status = 'open') %}
+  <section class="rounded-lg border {{ 'border-ink' if status == 'open' else 'border-border' }}" aria-label="Step {{ n }}: {{ title }}">
+    <header class="flex items-center justify-between gap-3 border-b border-divider p-4">
+      <p class="flex items-center gap-3 font-bold text-ink"><span class="inline-flex size-7 items-center justify-center rounded-full border border-ink text-sm">{{ n }}</span>{{ title }}</p>
+      {% if status == 'done' %}<span class="inline-flex min-h-(--size-target-min) shrink-0 items-center text-sm underline underline-offset-4">Edit</span>{% elif status == 'future' %}<span class="shrink-0 text-sm text-ink-muted">Next</span>{% endif %}
+    </header>
+    <div class="space-y-3 p-4 {{ 'bg-surface' if status == 'future' else '' }}">{{ caller() }}</div>
+  </section>
+{% endmacro %}
+
+{% macro field(label, value = '', hint = '') %}
+  <div class="space-y-1"><p class="text-sm font-medium text-ink">{{ label }}</p><span class="flex min-h-(--size-target) items-center rounded-md border border-border px-3 text-sm {{ 'text-ink' if value else 'text-ink-muted' }}">{{ value or ' ' }}</span>{% if hint %}<p class="text-xs text-ink-muted">{{ hint }}</p>{% endif %}</div>
+{% endmacro %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="space-y-2">
+    <h1 class="text-3xl font-bold">Checkout</h1>
+    <ol class="flex flex-wrap gap-2 text-sm">{% for s in ['Sign in', 'Collection and delivery', 'Payment', 'Review and place order'] %}<li class="inline-flex min-h-(--size-target-min) items-center gap-1.5 rounded-full border px-3 {{ 'border-ink font-bold text-ink' if loop.index == 2 else 'border-border' }}">{{ loop.index }}. {{ s }}</li>{% endfor %}</ol>
+    {{ note('ADR 0009 · PR-CHK-09', 'Assumes Hyvä Checkout 3.x step model. Identification is a step, not a precondition, so guest checkout (BC-01) and an extra verification step (BC-02) can be added without redesign.') }}
+  </div>
+
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
+    <div class="space-y-5">
+      {% call step(1, 'Sign in or register', 'done') %}
+        <p class="text-sm">Signed in as Test Trade Builder · trade account TEST-000123</p>
+        {{ note('PR-CHK-02/03 · PR-XCT-08', 'First visit: sign in, or register at the point of purchase following the existing trade-registration flow – captures what’s needed to validate a trade account, says why, and explains what happens if validation can’t complete. Basket kept throughout. Bot protection on login/registration.') }}
+        <details class="text-sm"><summary class="inline-flex min-h-(--size-target-min) cursor-pointer items-center underline underline-offset-4">See the sign-in / register state</summary>
+          <div class="mt-3 grid gap-4 md:grid-cols-2">
+            <div class="space-y-2 rounded-md border border-border p-3">{{ field('Email address') }}{{ field('Password') }}{{ pill('Sign in and continue', 'primary', 'w-full') }}<p class="text-xs underline underline-offset-4">Forgotten password?</p></div>
+            <div class="space-y-2 rounded-md border border-border p-3"><p class="font-bold text-ink">New to us?</p><p class="text-xs">Open a trade account to buy online. We’ll ask for your business details to confirm you’re trade – you can keep ordering while we check.</p>{{ pill('Register', 'secondary', 'w-full') }}{{ box('Future: continue as guest (BC-01)', 'h-11') }}</div>
+          </div>
+        </details>
+      {% endcall %}
+
+      {% call step(2, 'Collection and delivery') %}
+        <div class="space-y-3 rounded-md border border-border p-3">
+          <p class="flex items-center gap-2 font-bold text-ink">{{ icon('store', 18) }} Collect from Northgate Trade Centre · 3 items</p>
+          <p class="text-sm">1 Sample Way, Sampleton · Open until 17:00 · We’ll email when it’s ready</p>
+          <div class="grid gap-3 sm:grid-cols-2">{{ field('Who’s collecting?', 'Test Trade Builder') }}{{ field('Mobile for collection updates', '', 'Used only for this order') }}</div>
+          {{ note('PR-LOC-13', 'Branch carried from the journey; no branch selection step in checkout.') }}
+        </div>
+
+        <div class="space-y-3 rounded-md border border-border p-3">
+          <p class="flex items-center gap-2 font-bold text-ink">{{ icon('truck', 18) }} Delivery from Riverside Depot · 2 items</p>
+          <p class="text-sm font-medium text-ink">Delivery address</p>
+          <div class="grid gap-2 sm:grid-cols-2">
+            {% for a in [['Site – 12 Sample Road, ZY1 4AB', 'Saved address', true], ['Unit 3, Example Park, ZY2 5CD', 'Used in branch', false]] %}
+              <div class="rounded-md border p-3 text-sm {{ 'border-2 border-ink' if a[2] else 'border-border' }}"><p class="font-bold text-ink">{{ a[0] }}</p><p class="text-ink-muted">{{ a[1] }}</p></div>
+            {% endfor %}
+          </div>
+          <p class="text-sm"><span class="underline underline-offset-4">Add a new address</span> – starts from ZY1 4AB with address lookup</p>
+          {{ note('PR-CHK-07 · PR-ACC-04 · Loqate', 'Address defaults from the postcode already given; in-branch addresses offered but not presented as saved ones; changing the address re-evaluates the delivery branch and says if anything in the basket is affected.') }}
+
+          <p class="text-sm font-medium text-ink">Delivery date</p>
+          <div class="grid grid-cols-4 gap-2 text-center text-sm sm:grid-cols-7">{% for d in ['Wed 04', 'Thu 05', 'Fri 06', 'Mon 09', 'Tue 10', 'Wed 11', 'Thu 12'] %}<span class="rounded-md border px-1 py-2 {{ 'border-2 border-ink font-bold' if loop.index == 3 else ('border-border text-ink-muted' if loop.index < 3 else 'border-border') }}">{{ d }}</span>{% endfor %}</div>
+          <p class="text-sm">Earliest date reflects Riverside Depot’s lead time. We’ll confirm your delivery slot when it’s dispatched – this date is not guaranteed.</p>
+          {{ note('PR-CHK-05/06 · PR-FUL-07', 'Dates from the standard or branch-specific lead time; never described as confirmed. Delivery options and charges stated before choosing.') }}
+          {{ field('Site access notes (optional)', '', 'e.g. gate code, vehicle restrictions') }}
+        </div>
+        {{ box('Reserved slot: additional verification step (e.g. age validation, BC-02) – not at launch', 'h-14') }}
+        {{ pill('Continue to payment', 'primary') }}
+      {% endcall %}
+
+      {% call step(3, 'Payment', 'future') %}
+        <div class="grid gap-2 sm:grid-cols-3 text-sm">{% for m in ['Pay on trade account', 'Card (saved or new)', 'Other wallet methods'] %}<div class="rounded-md border border-border p-3">{{ m }}</div>{% endfor %}</div>
+        {{ box('Adyen payment component (card fields hosted by Adyen)', 'h-24') }}
+        {{ note('PR-XCT-07 · PS-CHK-05/07 · PS-ACC-15', 'Card data never enters Selco systems; saved methods and tokens stay with Adyen. Trade account option checks available credit against the whole basket (N12). Payment decline handled in place without losing entries.') }}
+      {% endcall %}
+
+      {% call step(4, 'Review and place order', 'future') %}
+        <p class="text-sm">Items by group, addresses, delivery date and payment, each with Edit.</p>
+        {{ lines(3) }}
+        {{ pill('Place order – £229.19', 'primary', 'w-full') }}
+        {{ note('PR-LOC-08/09 · PR-XCT-10', 'Price and stock re-checked on Place order; any change is explained before charging. Unknown price or stock blocks the order with a clear message.') }}
+      {% endcall %}
+    </div>
+
+    <aside class="space-y-3 lg:sticky lg:top-4 lg:self-start" aria-label="Order summary">
+      {{ summary('Continue to payment', 'secondary') }}
+      <div class="space-y-1 rounded-lg border border-border p-4 text-sm"><p class="font-bold text-ink">In your order</p><p>{{ icon('store', 14) }} 3 to collect · {{ icon('truck', 14) }} 2 to deliver</p><span class="underline underline-offset-4">View items</span></div>
+      {{ note('Summary', 'On mobile: collapsible “Show order summary (£229.19)” at the top.') }}
+    </aside>
+  </div>
+</div>
+{% endblock %}

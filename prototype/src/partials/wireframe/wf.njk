@@ -1,0 +1,46 @@
+{#
+  Wireframe primitives. Structure only – no visual design. Greyscale tokens.
+  note()  – annotation tag (PRD/parity refs), hidden with the toolbar toggle
+  box()   – placeholder for imagery/media/third-party embeds
+  lines() – text placeholder
+  pill()  – static control placeholder (button-like, not interactive)
+#}
+{% macro note(ref, text) %}
+  <p data-wf-note class="my-1 inline-block max-w-full rounded-sm border border-dashed border-info bg-info-subtle px-2 py-1 text-xs leading-snug break-words text-info"><span class="font-mono font-bold">{{ ref }}</span> {{ text }}</p>
+{% endmacro %}
+
+{% macro box(label, class = 'h-40') %}
+  <div class="relative flex items-center justify-center overflow-hidden rounded-md border border-dashed border-border bg-surface p-2 text-center text-sm text-ink-muted {{ class }}">
+    <svg class="absolute inset-0 h-full w-full text-divider" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0 100 100M100 0 0 100" stroke="currentColor" stroke-width="0.4" vector-effect="non-scaling-stroke"/></svg>
+    <span class="relative rounded-sm bg-surface px-1">{{ label }}</span>
+  </div>
+{% endmacro %}
+
+{% macro lines(n = 3, last = 'w-2/3') %}
+  <div class="space-y-1.5" aria-hidden="true">
+    {% for i in range(n) %}<span class="block h-2.5 rounded-sm bg-divider {{ last if loop.last else 'w-full' }}"></span>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro pill(label, variant = 'secondary', class = '') %}
+  <span class="inline-flex min-h-(--size-target) items-center justify-center gap-1.5 rounded-md px-4 text-sm font-medium {{ 'bg-primary text-on-primary' if variant == 'primary' else ('border border-border bg-bg text-ink' if variant == 'secondary' else 'text-ink underline underline-offset-4') }} {{ class }}">{{ label }}</span>
+{% endmacro %}
+
+{# Labelled region of a wireframe page. #}
+{% macro region(title, ref = '', text = '', class = '') %}
+  <section class="space-y-2 {{ class }}" aria-label="{{ title }}">
+    <div class="flex flex-wrap items-baseline gap-x-2">
+      <h2 class="text-xs font-bold tracking-wide text-ink-muted uppercase">{{ title }}</h2>
+      {% if ref %}{{ note(ref, text) }}{% endif %}
+    </div>
+    {{ caller() }}
+  </section>
+{% endmacro %}
+
+{# A fixed-width device frame for showing a specific mobile state next to desktop. #}
+{% macro phone(label) %}
+  <figure class="w-full max-w-[390px] shrink-0">
+    <figcaption class="mb-1 text-xs font-bold tracking-wide text-ink-muted uppercase">{{ label }}</figcaption>
+    <div class="overflow-hidden rounded-lg border-2 border-ink bg-bg">{{ caller() }}</div>
+  </figure>
+{% endmacro %}

@@ -10,6 +10,7 @@ import './components/toast.js';
 import './components/quantity.js';
 import './components/postcode-field.js';
 import './components/retry.js';
+import './components/wireframe.js';
 
 window.Alpine = Alpine;
 Alpine.start();

@@ -1,0 +1,35 @@
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill %}
+{% from "partials/icon.njk" import icon %}
+{% macro line(name, sku, qty, unit, total, extra = '', warn = '', actions = true, moveLabel = 'Deliver instead') %}
+  <li class="grid grid-cols-[64px_1fr] gap-3 p-4 sm:grid-cols-[80px_1fr_auto]">
+    {{ box('Img', 'h-16 sm:h-20') }}
+    <div class="min-w-0 space-y-1">
+      <p class="font-medium text-ink">{{ name }}</p>
+      <p class="font-mono text-xs text-ink-muted">{{ sku }} · {{ unit }} each ex. VAT</p>
+      {% if extra %}<p class="inline-flex items-center gap-1 text-sm font-medium text-price-saving">{{ icon('tag', 14) }}{{ extra }}</p>{% endif %}
+      {% if warn %}<p class="flex items-start gap-1.5 text-sm text-warning">{{ icon('alert', 14, '', 'mt-0.5') }}<span>{{ warn }}</span></p>{% endif %}
+      {% if actions %}<div class="flex flex-wrap gap-x-3 text-sm"><span class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Remove</span><span class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Save to project list</span>{% if moveLabel %}<span class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">{{ moveLabel }}</span>{% endif %}</div>{% endif %}
+    </div>
+    <div class="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end">
+      <span class="inline-flex min-h-(--size-target) items-center gap-3 rounded-md border border-border px-2 text-sm">−<span class="font-bold text-ink">{{ qty }}</span>+</span>
+      <span class="font-bold text-ink">{{ total }}</span>
+    </div>
+  </li>
+{% endmacro %}
+
+{% macro summary(cta = 'Go to checkout', ctaState = 'primary') %}
+  <div class="space-y-3 rounded-lg border border-border p-4">
+    <p class="text-lg font-bold text-ink">Order summary</p>
+    <dl class="space-y-1 text-sm">
+      <div class="flex justify-between"><dt>Collection (3 lines)</dt><dd>£84.39</dd></div>
+      <div class="flex justify-between"><dt>Delivery (2 lines)</dt><dd>£91.60</dd></div>
+      <div class="flex justify-between"><dt>Delivery charge</dt><dd>£15.00</dd></div>
+      <div class="flex justify-between text-price-saving"><dt>Promotions included</dt><dd>−£6.25</dd></div>
+      <div class="flex justify-between border-t border-divider pt-1"><dt>Subtotal ex. VAT</dt><dd>£190.99</dd></div>
+      <div class="flex justify-between"><dt>VAT</dt><dd>£38.20</dd></div>
+      <div class="flex justify-between text-base font-bold text-ink"><dt>Total inc. VAT</dt><dd>£229.19</dd></div>
+    </dl>
+    {{ pill(cta, ctaState, 'w-full') }}
+    <p class="text-center text-xs text-ink-muted">Payment methods placeholder</p>
+  </div>
+{% endmacro %}

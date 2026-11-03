@@ -1,0 +1,98 @@
+{% extends "layouts/wireframe.njk" %}
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill, region %}
+{% from "partials/wireframe/products.njk" import cardSet %}
+{% from "partials/icon.njk" import icon %}
+{% set title = "1. Homepage" %}
+{% set slug = "homepage" %}
+{% block content %}
+<div class="space-y-10">
+
+  {% call region('Location prompt (first visit, no location set)', 'PR-LOC-01 · PR-LOC-16', 'Postcode is asked for before the customer reaches a listing. Never blocks browsing; skipping shows company-level price and stock, and says so.') %}
+    <div class="grid gap-4 rounded-lg border border-border p-4 md:grid-cols-[1fr_auto] md:items-end">
+      <div class="space-y-2">
+        <p class="text-lg font-bold text-ink">See prices and stock for your area</p>
+        <p class="text-sm">Enter a postcode to get your collection branch and delivery options.</p>
+        <div class="flex max-w-lg flex-wrap gap-2">
+          <span class="flex min-h-(--size-target) min-w-0 flex-1 items-center rounded-md border border-border px-3 text-sm text-ink-muted">Postcode, e.g. ZY1 4AB</span>
+          {{ pill('Show my prices', 'primary') }}
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 text-sm">{{ pill('Use my location', 'secondary') }}{{ pill('Browse without a postcode', 'ghost') }}</div>
+    </div>
+    {{ note('Once set', 'Prompt is replaced by the header location chip; it never reappears for a known location (PR-LOC-04).') }}
+  {% endcall %}
+
+  {% call region('Hero – CMS blocks (bento)', 'PR-NAV-08', 'Business-managed banner blocks; follows the Selco draft layout. Mobile: stacked, large tile first, no carousel auto-play.') %}
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+      <div class="lg:col-span-2 lg:row-span-2">
+        <div class="relative">{{ box('Hero image – campaign A', 'h-64 lg:h-[460px]') }}
+          <div class="absolute inset-x-4 top-4 max-w-sm space-y-2 rounded-md bg-bg p-3"><p class="text-xl font-bold text-ink">Campaign headline</p>{{ lines(2) }}</div>
+          <div class="absolute bottom-4 left-4">{{ pill('Shop category', 'primary') }}</div>
+        </div>
+      </div>
+      <div class="lg:col-span-1">
+        <div class="relative">{{ box('Image – campaign B', 'h-52') }}<div class="absolute bottom-3 left-3">{{ pill('Shop now', 'primary') }}</div></div>
+      </div>
+      <div class="lg:row-span-2">
+        <div class="relative">{{ box('Tall promo – trade value', 'h-52 lg:h-[460px]') }}<div class="absolute bottom-3 left-3">{{ pill('Shop essentials', 'primary') }}</div></div>
+      </div>
+      <div class="grid grid-cols-2 gap-4 lg:col-span-1">
+        {{ box('Small promo C', 'h-40') }}{{ box('Small promo D', 'h-40') }}
+      </div>
+    </div>
+    {{ note('PR-XCT-01', 'Hero image is the LCP candidate: explicit dimensions, priority loading, no layout shift.') }}
+  {% endcall %}
+
+  {% call region('Shop by category', 'PR-NAV-07 · PS-HOM-03', 'Tiles added, removed, reordered and re-pointed by the business; a tile pointing at a removed category is flagged, not published broken.') %}
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {% for c in ['Building materials', 'Timber and sheet', 'Kitchens and bathrooms', 'Flooring and tiling', 'Plumbing and heating', 'Tools and workwear', 'Decorating', 'Electrical', 'Ironmongery', 'Fixings', 'Landscaping', 'Clearance'] %}
+        <li><a href="/wireframes/category.html" class="block space-y-1 text-center text-sm">{{ box('Image', 'h-24') }}<span class="inline-flex min-h-(--size-target-min) items-center text-ink underline-offset-4 hover:underline">{{ c }}</span></a></li>
+      {% endfor %}
+    </ul>
+  {% endcall %}
+
+  {% call region('Deals and offers', 'PS-HOM-02 · PR-PRC-09 · PR-LOC-14', 'Real product cards: price for this customer, availability per method, Collect / Deliver actions, badges. Horizontal scroll on mobile.') %}
+    <div class="flex items-center justify-between"><p class="text-lg font-bold text-ink">Deals this week</p><a href="/wireframes/listing.html" class="inline-flex min-h-(--size-target-min) items-center text-sm underline underline-offset-4">View all</a></div>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{{ cardSet('home-deals', 4) }}</ul>
+  {% endcall %}
+
+  {% call region('Signed-in trade customer only', 'PR-ACC-03 · PS-PRJ-07 · PR-CHK-04', 'Shown instead of generic content when signed in.') %}
+    <div class="grid gap-4 lg:grid-cols-3">
+      <div class="space-y-2 rounded-lg border border-border p-4 lg:col-span-2">
+        <div class="flex items-center justify-between"><p class="font-bold text-ink">Buy it again</p><a href="#" class="inline-flex min-h-(--size-target-min) items-center text-sm underline underline-offset-4">All past orders</a></div>
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">{% for i in range(4) %}<li class="space-y-1">{{ box('Item', 'h-20') }}{{ lines(2) }}<span class="text-xs text-ink-muted">Includes in-branch purchases</span></li>{% endfor %}</ul>
+        {{ note('PR-ACC-01/03', 'Reorder works from in-branch purchases too; unavailable items flagged, not dropped (PR-LOC-14).') }}
+      </div>
+      <div class="space-y-2 rounded-lg border border-border p-4">
+        <p class="font-bold text-ink">Your trade account</p>
+        <p class="text-sm">Account TEST-000123 · tier placeholder</p>
+        <div class="h-2 rounded-full bg-divider"><div class="h-2 w-2/3 rounded-full bg-ink-muted"></div></div>
+        <p class="text-sm">Spend £X more this quarter to reach the next tier.</p>
+        <p class="text-sm"><a href="#" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Project lists (3)</a></p>
+        {{ note('PR-CHK-04 · PR-PRC-05', 'Tier progress uses live position, not a static message; hidden at top tier.') }}
+      </div>
+    </div>
+  {% endcall %}
+
+  {% call region('Services', 'PR-LOC-12 · PR-PDP-03 · PS-CON-07', 'Entry points for branch finder (with services such as timber cutting), standalone calculators and trade accounts.') %}
+    <ul class="grid gap-4 md:grid-cols-3">
+      {% for s in [['map-pin', 'Find a branch', 'Opening times and services'], ['refresh', 'Materials calculators', 'Work out how much you need'], ['user', 'Open a trade account', 'Account pricing and credit']] %}
+        <li class="flex gap-3 rounded-lg border border-border p-4">{{ icon(s[0], 24) }}<div><p class="font-bold text-ink">{{ s[1] }}</p><p class="text-sm">{{ s[2] }}</p></div></li>
+      {% endfor %}
+    </ul>
+  {% endcall %}
+
+  {% call region('Recommended for you', 'PS-PDP-20 · Emarsys', 'Automated recommendations; availability shown per PR-LOC-14.') %}
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{{ cardSet('home-reco', 4) }}</ul>
+  {% endcall %}
+
+  {% call region('Brands and inspiration', 'PS-CON-14 · PS-CON-15', 'Brand pages and blog/toolkit content (CMS).') %}
+    <ul class="grid grid-cols-3 gap-3 sm:grid-cols-6">{% for i in range(6) %}<li>{{ box('Brand logo', 'h-16') }}</li>{% endfor %}</ul>
+    <ul class="grid gap-4 md:grid-cols-3">{% for i in range(3) %}<li class="space-y-2">{{ box('Article image', 'h-36') }}{{ lines(2) }}</li>{% endfor %}</ul>
+  {% endcall %}
+
+  {% call region('Reasons to shop', 'PR-CHK-05', 'Service promises. Delivery wording never implies a committed date.') %}
+    <ul class="grid grid-cols-2 gap-3 text-sm lg:grid-cols-4">{% for u in ['Collect in branch', 'Delivery to site', 'Trade account pricing', 'Help from our team'] %}<li class="rounded-md border border-border p-3">{{ u }}</li>{% endfor %}</ul>
+  {% endcall %}
+</div>
+{% endblock %}

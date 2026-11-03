@@ -1,0 +1,137 @@
+{% extends "layouts/wireframe.njk" %}
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill, region, phone %}
+{% from "partials/icon.njk" import icon %}
+{% set title = "2. Location select" %}
+{% set slug = "location" %}
+
+{% macro panel(heading) %}
+  <div class="rounded-lg border border-ink bg-bg shadow-lg">
+    <div class="flex items-center justify-between gap-3 border-b border-divider p-4"><p class="text-lg font-bold text-ink">{{ heading }}</p><span class="inline-flex size-(--size-target) items-center justify-center" aria-hidden="true">{{ icon('x', 18) }}</span></div>
+    <div class="space-y-3 p-4">{{ caller() }}</div>
+  </div>
+{% endmacro %}
+
+{% macro field(placeholder, state = '') %}
+  <span class="flex min-h-(--size-target) items-center rounded-md border px-3 text-sm {{ 'border-2 border-error text-ink' if state == 'error' else 'border-border text-ink-muted' }}">{{ placeholder }}</span>
+{% endmacro %}
+
+{% macro contextRow(iconName, label, value, meta, action) %}
+  <div class="flex items-start gap-3 rounded-md border border-border p-3">
+    {{ icon(iconName, 20, '', 'mt-0.5') }}
+    <div class="min-w-0 flex-1"><p class="text-sm text-ink-muted">{{ label }}</p><p class="font-bold text-ink">{{ value }}</p><p class="text-sm">{{ meta }}</p></div>
+    <span class="inline-flex min-h-(--size-target-min) items-center text-sm underline underline-offset-4">{{ action }}</span>
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="space-y-10">
+  <p class="max-w-prose text-sm">Opens from the header location chip, and automatically before the first listing page when no location is known (PR-LOC-01). Desktop: popover then modal. Mobile: full-screen sheet. One postcode derives both contexts (PR-LOC-02).</p>
+
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+    {% call region('A. Header popover – location set', 'PR-LOC-02/03', 'Both contexts named and changeable independently (Walmart-style pill popover).') %}
+      {% call panel('Where do you want your items?') %}
+        {{ contextRow('truck', 'Delivery to', 'ZY1 4AB', 'Delivered from Riverside Depot', 'Change postcode') }}
+        {{ contextRow('store', 'Collect from', 'Northgate Trade Centre', '2.1 miles · Open until 17:00 · Timber cutting', 'Change branch') }}
+        {{ note('Same branch', 'When both resolve to one branch it is stated once: “Your branch: Northgate (collection and delivery)”.') }}
+      {% endcall %}
+    {% endcall %}
+
+    {% call region('B. First visit – enter postcode', 'PR-LOC-01 · PR-LOC-16', 'Valid UK postcode only; geolocation optional; skip is always available and never hinders browsing.') %}
+      {% call panel('See prices and stock for your area') %}
+        <p class="text-sm">We’ll find your nearest branch for collection and check delivery to your postcode. You don’t need to sign in.</p>
+        <p class="text-sm font-medium text-ink">Postcode</p>
+        {{ field('e.g. ZY1 4AB') }}
+        {{ pill('Find my branch', 'primary', 'w-full') }}
+        {{ pill('Use my current location', 'secondary', 'w-full') }}
+        <p class="text-center text-sm"><span class="underline underline-offset-4">Browse without a postcode</span> – you’ll see prices and stock across all branches.</p>
+      {% endcall %}
+    {% endcall %}
+
+    {% call region('C. Result – both branches derived', 'PR-LOC-02 · PR-PRC-06', 'Which is which is unambiguous. If the branches differ, prices may differ per method – say so here.') %}
+      {% call panel('Your shopping location') %}
+        {{ contextRow('store', 'Collect from', 'Northgate Trade Centre', 'Nearest branch to ZY1 4AB · 2.1 miles', 'Change') }}
+        {{ contextRow('truck', 'Delivery to ZY1 4AB', 'From Riverside Depot', 'Delivery dates shown at checkout', 'Change') }}
+        <p class="rounded-md bg-surface p-2 text-sm">Collection and delivery come from different branches, so some prices and stock may differ.</p>
+        {{ pill('Continue shopping', 'primary', 'w-full') }}
+      {% endcall %}
+    {% endcall %}
+
+    {% call region('D. Change collection branch', 'PR-LOC-03 · PR-LOC-12 · PR-CMS-03', 'Independent of delivery postcode. Nearest first, with opening times and services so the customer can choose before travelling.') %}
+      {% call panel('Choose a collection branch') %}
+        {{ field('Search by town or postcode') }}
+        <div class="flex gap-2 text-sm">{{ pill('List', 'primary') }}{{ pill('Map', 'secondary') }}</div>
+        <ul class="divide-y divide-divider rounded-md border border-border">
+          {% for b in [['Northgate Trade Centre', '2.1 miles', 'Open until 17:00', 'Timber cutting · Paint mixing', true], ['Riverside Depot', '3.4 miles', 'Open until 17:00', 'Timber cutting', false], ['Hillside Yard', '8.0 miles', 'Opens 07:00 tomorrow', 'Paint mixing · Key cutting', false]] %}
+            <li class="flex items-start justify-between gap-3 p-3">
+              <div><p class="font-bold text-ink">{{ b[0] }}{% if b[4] %} <span class="text-sm font-regular">(selected)</span>{% endif %}</p><p class="text-sm">{{ b[1] }} · {{ b[2] }}</p><p class="text-sm text-ink-muted">{{ b[3] }}</p><span class="text-sm underline underline-offset-4">Branch details</span></div>
+              {{ pill('Selected' if b[4] else 'Select', 'secondary') }}
+            </li>
+          {% endfor %}
+        </ul>
+        {{ note('PR-CMS-03', 'Opening times incl. bank-holiday overrides come from branch content.') }}
+      {% endcall %}
+    {% endcall %}
+
+    {% call region('E. Change affects basket – confirm first', 'PR-LOC-03 · PR-LOC-08/09', 'Customer is told in advance what becomes unavailable and can accept or keep their current location.') %}
+      {% call panel('Changing your branch affects your basket') %}
+        <p class="text-sm">At Riverside Depot:</p>
+        <ul class="space-y-2 text-sm">
+          <li class="flex items-start gap-2 rounded-md border border-border p-2">{{ icon('ban', 16, '', 'mt-0.5') }}<span><strong>Sample facing brick ×200</strong> – not sold at this branch</span></li>
+          <li class="flex items-start gap-2 rounded-md border border-border p-2">{{ icon('alert', 16, '', 'mt-0.5') }}<span><strong>Sample cement 25 kg ×40</strong> – only 12 available for collection</span></li>
+        </ul>
+        <div class="grid gap-2 sm:grid-cols-2">{{ pill('Change and update basket', 'primary') }}{{ pill('Keep Northgate', 'secondary') }}</div>
+      {% endcall %}
+    {% endcall %}
+
+    {% call region('F. Edge states', 'PR-LOC-01 · PR-LOC-20 · PR-XCT-10', 'Correctable errors without losing place; no delivery still allows collection; lookup failure is explicit.') %}
+      <div class="space-y-4">
+        {% call panel('Invalid postcode') %}
+          {{ field('ZY1', 'error') }}
+          <p class="text-sm text-error"><strong>Error:</strong> Enter a full UK postcode, like ZY1 4AB</p>
+        {% endcall %}
+        {% call panel('We don’t deliver to ZY9 9ZZ') %}
+          <p class="text-sm">You can still collect from <strong>Northgate Trade Centre</strong> (12 miles), or enter a different delivery postcode.</p>
+          <div class="grid gap-2 sm:grid-cols-2">{{ pill('Collect from Northgate', 'primary') }}{{ pill('Try another postcode', 'secondary') }}</div>
+        {% endcall %}
+        {% call panel('Branch lookup unavailable') %}
+          <p class="text-sm">We can’t find branches right now. You can browse with prices and stock across all branches and try again shortly.</p>
+          {{ pill('Try again', 'secondary') }}
+        {% endcall %}
+      </div>
+    {% endcall %}
+
+    {% call region('G. Signed in – saved defaults', 'PR-LOC-04 · PR-LOC-17', 'Restored on any device; never empty after sign-in; signing in with a location set doesn’t silently overwrite it.') %}
+      {% call panel('Welcome back') %}
+        <p class="text-sm">You’re shopping with your saved location:</p>
+        {{ contextRow('store', 'Collect from', 'Northgate Trade Centre', 'Saved on your account', 'Change') }}
+        {{ contextRow('truck', 'Delivery to', 'ZY1 4AB', 'Your default site address', 'Change') }}
+        {{ note('Conflict', 'If the session location differs from the saved one, ask which to keep.') }}
+      {% endcall %}
+    {% endcall %}
+  </div>
+
+  {% call region('Mobile – full-screen sheet', 'PR-XCT-03', 'Same content, one task per screen; sticky primary action at the bottom.') %}
+    <div class="flex flex-wrap gap-6">
+      {% call phone('Enter postcode') %}
+        <div class="flex items-center justify-between border-b border-divider p-3"><span class="font-bold text-ink">Your location</span>{{ icon('x', 18) }}</div>
+        <div class="space-y-3 p-4">
+          <p class="text-sm">See prices and stock for your area.</p>
+          {{ field('Postcode') }}
+          {{ pill('Use my current location', 'secondary', 'w-full') }}
+          <p class="text-center text-sm underline underline-offset-4">Browse without a postcode</p>
+        </div>
+        <div class="border-t border-divider p-3">{{ pill('Find my branch', 'primary', 'w-full') }}</div>
+      {% endcall %}
+      {% call phone('Choose branch') %}
+        <div class="flex items-center gap-2 border-b border-divider p-3">{{ icon('chevron-right', 18, '', 'rotate-180') }}<span class="font-bold text-ink">Collection branch</span></div>
+        <div class="space-y-2 p-4">
+          {{ field('Search by town or postcode') }}
+          {% for b in ['Northgate Trade Centre · 2.1 mi', 'Riverside Depot · 3.4 mi', 'Hillside Yard · 8.0 mi'] %}
+            <div class="rounded-md border border-border p-3 text-sm"><p class="font-bold text-ink">{{ b }}</p><p>Open until 17:00</p></div>
+          {% endfor %}
+        </div>
+      {% endcall %}
+    </div>
+  {% endcall %}
+</div>
+{% endblock %}

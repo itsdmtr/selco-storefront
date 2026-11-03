@@ -1,0 +1,47 @@
+{% extends "layouts/wireframe.njk" %}
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill, region %}
+{% from "partials/wireframe/products.njk" import cardSet %}
+{% from "partials/wireframe/page-bits.njk" import breadcrumbs %}
+{% set title = "4. Category landing page" %}
+{% set slug = "category" %}
+{% block content %}
+<div class="space-y-10">
+  <div class="space-y-3">
+    {{ breadcrumbs(['Home', 'Building materials']) }}
+    {{ note('PS-GLB-05 · PS-CAT-01', 'Breadcrumbs reflect the full path at any depth. Category landing for L1/L2; deepest levels go straight to the listing.') }}
+    <h1 class="text-3xl font-bold">Building materials</h1>
+    <div class="max-w-prose">{{ lines(2) }}</div>
+  </div>
+
+  {% call region('Category content block', 'PR-NAV-06', 'Optional, per category, placed without development. Never pushes the subcategories below the fold on mobile.') %}
+    <div class="grid gap-4 md:grid-cols-[2fr_1fr]">{{ box('CMS banner – seasonal or promotional', 'h-40') }}{{ box('CMS tile – offer', 'h-40') }}</div>
+  {% endcall %}
+
+  {% call region('Shop by subcategory', 'PR-NAV-01 · PS-CAT-01', 'Next level of the tree; tiles lead to deeper landings or listings.') %}
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {% for c in ['Cement and aggregates', 'Bricks and blocks', 'Insulation', 'Plaster and drylining', 'Roofing', 'Drainage', 'Lintels', 'Damp proofing', 'Sheet materials', 'Concrete products', 'Chemicals', 'Clearance'] %}
+        <li><a href="/wireframes/listing.html" class="block space-y-1 text-sm">{{ box('Image', 'h-24') }}<span class="inline-flex min-h-(--size-target-min) items-center font-medium text-ink underline-offset-4 hover:underline">{{ c }}</span></a></li>
+      {% endfor %}
+    </ul>
+  {% endcall %}
+
+  {% call region('Popular in Building materials', 'PR-LOC-14 · PR-NAV-02', 'Product cards with availability and Collect / Deliver actions, as on the listing page.') %}
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{{ cardSet('cat-pop', 4, 'inc') }}</ul>
+  {% endcall %}
+
+  {% call region('Guides and calculators', 'PR-PDP-03 · PS-CON-12/13', 'Standalone calculators and estimators; a result can lead to relevant products.') %}
+    <ul class="grid gap-4 md:grid-cols-3">{% for g in ['Concrete calculator', 'Brick and block calculator', 'How to choose insulation'] %}<li class="space-y-2 rounded-lg border border-border p-4"><p class="font-bold text-ink">{{ g }}</p>{{ lines(2) }}{{ pill('Open', 'secondary') }}</li>{% endfor %}</ul>
+  {% endcall %}
+
+  {% call region('Brands in this category', 'PS-CON-14', 'Links to brand pages.') %}
+    <ul class="grid grid-cols-3 gap-3 sm:grid-cols-6">{% for i in range(6) %}<li>{{ box('Brand', 'h-16') }}</li>{% endfor %}</ul>
+  {% endcall %}
+
+  {% call region('About this category and FAQs', 'PR-OPS-08 · PR-CMS-05', 'Editorial text and FAQs carry structure for search engines and AI systems; collapsible, searchable.') %}
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div class="space-y-2">{{ lines(5) }}<span class="text-sm underline underline-offset-4">Read more</span></div>
+      <ul class="divide-y divide-divider rounded-md border border-border text-sm">{% for q in ['Which cement do I need?', 'Can I return part bags?', 'Do you deliver to site?'] %}<li class="flex min-h-(--size-target) items-center justify-between px-3">{{ q }}<span aria-hidden="true">+</span></li>{% endfor %}</ul>
+    </div>
+  {% endcall %}
+</div>
+{% endblock %}

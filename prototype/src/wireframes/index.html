@@ -1,0 +1,35 @@
+{% extends "layouts/gallery.njk" %}
+{% set title = "Wireframes – priority journeys" %}
+{% set intro = "Draft structure for each journey, based on the RFP pack. The Selco homepage draft is the main reference; Walmart web patterns (Mobbin) inform location, listing, product and basket structure. Greyscale and annotated with PRD and parity IDs. Not visual design. Every page is responsive – resize, or use the mobile + desktop view." %}
+{% block content %}
+  {% set pages = [
+    ['homepage', '1. Homepage', 'Location prompt, CMS hero, categories, offers, services'],
+    ['location', '2. Location select', 'Postcode first, derived branches, change either, edge states'],
+    ['mega-menu', '3. Mega menu', 'Desktop flyout and mobile drill-down, more than two levels'],
+    ['category', '4. Category landing page', 'Subcategories, CMS content, featured products, guides'],
+    ['listing', '5. Product listing page', 'Filters, sort, availability, add from listing, not-ranged last'],
+    ['product', '6. Product details page', 'Price, Collect / Deliver panel, stock finder, details'],
+    ['basket', '7. Basket', 'Grouped by fulfilment, thresholds, promotions, summary'],
+    ['checkout', '8. Checkout', 'Sign in, collection and delivery, payment, review'],
+    ['confirmation', '9. Order confirmation', 'One reference for a mixed order']
+  ] %}
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for p in pages %}
+      <li class="rounded-lg border border-divider p-4">
+        <a href="/wireframes/{{ p[0] }}.html" class="inline-flex min-h-(--size-target-min) items-center font-bold text-ink underline underline-offset-4">{{ p[1] }}</a>
+        <p class="mt-1 text-sm text-ink-muted">{{ p[2] }}</p>
+        <a href="/wireframes/viewer.html?page={{ p[0] }}" class="mt-1 inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Mobile + desktop view<span class="sr-only"> of {{ p[1] }}</span></a>
+      </li>
+    {% endfor %}
+  </ul>
+  <section class="rounded-lg border border-divider p-4 text-sm" aria-labelledby="refs">
+    <h2 id="refs" class="font-bold">Walmart references used (Mobbin)</h2>
+    <ul class="mt-2 list-disc space-y-1 pl-5">
+      <li>Header location pill with fulfilment popover → Selco location chip naming both branches.</li>
+      <li>PDP buy box “How you’ll get this item” tiles → separate Collect and Deliver panels, each with its own availability and action (PR-FUL-02).</li>
+      <li>Listing: filter pills above a facet sidebar, “All filters” drawer on mobile, availability lines on each card.</li>
+      <li>Cart grouped by fulfilment with a sticky order summary; single-page review-style checkout.</li>
+      <li>Two-column departments flyout → mega menu (extended to deeper levels and suggested products).</li>
+    </ul>
+  </section>
+{% endblock %}

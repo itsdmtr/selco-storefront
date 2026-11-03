@@ -1,0 +1,77 @@
+{% extends "layouts/wireframe.njk" %}
+{% from "partials/wireframe/wf.njk" import note, box, lines, pill, region, phone %}
+{% from "partials/icon.njk" import icon %}
+{% set title = "3. Mega menu" %}
+{% set slug = "mega-menu" %}
+{% set l1 = ['Building materials', 'Timber and sheet', 'Kitchens and bathrooms', 'Flooring and tiling', 'Plumbing and heating', 'Tools and workwear', 'Decorating', 'Electrical', 'Ironmongery', 'Fixings', 'Landscaping'] %}
+{% block content %}
+<div class="space-y-10">
+  {% call region('Desktop – “All categories” open', 'PR-NAV-01 · PS-GLB-02/03', 'Any depth: L1 list → L2 groups with L3 links; L3 items with children show a chevron and open the L3 landing (L4+ on that page). Three suggested products per category (parity).') %}
+    <div class="overflow-hidden rounded-lg border border-ink shadow-lg">
+      <div class="grid lg:grid-cols-[240px_1fr_280px]">
+        <nav aria-label="All categories" class="border-b border-divider bg-surface p-2 lg:border-r lg:border-b-0">
+          <ul class="text-sm">
+            {% for c in l1 %}
+              <li><span class="flex min-h-(--size-target) items-center justify-between rounded-sm px-3 {{ 'bg-bg font-bold text-ink' if loop.first else 'text-fg' }}">{{ c }}{{ icon('chevron-right', 14) }}</span></li>
+            {% endfor %}
+          </ul>
+        </nav>
+        <div class="space-y-4 p-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2"><p class="text-lg font-bold text-ink">Building materials</p><span class="text-sm underline underline-offset-4">Shop all building materials</span></div>
+          <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {% for g in [['Cement and aggregates', ['Cement', 'Sand and gravel', 'Ready-mix bags', 'Lime and additives']], ['Bricks and blocks', ['Facing bricks', 'Concrete blocks', 'Lintels', 'Padstones']], ['Insulation', ['Loft roll', 'Rigid boards', 'Acoustic', 'Membranes']], ['Plaster and drylining', ['Plasterboard', 'Plaster', 'Metal studs', 'Beads']], ['Roofing', ['Tiles and slates', 'Felt and membranes', 'Guttering', 'Roof windows']], ['Drainage', ['Underground', 'Soil and vent', 'Channel drainage']]] %}
+              <div>
+                <p class="font-bold text-ink underline-offset-4">{{ g[0] }}</p>
+                <ul class="mt-1 text-sm">
+                  {% for l in g[1] %}<li><span class="flex min-h-(--size-target-min) items-center gap-1">{{ l }}{% if loop.first %}{{ icon('chevron-right', 12) }}<span class="sr-only">, has subcategories</span>{% endif %}</span></li>{% endfor %}
+                  <li><span class="flex min-h-(--size-target-min) items-center underline underline-offset-4">View all</span></li>
+                </ul>
+              </div>
+            {% endfor %}
+          </div>
+          {{ note('PR-NAV-01', 'Depth is configuration, not structure. Breadcrumbs on the landing page reflect the full path. Configurable-product link defect (PS-DEF-01) not reproduced.') }}
+        </div>
+        <aside aria-label="Suggested in Building materials" class="space-y-3 border-t border-divider p-4 lg:border-t-0 lg:border-l">
+          <p class="text-sm font-bold text-ink">Suggested</p>
+          {% for i in range(3) %}
+            <div class="flex gap-3">{{ box('Img', 'h-16 w-16 shrink-0') }}<div class="flex-1 space-y-1">{{ lines(2) }}<p class="text-sm font-bold text-ink">£0.00</p></div></div>
+          {% endfor %}
+          {{ note('PS-GLB-03', 'Three suggested products per category (parity); price shown for this customer.') }}
+          {{ box('CMS promo tile', 'h-28') }}
+        </aside>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-x-3">
+      {{ note('Interaction', 'Opens on click or Enter (hover-intent optional); Escape closes and returns focus; arrow keys move within lists; never hover-only.') }}
+      {{ note('PR-XCT-01', 'Panels rendered server-side but hidden – no layout shift, no blocking JS.') }}
+      {{ note('PR-OPS-03', 'Category link destinations editable by the business.') }}
+    </div>
+  {% endcall %}
+
+  {% call region('Desktop – top-level item hovered or focused', 'PS-GLB-02', 'Same panel, scoped to one category, opened from the category row.') %}
+    <div class="rounded-lg border border-border p-4">
+      <div class="flex flex-wrap gap-2 border-b border-divider pb-2 text-sm">{% for c in l1 | batch(6) | first %}<span class="inline-flex min-h-(--size-target-min) items-center rounded-sm px-2 {{ 'bg-secondary font-bold' if loop.index == 2 else '' }}">{{ c }}</span>{% endfor %}</div>
+      <div class="grid gap-4 pt-3 sm:grid-cols-3 lg:grid-cols-5">{% for g in ['Structural timber', 'Sheet materials', 'Mouldings', 'Doors', 'Stairs'] %}<div><p class="font-bold text-ink">{{ g }}</p>{{ lines(3) }}</div>{% endfor %}</div>
+    </div>
+  {% endcall %}
+
+  {% call region('Mobile – drill-down drawer', 'PR-NAV-01 · PS-GLB-10', 'One level per screen with Back and “All …” links (Walmart pattern). Utility items live at the bottom of the root level.') %}
+    <div class="flex flex-wrap gap-6">
+      {% call phone('Level 1') %}
+        <div class="flex items-center justify-between border-b border-divider p-3"><span class="font-bold text-ink">Menu</span>{{ icon('x', 18) }}</div>
+        <ul class="divide-y divide-divider text-sm">{% for c in l1 | batch(7) | first %}<li class="flex min-h-(--size-target) items-center justify-between px-4">{{ c }}{{ icon('chevron-right', 14) }}</li>{% endfor %}</ul>
+        <div class="space-y-1 border-t border-divider p-4 text-sm"><p>Branches · Log in · Get a trade card</p><p>Prices: Ex. VAT / Inc. VAT</p></div>
+      {% endcall %}
+      {% call phone('Level 2') %}
+        <div class="flex items-center gap-2 border-b border-divider p-3">{{ icon('chevron-right', 18, '', 'rotate-180') }}<span class="font-bold text-ink">Building materials</span></div>
+        <ul class="divide-y divide-divider text-sm"><li class="flex min-h-(--size-target) items-center px-4 underline underline-offset-4">All building materials</li>{% for c in ['Cement and aggregates', 'Bricks and blocks', 'Insulation', 'Plaster and drylining', 'Roofing', 'Drainage'] %}<li class="flex min-h-(--size-target) items-center justify-between px-4">{{ c }}{{ icon('chevron-right', 14) }}</li>{% endfor %}</ul>
+      {% endcall %}
+      {% call phone('Level 3 → 4') %}
+        <div class="flex items-center gap-2 border-b border-divider p-3">{{ icon('chevron-right', 18, '', 'rotate-180') }}<span class="font-bold text-ink">Cement</span></div>
+        <ul class="divide-y divide-divider text-sm"><li class="flex min-h-(--size-target) items-center px-4 underline underline-offset-4">All cement</li>{% for c in ['General-purpose cement', 'Rapid-set cement', 'White cement', 'Mortar'] %}<li class="flex min-h-(--size-target) items-center px-4">{{ c }}</li>{% endfor %}</ul>
+        <div class="p-4">{{ note('PS-GLB-03', 'Suggested products at the bottom of each level.') }}</div>
+      {% endcall %}
+    </div>
+  {% endcall %}
+</div>
+{% endblock %}

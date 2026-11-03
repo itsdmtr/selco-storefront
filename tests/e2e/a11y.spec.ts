@@ -25,6 +25,15 @@ for (const path of GALLERY_PAGES) {
             if (r.width === 0 || r.height === 0 || style.visibility === 'hidden') return false;
             // Visually hidden until focused (skip link) – checked when focused instead.
             if (r.width <= 1 && r.height <= 1) return false;
+            // SC 2.5.8 "inline" exception: a link within a sentence of text.
+            const parent = el.parentElement;
+            if (
+              el.tagName === 'A' &&
+              style.display === 'inline' &&
+              parent &&
+              (parent.textContent ?? '').trim().length > (el.textContent ?? '').trim().length + 10
+            )
+              return false;
             return r.width < 24 || r.height < 24;
           })
           .map(
@@ -50,6 +59,8 @@ for (const path of GALLERY_PAGES) {
         const info = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement | null;
           if (!el || el === document.body) return null;
+          // Focus inside an iframe is indicated by the framed document itself.
+          if (el.tagName === 'IFRAME') return { visible: true, label: 'iframe' };
           const s = getComputedStyle(el);
           const visible =
             (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2) ||

@@ -26,6 +26,10 @@ pnpm install
 pnpm dev                 # gallery at http://localhost:5173
 ```
 
+Draft wireframes for the priority journeys (structure only, annotated with
+PRD IDs): http://localhost:5173/wireframes/index.html, plus a mobile + desktop
+side-by-side viewer.
+
 Data demo (needs Docker):
 
 ```bash

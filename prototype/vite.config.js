@@ -10,9 +10,9 @@ import { nunjucks } from './vite-plugin-nunjucks.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const src = resolve(here, 'src');
 
-// Every .html file in src/ and src/components/ is a page.
+// Every .html file in src/, src/components/ and src/wireframes/ is a page.
 const pages = Object.fromEntries(
-  [src, resolve(src, 'components')].flatMap((dir) =>
+  [src, resolve(src, 'components'), resolve(src, 'wireframes')].flatMap((dir) =>
     readdirSync(dir)
       .filter((f) => f.endsWith('.html'))
       .map((f) => {

@@ -115,3 +115,8 @@
     border-width: 0;
   }
 }
+
+/* Wireframes: annotations can be hidden from the toolbar toggle. */
+[data-notes='off'] [data-wf-note] {
+  display: none;
+}

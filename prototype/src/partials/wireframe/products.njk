@@ -1,0 +1,17 @@
+{# Demo product cards for wireframes (fictional). Uses the real product card partial. #}
+{% from "partials/product-card.njk" import productCard %}
+{% macro cardSet(prefix, count = 4, mode = 'inc', variant = 'mixed') %}
+  {% set base = [
+    { name: 'Sample cement 25 kg', sku: 'TST-10001', badge: 'Offer', price: { status: 'available', mode: mode, exVat: 5.95, standardExVat: 6.25, uom: 'bag', reason: 'Branch offer' }, collection: { method: 'collection', status: 'in_stock', qty: 40, place: 'Northgate' }, delivery: { method: 'delivery', status: 'in_stock', qty: 120 } },
+    { name: 'Sample sharp sand 20 kg', sku: 'TST-10002', price: { status: 'available', mode: mode, exVat: 3.4, uom: 'bag' }, collection: { method: 'collection', status: 'in_stock', qty: 40, place: 'Northgate' }, delivery: { method: 'delivery', status: 'out_of_stock', place: 'Riverside' } },
+    { name: 'Sample C24 timber 4.8 m', sku: 'TST-10005', price: { status: 'available', mode: mode, exVat: 9.8, uom: 'length' }, collection: { method: 'collection', status: 'low', qty: 3, place: 'Northgate' }, delivery: { method: 'delivery', status: 'in_stock', qty: 40 } },
+    { name: 'Sample rapid-set cement 20 kg', sku: 'TST-10007', price: { status: 'available', mode: mode, exVat: 11.2, uom: 'bag' }, collection: { method: 'collection', status: 'out_of_stock', place: 'Northgate' }, delivery: { method: 'delivery', status: 'always_available' } },
+    { name: 'Sample brick trowel', sku: 'TST-10009', price: { status: 'available', mode: mode, exVat: 14.5, uom: 'each' }, collection: { method: 'collection', status: 'in_stock', qty: 12, place: 'Northgate' }, delivery: { method: 'delivery', status: 'in_stock', qty: 40 } },
+    { name: 'Sample OSB board 18 mm', sku: 'TST-10008', price: { status: 'available', mode: mode, exVat: 24, uom: 'sheet' }, collection: { method: 'collection', status: 'in_stock', qty: 30, place: 'Northgate' }, delivery: { method: 'delivery', status: 'in_stock', qty: 18 } },
+    { name: 'Sample solvent cleaner 1 L', sku: 'TST-10004', price: { status: 'available', mode: mode, exVat: 8.99, uom: 'each' }, collection: { method: 'collection', status: 'in_stock', qty: 9, place: 'Northgate' }, delivery: { method: 'delivery', status: 'restricted' } },
+    { name: 'Sample brick line 76 m', sku: 'TST-10006', price: { status: 'available', mode: mode, exVat: 6.5, uom: 'roll', altUom: { label: 'per m', exVat: 0.0855 } }, collection: { method: 'collection', status: 'in_stock', qty: 25, place: 'Northgate' }, delivery: { method: 'delivery', status: 'in_stock', qty: 60 } }
+  ] %}
+  {% for p in base %}{% if loop.index <= count %}
+    <li>{{ productCard({ id: prefix + '-' + loop.index, name: p.name, sku: p.sku, badge: p.badge, price: p.price, collection: p.collection, delivery: p.delivery, href: '/wireframes/product.html' }) }}</li>
+  {% endif %}{% endfor %}
+{% endmacro %}
