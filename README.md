@@ -16,6 +16,8 @@ Front-end foundation for Selco Builders Warehouse's new eCommerce storefront
 
 ## Getting started
 
+Everything runs on localhost: no remote, no hosted services (ADR 0012).
+
 Requirements: Node 22 (`nvm use`), pnpm 12, Docker (for Supabase), DDEV (only
 for Layer B).
 

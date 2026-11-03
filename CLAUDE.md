@@ -126,6 +126,10 @@ in a comment at the top of the partial.
 
 ## Rules
 
+- **Localhost only for now.** No git remote, no push, no hosted Supabase or
+  other cloud services, no deploys. All servers bind to localhost/127.0.0.1.
+  The GitHub Actions workflow stays dormant until a private remote is approved.
+
 - Never invent Selco brand assets (logo, colours, fonts), facts, prices,
   branches or data. Placeholders are marked `TODO: from Figma` or
   `ASSUMPTION:`.
