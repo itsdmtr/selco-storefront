@@ -1,0 +1,54 @@
+{% extends "layouts/gallery.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/dialog.njk" import dialog %}
+{% from "partials/button.njk" import button %}
+{% from "partials/form-field.njk" import postcodeField %}
+{% set title = "Modal and drawer" %}
+{% set prd = "PR-XCT-04, PR-LOC-03" %}
+{% set intro = "Native <dialog>: Escape closes, focus stays inside, the page behind is inert and focus returns to the trigger. Open each to review." %}
+{% block content %}
+  <div class="grid gap-6 md:grid-cols-2">
+    {% call state('modal', 'Modal – default') %}
+      <div x-data="initDialog">
+        {{ button('Change location', 'primary', 'default', 'button', 'open-modal', false, '', '@click="open" aria-haspopup="dialog"') }}
+        {% call dialog('modal-location', 'Change your location') %}
+          <p class="mb-4 text-sm">We’ll update prices and stock for your collection branch and delivery postcode.</p>
+          {{ postcodeField('modal-pc', 'Delivery postcode') }}
+          <div class="mt-4 flex flex-wrap gap-2">{{ button('Update', 'primary', 'default', 'button', 'modal-update') }}{{ button('Cancel', 'ghost', 'default', 'button', 'modal-cancel', false, '', '@click="close"') }}</div>
+        {% endcall %}
+      </div>
+    {% endcall %}
+    {% call state('drawer-right', 'Drawer – right') %}
+      <div x-data="initDialog">
+        {{ button('Open filters', 'secondary', 'default', 'button', 'open-drawer-r', false, '', '@click="open" aria-haspopup="dialog"') }}
+        {% call dialog('drawer-right', 'Filters', 'right') %}<p>Filter controls go here (PR-NAV-03).</p>{% endcall %}
+      </div>
+    {% endcall %}
+    {% call state('drawer-left', 'Drawer – left') %}
+      <div x-data="initDialog">
+        {{ button('Open menu', 'secondary', 'default', 'button', 'open-drawer-l', false, '', '@click="open" aria-haspopup="dialog"') }}
+        {% call dialog('drawer-left', 'Menu', 'left') %}<p>Navigation goes here.</p>{% endcall %}
+      </div>
+    {% endcall %}
+    {% call state('hover', 'Hover / focus – trigger') %}{{ button('Change location', 'primary', 'hover', 'button', 'modal-hover') }} {{ button('Change location', 'primary', 'focus', 'button', 'modal-focus') }}{% endcall %}
+    {% call state('loading', 'Loading content') %}
+      <div x-data="initDialog">
+        {{ button('Open (loading)', 'secondary', 'default', 'button', 'open-loading', false, '', '@click="open" aria-haspopup="dialog"') }}
+        {% call dialog('modal-loading', 'Branches near you') %}<div aria-busy="true" class="space-y-2"><span class="sr-only">Loading branches</span><span class="block h-5 animate-pulse rounded-md bg-unavailable-subtle"></span><span class="block h-5 animate-pulse rounded-md bg-unavailable-subtle"></span></div>{% endcall %}
+      </div>
+    {% endcall %}
+    {% call state('error', 'Error') %}
+      <div x-data="initDialog">
+        {{ button('Open (error)', 'secondary', 'default', 'button', 'open-error', false, '', '@click="open" aria-haspopup="dialog"') }}
+        {% call dialog('modal-error', 'Change your location') %}<p class="text-error" role="alert"><span class="font-bold">Error:</span> We couldn’t save your location. Please try again.</p>{% endcall %}
+      </div>
+    {% endcall %}
+    {% call state('disabled', 'Disabled – confirm action') %}{{ button('Update', 'primary', 'disabled', 'button', 'modal-disabled') }}{% endcall %}
+    {% call state('unavailable', 'Data unavailable', 'PR-XCT-10') %}
+      <div x-data="initDialog">
+        {{ button('Open (unavailable)', 'secondary', 'default', 'button', 'open-unavailable', false, '', '@click="open" aria-haspopup="dialog"') }}
+        {% call dialog('modal-unavailable', 'Stock at other branches') %}<p class="text-unavailable" role="status">Branch stock is temporarily unavailable. Please try again shortly.</p>{% endcall %}
+      </div>
+    {% endcall %}
+  </div>
+{% endblock %}

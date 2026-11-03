@@ -1,0 +1,8 @@
+{# Labels one state of a component on a gallery page. `id` must be unique on the page. #}
+{% macro state(id, name, note = '') %}
+  <section class="space-y-3" data-state="{{ id }}" aria-labelledby="{{ id }}-title">
+    <h2 id="{{ id }}-title" class="text-sm font-bold tracking-wide text-ink-muted uppercase">{{ name }}</h2>
+    {% if note %}<p class="max-w-prose text-sm text-ink-muted">{{ note }}</p>{% endif %}
+    <div class="rounded-lg border border-divider p-4">{{ caller() }}</div>
+  </section>
+{% endmacro %}

@@ -1,0 +1,28 @@
+{% extends "layouts/gallery.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/alert.njk" import alert, toastRegion %}
+{% from "partials/button.njk" import buttonClasses %}
+{% set title = "Toast and alert" %}
+{% set prd = "PR-XCT-04, PR-XCT-10, PR-PRC-12" %}
+{% set intro = "Every message has an icon and a text label, never colour alone. Errors use role=alert; others use a polite status. Error toasts stay until dismissed." %}
+{% block content %}
+  <div class="grid gap-6 md:grid-cols-2">
+    {% call state('info', 'Information') %}{{ alert('info', 'Prices shown are for Northgate Trade Centre', 'Change your branch to see local prices.') }}{% endcall %}
+    {% call state('success', 'Success') %}{{ alert('success', 'Added to basket', '10 × Sample cement 25 kg for collection.', true) }}{% endcall %}
+    {% call state('warning', 'Warning – prices changed', 'PR-PRC-12') %}{{ alert('warning', '2 prices in your basket changed when you signed in', 'Your basket total went down by £4.20.', false, 'Review basket') }}{% endcall %}
+    {% call state('error', 'Error') %}{{ alert('error', 'We couldn’t place your order', 'Your card was not charged. Please try again.', false, 'Try again') }}{% endcall %}
+    {% call state('unavailable', 'Data unavailable', 'PR-XCT-10') %}{{ alert('unavailable', 'Stock is temporarily unavailable', 'You can browse, but items can’t be added until stock is back.') }}{% endcall %}
+    {% call state('loading', 'Loading') %}{{ alert('info', 'Updating your basket…', '', false, '', '', '', true) }}{% endcall %}
+    {% call state('hover', 'Hover – dismiss and action') %}{{ alert('success', 'Added to basket', '', true, 'View basket', '', 'hover') }}{% endcall %}
+    {% call state('focus', 'Focus – dismiss and action') %}{{ alert('success', 'Added to basket', '', true, 'View basket', '', 'focus') }}{% endcall %}
+  </div>
+  <p class="text-sm text-ink-muted">Disabled: not applicable – messages have no disabled state.</p>
+  {% call state('toasts', 'Live toasts') %}
+    <div class="flex flex-wrap gap-2">
+      {% for t in [['success', 'Added 10 × Sample cement 25 kg to your basket'], ['warning', 'Only 6 left for collection'], ['error', 'We couldn’t add that item. Please try again.'], ['unavailable', 'Prices are temporarily unavailable']] %}
+        <button type="button" class="{{ buttonClasses('secondary') | trim }}" x-data="initToastTrigger" data-type="{{ t[0] }}" data-message="{{ t[1] }}" @click="fire">Show {{ t[0] }} toast</button>
+      {% endfor %}
+    </div>
+  {% endcall %}
+  {{ toastRegion() }}
+{% endblock %}

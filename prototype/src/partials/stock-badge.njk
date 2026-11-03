@@ -1,0 +1,57 @@
+{#
+  Availability for one fulfilment method. Text and icon always – never colour
+  alone. PRD: PR-LOC-05 (per method), PR-LOC-06 (not ranged ≠ out of stock),
+  PR-LOC-08/09 (stock), PR-LOC-10 (always available for delivery),
+  PR-LOC-11 (route to stock finder), PR-LOC-16 (company level),
+  PR-LOC-18 (buffer shows as unavailable to buy, never zero),
+  PR-FUL-08 (restricted), PR-XCT-10 (couldn't retrieve).
+
+  s = { method: 'collection' | 'delivery', status, qty, place }
+  status: in_stock | low | out_of_stock | not_ranged | always_available |
+          restricted | company_level | loading | unavailable
+#}
+{% from "partials/icon.njk" import icon %}
+
+{% macro stockBadge(s, force = '') %}
+  {% set methodLabel = 'Collect' if s.method == 'collection' else 'Delivery' %}
+  {% set methodIcon = 'store' if s.method == 'collection' else 'truck' %}
+  {% set tone = {
+    'in_stock': 'bg-success-subtle text-success',
+    'always_available': 'bg-success-subtle text-success',
+    'low': 'bg-warning-subtle text-warning',
+    'out_of_stock': 'bg-error-subtle text-error',
+    'not_ranged': 'bg-secondary text-on-secondary',
+    'restricted': 'bg-info-subtle text-info',
+    'company_level': 'bg-info-subtle text-info',
+    'loading': 'bg-unavailable-subtle text-unavailable',
+    'unavailable': 'bg-unavailable-subtle text-unavailable'
+  } %}
+  {% set stateIcon = {
+    'in_stock': 'check', 'always_available': 'check', 'low': 'alert', 'out_of_stock': 'ban',
+    'not_ranged': 'ban', 'restricted': 'info', 'company_level': 'info', 'loading': 'loader', 'unavailable': 'cloud-off'
+  } %}
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1" data-stock-status="{{ s.status }}" data-method="{{ s.method }}">
+    <p class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm {{ tone[s.status] }}" {% if s.status == 'loading' %}aria-busy="true"{% endif %}{% if s.status == 'unavailable' %} role="status"{% endif %}>
+      {{ icon(methodIcon, 16) }}
+      <span class="font-medium">{{ methodLabel }}:</span>
+      {{ icon(stateIcon[s.status], 14, '', 'animate-spin' if s.status == 'loading' else '') }}
+      <span>
+        {%- if s.status == 'in_stock' -%}{{ s.qty }} in stock{% if s.place %} at {{ s.place }}{% endif %}
+        {%- elif s.status == 'low' -%}Only {{ s.qty }} left{% if s.place %} at {{ s.place }}{% endif %}
+        {%- elif s.status == 'out_of_stock' -%}Out of stock{% if s.place %} at {{ s.place }}{% endif %}
+        {%- elif s.status == 'not_ranged' -%}Not sold{% if s.place %} at {{ s.place }}{% endif %}
+        {%- elif s.status == 'always_available' -%}Available to order
+        {%- elif s.status == 'restricted' -%}Collection only – age-restricted
+        {%- elif s.status == 'company_level' -%}In stock across our branches
+        {%- elif s.status == 'loading' -%}Checking stock…
+        {%- else -%}Stock temporarily unavailable
+        {%- endif -%}
+      </span>
+    </p>
+    {% if s.status in ['out_of_stock', 'not_ranged', 'low'] %}
+      <a href="#stock-finder" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4 hover:no-underline" {% if force %}data-force-state="{{ force }}"{% endif %}>Check other branches</a>
+    {% elif s.status == 'company_level' %}
+      <a href="#set-location" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4 hover:no-underline" {% if force %}data-force-state="{{ force }}"{% endif %}>Set your location for exact stock</a>
+    {% endif %}
+  </div>
+{% endmacro %}

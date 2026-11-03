@@ -1,0 +1,15 @@
+// Alpine boot, CSP build – the same build Hyvä's Hyva/default-csp theme loads.
+// Component modules register with Alpine.data() inside `alpine:init`, exactly
+// as they would in an inline <script> in a .phtml template. See ADR 0003.
+import Alpine from '@alpinejs/csp';
+import './components/dialog.js';
+import './components/disclosure.js';
+import './components/mega-nav.js';
+import './components/mini-basket.js';
+import './components/toast.js';
+import './components/quantity.js';
+import './components/postcode-field.js';
+import './components/retry.js';
+
+window.Alpine = Alpine;
+Alpine.start();

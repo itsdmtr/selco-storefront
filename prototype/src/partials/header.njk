@@ -1,0 +1,130 @@
+{#
+  Header and mega navigation – Hyvä UI Library "Header" + "Menu: 4-column
+  megamenu" + "Menu-mobile" boundaries (Magento_Theme::html/header.phtml,
+  html/header/menu/*.phtml in Hyvä).
+  PRD / parity: PS-GLB-01/02/03/04/09, PR-NAV-01 (more than two levels),
+  PR-LOC-02 (both branch contexts named), PR-LOC-03 (change either),
+  PR-LOC-16 (no location → company level), PR-CHK-01 (basket preview).
+  `locState`: set | none | loading | error | unavailable
+  `force`: gallery aid for hover/focus on the first nav item.
+#}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/dialog.njk" import dialog %}
+
+{% macro locationSummary(loc, locState) %}
+  <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-sm" data-location-state="{{ locState }}" {% if locState == 'loading' %}aria-busy="true"{% endif %}>
+    {% if locState == 'set' %}
+      {% if loc.collectionBranch == loc.deliveryBranch %}
+        <p class="inline-flex items-center gap-1.5">{{ icon('map-pin', 16) }}<span>Your branch: <strong class="text-ink">{{ loc.collectionBranch }}</strong> (collection and delivery to {{ loc.deliveryPostcode }})</span></p>
+      {% else %}
+        <p class="inline-flex items-center gap-1.5">{{ icon('store', 16) }}<span>Collect from <strong class="text-ink">{{ loc.collectionBranch }}</strong></span></p>
+        <p class="inline-flex items-center gap-1.5">{{ icon('truck', 16) }}<span>Deliver to <strong class="text-ink">{{ loc.deliveryPostcode }}</strong> from {{ loc.deliveryBranch }}</span></p>
+      {% endif %}
+      <a href="#change-location" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Change<span class="sr-only"> collection branch or delivery postcode</span></a>
+    {% elif locState == 'none' %}
+      <p class="inline-flex items-center gap-1.5">{{ icon('info', 16) }}<span>Showing prices and stock across all branches.</span></p>
+      <a href="#set-location" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Enter your postcode</a>
+    {% elif locState == 'loading' %}
+      <p class="inline-flex items-center gap-1.5 text-ink-muted">{{ icon('loader', 16, '', 'animate-spin') }}<span>Finding your nearest branch…</span></p>
+    {% elif locState == 'error' %}
+      <p class="inline-flex items-center gap-1.5 text-error">{{ icon('alert-circle', 16) }}<span><span class="font-bold">Error:</span> We don’t deliver to ZY9 9ZZ yet. You can still collect from a branch.</span></p>
+      <a href="#change-location" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Choose a branch</a>
+    {% else %}
+      <p class="inline-flex items-center gap-1.5 text-unavailable" role="status">{{ icon('cloud-off', 16) }}<span>Branch details are temporarily unavailable. Prices and stock may not be shown.</span></p>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro header(nav, loc, locState = 'set', basketCount = 3, force = '', id = 'site-header') %}
+  <header class="border-b border-divider bg-bg" id="{{ id }}">
+    <div class="container-page flex items-center gap-3 py-3">
+      {# Mobile menu – drawer with nested accordions (any depth). #}
+      <div class="lg:hidden" x-data="initDialog">
+        <button type="button" class="inline-flex size-(--size-target) items-center justify-center rounded-md text-ink hover:bg-secondary" @click="open" aria-haspopup="dialog" aria-controls="{{ id }}-mobile-menu">{{ icon('menu', 22) }}<span class="sr-only">Menu</span></button>
+        {% call dialog(id + '-mobile-menu', 'Menu', 'left') %}
+          <nav aria-label="Main">
+            <ul class="divide-y divide-divider">
+              {% for l1 in nav %}{{ mobileItem(l1, id + '-m-' + loop.index) }}{% endfor %}
+            </ul>
+          </nav>
+        {% endcall %}
+      </div>
+
+      <a href="/index.html" class="inline-flex min-h-(--size-target) items-center rounded-md border border-dashed border-border px-3 text-sm font-bold text-ink">Logo<span class="sr-only"> – home</span></a>
+
+      <form role="search" class="order-last w-full lg:order-none lg:flex-1" action="#" aria-label="Site">
+        <label for="{{ id }}-q" class="sr-only">Search products</label>
+        <div class="flex">
+          <input id="{{ id }}-q" name="q" type="search" placeholder="Search products" autocomplete="off" class="min-h-(--size-target) w-full rounded-l-md border border-border bg-bg px-3 text-base text-ink placeholder:text-ink-muted" />
+          <button type="submit" class="inline-flex min-h-(--size-target) min-w-(--size-target) items-center justify-center rounded-r-md bg-primary text-on-primary hover:bg-primary-hover">{{ icon('search', 20) }}<span class="sr-only">Search</span></button>
+        </div>
+      </form>
+
+      <div class="ml-auto flex items-center gap-1">
+        <a href="#account" class="inline-flex min-h-(--size-target) items-center gap-1.5 rounded-md px-2 text-ink hover:bg-secondary">{{ icon('user', 20) }}<span class="hidden sm:inline">Sign in</span><span class="sr-only sm:hidden">Sign in or register</span></a>
+        <button type="button" class="relative inline-flex min-h-(--size-target) items-center gap-1.5 rounded-md px-2 text-ink hover:bg-secondary" x-data="initBasketButton" @click="open" aria-haspopup="dialog">
+          {{ icon('basket', 20) }}<span class="hidden sm:inline">Basket</span>
+          <span class="inline-flex min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-on-primary">{{ basketCount }}<span class="sr-only"> items</span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="border-t border-divider bg-surface">
+      <div class="container-page py-2">{{ locationSummary(loc, locState) }}</div>
+    </div>
+
+    {# Desktop mega menu. #}
+    <nav aria-label="Main" class="hidden border-t border-divider lg:block">
+      <ul class="container-page flex gap-1">
+        {% for l1 in nav %}
+          <li class="static" x-data="initMegaNavItem" data-nav-id="{{ l1.id }}" @mega-nav-open.window="onOtherOpen" @keydown.escape="closeAndFocus" @focusout="onFocusOut">
+            <button type="button" x-ref="trigger" class="inline-flex min-h-(--size-target) items-center gap-1 rounded-md px-3 font-medium text-ink hover:bg-secondary" aria-expanded="false" :aria-expanded="open" aria-controls="{{ id }}-panel-{{ l1.id }}" @click="toggle" {% if loop.first and force %}data-force-state="{{ force }}"{% endif %}>
+              {{ l1.label }}{{ icon('chevron-down', 16) }}
+            </button>
+            <div id="{{ id }}-panel-{{ l1.id }}" class="absolute inset-x-0 z-(--z-dropdown) border-y border-divider bg-bg shadow-md" x-show="open" x-cloak>
+              <div class="container-page grid grid-cols-4 gap-6 py-6">
+                {% for l2 in l1.children %}
+                  <div>
+                    <a href="#" class="inline-flex min-h-(--size-target-min) items-center font-bold text-ink hover:underline">{{ l2.label }}</a>
+                    {% if l2.children %}
+                      <ul class="mt-1 space-y-0.5">
+                        {% for l3 in l2.children %}
+                          <li><a href="#" class="inline-flex min-h-(--size-target-min) items-center text-sm text-fg hover:underline">{{ l3.label }}{% if l3.children %}<span class="sr-only">, {{ l3.children | length }} subcategories</span>{{ icon('chevron-right', 14) }}{% endif %}</a></li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+                <aside aria-label="Suggested in {{ l1.label }}" class="rounded-md bg-surface p-3">
+                  <p class="text-sm font-bold text-ink">Suggested</p>
+                  <ul class="mt-1 space-y-0.5">
+                    {% for s in l1.suggested %}<li><a href="#" class="inline-flex min-h-(--size-target-min) items-center text-sm text-fg hover:underline">{{ s }}</a></li>{% endfor %}
+                  </ul>
+                </aside>
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </header>
+{% endmacro %}
+
+{# Recursive accordion item for the mobile drawer – supports any depth (PR-NAV-01). #}
+{% macro mobileItem(item, uid) %}
+  <li>
+    {% if item.children %}
+      <div x-data="initDisclosure">
+        <button type="button" class="flex min-h-(--size-target) w-full items-center justify-between gap-2 py-2 text-left font-medium text-ink" aria-expanded="false" :aria-expanded="open" aria-controls="{{ uid }}" @click="toggle">
+          {{ item.label }}{{ icon('chevron-down', 18) }}
+        </button>
+        <ul id="{{ uid }}" class="border-l border-divider pl-4" x-show="open" x-cloak>
+          <li><a href="#" class="flex min-h-(--size-target) items-center text-sm text-ink underline underline-offset-4">All {{ item.label | lower }}</a></li>
+          {% for child in item.children %}{{ mobileItem(child, uid + '-' + loop.index) }}{% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <a href="#" class="flex min-h-(--size-target) items-center text-sm text-fg hover:underline">{{ item.label }}</a>
+    {% endif %}
+  </li>
+{% endmacro %}

@@ -1,0 +1,16 @@
+{#
+  Quantity stepper (Alpine, CSP-safe). Max is the available stock for the
+  method (PR-LOC-08/09); exceeding it explains why.
+#}
+{% from "partials/icon.njk" import icon %}
+{% macro quantity(id, max = 99, value = 1, disabled = false) %}
+  <div x-data="initQuantity" data-min="1" data-max="{{ max }}" data-value="{{ value }}">
+    <label for="{{ id }}" class="mb-1 block text-sm font-medium text-ink">Quantity</label>
+    <div class="inline-flex items-stretch rounded-md border border-border">
+      <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="decrement" :disabled="atMin" {% if disabled %}disabled{% endif %} aria-controls="{{ id }}">{{ icon('minus', 18) }}<span class="sr-only">Decrease quantity</span></button>
+      <input id="{{ id }}" type="text" inputmode="numeric" pattern="[0-9]*" class="w-14 border-x border-border bg-bg text-center text-base text-ink disabled:bg-disabled disabled:text-on-disabled" value="{{ value }}" :value="qty" @input="onInput" @blur="clamp" aria-describedby="{{ id }}-limit" {% if disabled %}disabled{% endif %} />
+      <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="increment" :disabled="atMax" {% if disabled %}disabled{% endif %} aria-controls="{{ id }}">{{ icon('plus', 18) }}<span class="sr-only">Increase quantity</span></button>
+    </div>
+    <p id="{{ id }}-limit" class="mt-1 text-sm text-ink-muted" x-show="atMax" x-cloak>Maximum available is <span x-text="max"></span></p>
+  </div>
+{% endmacro %}

@@ -1,0 +1,21 @@
+{% extends "layouts/gallery.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/price.njk" import price %}
+{% set title = "Price display" %}
+{% set prd = "PR-PRC-01, PR-PRC-04, PR-PRC-05, PR-PRC-06, PR-PRC-11, PR-PRC-12, PR-XCT-10; parity PS-GLB-10, PS-CAT-10" %}
+{% set intro = "Trade customers see ex. VAT first; consumers see inc. VAT first. Both bases are always shown. Price is display-only, so it has no disabled state – an unavailable price disables the add-to-basket action instead." %}
+{% block content %}
+  <div class="grid gap-6 md:grid-cols-2">
+    {% call state('consumer', 'Consumer – inc. VAT') %}{{ price({ status: 'available', mode: 'inc', exVat: 10, uom: 'each' }) }}{% endcall %}
+    {% call state('trade', 'Trade – ex. VAT') %}{{ price({ status: 'available', mode: 'ex', exVat: 10, uom: 'each' }) }}{% endcall %}
+    {% call state('trade-saving', 'Trade – account price below standard', 'PR-PRC-04/05/11') %}{{ price({ status: 'available', mode: 'ex', exVat: 8.5, standardExVat: 10, uom: 'each', reason: 'Your trade account price', tier: 'Silver (placeholder)' }) }}{% endcall %}
+    {% call state('consumer-saving', 'Consumer – promotion', 'PR-PRC-11') %}{{ price({ status: 'available', mode: 'inc', exVat: 8, standardExVat: 10, uom: 'each', reason: 'Multi-buy offer: 3 for 2 (placeholder)' }) }}{% endcall %}
+    {% call state('alt-uom', 'Alternative unit of measure', 'Parity PS-CAT-10') %}{{ price({ status: 'available', mode: 'inc', exVat: 6.5, uom: 'roll of 76 m', altUom: { label: 'per m', exVat: 0.0855 } }) }}{% endcall %}
+    {% call state('by-method', 'Different price per method', 'PR-PRC-06 – collection and delivery come from different branches') %}{{ price({ status: 'available', mode: 'ex', byMethod: [{ method: 'Collect from Northgate Trade Centre', exVat: 9.5 }, { method: 'Delivery from Riverside Depot', exVat: 10 }] }) }}{% endcall %}
+    {% call state('hover', 'Hover – “Why this price?”') %}{{ price({ status: 'available', mode: 'ex', exVat: 8.5, standardExVat: 10, reason: 'Your trade account price', force: 'hover' }) }}{% endcall %}
+    {% call state('focus', 'Focus – “Why this price?”') %}{{ price({ status: 'available', mode: 'ex', exVat: 8.5, standardExVat: 10, reason: 'Your trade account price', force: 'focus' }) }}{% endcall %}
+    {% call state('loading', 'Loading') %}{{ price({ status: 'loading' }) }}{% endcall %}
+    {% call state('error', 'Error – price changed', 'PR-PRC-12, e.g. after signing in') %}{{ price({ status: 'available', mode: 'ex', exVat: 8.5, changedFromExVat: 10 }) }}{% endcall %}
+    {% call state('unavailable', 'Data unavailable', 'PR-XCT-10 – never a fallback or cached price') %}{{ price({ status: 'unavailable' }) }}{% endcall %}
+  </div>
+{% endblock %}

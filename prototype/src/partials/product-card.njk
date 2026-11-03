@@ -1,0 +1,78 @@
+{#
+  Product card – Hyvä UI Library "Product-card" boundary
+  (Magento_Catalog::product/list/item.phtml in Hyvä).
+  PRD: PR-NAV-02 + PR-FUL-02 (separate Collect / Deliver actions, each with
+  its own price), PR-LOC-05/06/07 (buyability, not ranged), PR-LOC-14
+  (availability wherever an item appears), PR-PRC-09 (badge),
+  PR-FUL-08 (restricted), PR-XCT-10 (unavailable blocks purchase).
+  Note (PRD PR-NAV-02): two actions and potentially two prices in one card on
+  a phone is an open design problem – this is a structural placeholder.
+
+  c = { id, name, sku, badge?, href?, price: <price p>, collection: <stock s>,
+        delivery: <stock s>, state: default|hover|focus|disabled|loading|error|unavailable }
+#}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import button, buttonClasses %}
+{% from "partials/price.njk" import price %}
+{% from "partials/stock-badge.njk" import stockBadge %}
+{% from "partials/quantity.njk" import quantity %}
+
+{% macro productCard(c) %}
+  {% set buyable = ['in_stock', 'low', 'always_available'] %}
+  {% set priceKnown = c.price.status == 'available' %}
+  {% set canCollect = c.collection.status in buyable and priceKnown %}
+  {% set canDeliver = c.delivery.status in buyable and priceKnown %}
+  {% set dataUnknown = c.price.status == 'unavailable' or c.collection.status == 'unavailable' or c.delivery.status == 'unavailable' %}
+  {% set notRanged = c.collection.status == 'not_ranged' and c.delivery.status == 'not_ranged' %}
+  {% set maxQty = c.collection.qty or c.delivery.qty or 99 %}
+  <article class="flex h-full flex-col gap-3 rounded-lg border border-divider bg-bg p-3" aria-labelledby="{{ c.id }}-name" data-sku="{{ c.sku }}" data-card-state="{{ c.state or 'default' }}">
+    <div class="relative overflow-hidden rounded-md bg-surface">
+      {# Placeholder image with fixed intrinsic size to avoid layout shift (CLS). #}
+      <svg viewBox="0 0 4 3" width="400" height="300" class="h-auto w-full text-divider" role="img" aria-label="Product image placeholder"><rect width="4" height="3" fill="currentColor"/></svg>
+      {% if c.badge %}
+        <p class="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-on-primary">{{ icon('tag', 14) }}{{ c.badge }}</p>
+      {% endif %}
+    </div>
+    <div>
+      <h3 id="{{ c.id }}-name" class="text-base font-medium">
+        <a href="{{ c.href or '#' }}" class="text-ink hover:underline hover:underline-offset-4" {% if c.state == 'hover' %}data-force-state="hover"{% elif c.state == 'focus' %}data-force-state="focus"{% endif %}>{{ c.name }}</a>
+      </h3>
+      <p class="mt-0.5 font-mono text-xs text-ink-muted">Item code {{ c.sku }}</p>
+    </div>
+    {{ price(c.price, c.id + '-price', 'md') }}
+    <div class="space-y-1">
+      {{ stockBadge(c.collection) }}
+      {{ stockBadge(c.delivery) }}
+    </div>
+    <div class="mt-auto space-y-3">
+      {% if notRanged %}
+        <a href="#stock-finder" class="{{ buttonClasses('secondary', true) | trim }}">Check stock at other branches</a>
+      {% else %}
+        {{ quantity(c.id + '-qty', maxQty, 1, c.state == 'disabled' or dataUnknown or not (canCollect or canDeliver)) }}
+        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Add {{ c.name }} to basket">
+          {% for m in [{ key: 'collection', label: 'Collect', can: canCollect }, { key: 'delivery', label: 'Deliver', can: canDeliver }] %}
+            {% if m.can or dataUnknown or c.state == 'disabled' %}
+              {% set btnState = 'unavailable' if dataUnknown else ('disabled' if c.state == 'disabled' else ('loading' if (c.state == 'loading' and loop.first) else 'default')) %}
+              <button type="button" class="{{ buttonClasses('primary' if loop.first else 'secondary', true) | trim }}"
+                {% if btnState in ['unavailable', 'disabled'] %}disabled{% endif %}
+                {% if btnState == 'unavailable' %}aria-describedby="{{ c.id }}-reason"{% endif %}
+                {% if btnState == 'loading' %}aria-disabled="true" aria-busy="true"{% endif %}
+                {% if c.state == 'error' %}aria-describedby="{{ c.id }}-error"{% endif %}>
+                {% if btnState == 'loading' %}{{ icon('loader', 18, '', 'animate-spin') }}{% else %}{{ icon('store' if loop.first else 'truck', 18) }}{% endif %}
+                <span>{{ m.label }}<span class="sr-only"> {{ c.name }}</span>{% if btnState == 'loading' %}<span class="sr-only">, adding</span>{% endif %}</span>
+              </button>
+            {% else %}
+              <p class="flex items-center justify-center rounded-md border border-dashed border-divider px-2 text-center text-sm text-ink-muted">{{ m.label }} not available</p>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% if dataUnknown %}
+          <p id="{{ c.id }}-reason" class="flex items-start gap-1.5 text-sm text-unavailable">{{ icon('cloud-off', 16, '', 'mt-0.5') }}<span>We can’t confirm price or stock right now, so this can’t be added yet.</span></p>
+        {% endif %}
+        {% if c.state == 'error' %}
+          <p id="{{ c.id }}-error" class="flex items-start gap-1.5 text-sm text-error" role="alert">{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span><span class="font-bold">Error:</span> We couldn’t add this to your basket. Please try again.</span></p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}

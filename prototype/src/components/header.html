@@ -1,0 +1,20 @@
+{% extends "layouts/gallery.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/header.njk" import header %}
+{% from "partials/mini-basket.njk" import miniBasket %}
+{% set title = "Header and mega navigation" %}
+{% set prd = "PR-NAV-01, PR-LOC-02, PR-LOC-03, PR-LOC-16, PR-CHK-01; parity PS-GLB-01–04, PS-GLB-09" %}
+{% set intro = "Below 1024 px the menu opens as a drawer with nested accordions (any depth). From 1024 px it is a mega menu with three suggested products per category. Logo is a placeholder – TODO: from Figma." %}
+{% set f = fixtures %}
+{% block content %}
+  {% call state('default', 'Default – separate collection and delivery branches') %}{{ header(f.nav, f.location, 'set', 3, '', 'h-default') }}{% endcall %}
+  {% call state('same-branch', 'Same branch for both') %}{{ header(f.nav, { collectionBranch: 'Northgate Trade Centre', deliveryBranch: 'Northgate Trade Centre', deliveryPostcode: 'ZY1 4AB' }, 'set', 0, '', 'h-same') }}{% endcall %}
+  {% call state('hover', 'Hover – first menu item') %}{{ header(f.nav, f.location, 'set', 3, 'hover', 'h-hover') }}{% endcall %}
+  {% call state('focus', 'Focus – first menu item') %}{{ header(f.nav, f.location, 'set', 3, 'focus', 'h-focus') }}{% endcall %}
+  {% call state('no-location', 'No location set', 'PR-LOC-16') %}{{ header(f.nav, f.location, 'none', 0, '', 'h-none') }}{% endcall %}
+  {% call state('loading', 'Loading – resolving location') %}{{ header(f.nav, f.location, 'loading', 0, '', 'h-loading') }}{% endcall %}
+  {% call state('error', 'Error – postcode not delivered to', 'PR-LOC-20') %}{{ header(f.nav, f.location, 'error', 0, '', 'h-error') }}{% endcall %}
+  {% call state('unavailable', 'Data unavailable', 'PR-XCT-10') %}{{ header(f.nav, f.location, 'unavailable', 0, '', 'h-unavailable') }}{% endcall %}
+  <p class="text-sm text-ink-muted">Disabled: not applicable – navigation is never disabled.</p>
+  {{ miniBasket(f.basket) }}
+{% endblock %}

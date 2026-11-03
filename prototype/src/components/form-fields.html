@@ -1,0 +1,25 @@
+{% extends "layouts/gallery.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/form-field.njk" import textField, selectField, checkbox, postcodeField %}
+{% set title = "Form fields" %}
+{% set prd = "PR-XCT-04, PR-LOC-01, PR-XCT-10" %}
+{% set branches = [{ value: '', label: 'Choose a branch' }, { value: 'ngt', label: 'Northgate Trade Centre' }, { value: 'rvd', label: 'Riverside Depot' }] %}
+{% block content %}
+  <div class="grid gap-6 md:grid-cols-2">
+    {% call state('text-default', 'Default') %}{{ textField('f-default', 'Company name', 'text', '', 'As shown on your invoices', required = true, autocomplete = 'organization') }}{% endcall %}
+    {% call state('text-hover', 'Hover') %}{{ textField('f-hover', 'Company name', 'text', '', '', state = 'hover', required = true) }}{% endcall %}
+    {% call state('text-focus', 'Focus') %}{{ textField('f-focus', 'Company name', 'text', '', '', state = 'focus', required = true) }}{% endcall %}
+    {% call state('text-disabled', 'Disabled') %}{{ textField('f-disabled', 'Trade account number', 'text', 'TEST-000123', 'Set by your branch', state = 'disabled', required = true) }}{% endcall %}
+    {% call state('text-loading', 'Loading', 'Address lookup in progress') %}{{ textField('f-loading', 'Start typing your address', 'text', '12 Sample Road', '', state = 'loading', required = true, autocomplete = 'off') }}{% endcall %}
+    {% call state('text-error', 'Error') %}{{ textField('f-error', 'Email address', 'email', 'not-an-email', '', 'Enter an email address in the correct format, like name@example.com', state = 'error', required = true, autocomplete = 'email') }}{% endcall %}
+    {% call state('text-unavailable', 'Data unavailable', 'Address lookup service down – manual entry stays available') %}{{ textField('f-unavailable', 'Start typing your address', 'text', '', '', state = 'unavailable', required = true, unavailableText = 'Address lookup is temporarily unavailable. Enter your address manually below.') }}{% endcall %}
+    {% call state('select-default', 'Select') %}{{ selectField('s-default', 'Collection branch', branches) }}{% endcall %}
+    {% call state('select-error', 'Select – error') %}{{ selectField('s-error', 'Collection branch', branches, '', '', 'Choose a collection branch', 'error') }}{% endcall %}
+    {% call state('select-unavailable', 'Select – data unavailable') %}{{ selectField('s-unavailable', 'Collection branch', [{ value: '', label: 'Branches unavailable' }], '', '', '', 'unavailable') }}{% endcall %}
+    {% call state('checkbox-default', 'Checkbox') %}{{ checkbox('c-default', 'Email me about trade offers', false, 'You can unsubscribe at any time') }}{% endcall %}
+    {% call state('checkbox-focus', 'Checkbox – focus') %}{{ checkbox('c-focus', 'Save this address', true, '', '', 'focus') }}{% endcall %}
+    {% call state('checkbox-disabled', 'Checkbox – disabled') %}{{ checkbox('c-disabled', 'Use my account address', true, '', '', 'disabled') }}{% endcall %}
+    {% call state('checkbox-error', 'Checkbox – error') %}{{ checkbox('c-error', 'I accept the terms and conditions', false, '', 'Accept the terms and conditions to continue', 'error') }}{% endcall %}
+    {% call state('postcode-live', 'UK postcode (live validation)', 'PR-LOC-01. Try "zy14ab" (valid, normalised) or "12345" (invalid), then move focus away.') %}{{ postcodeField('pc-live') }}{% endcall %}
+  </div>
+{% endblock %}

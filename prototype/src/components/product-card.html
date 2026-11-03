@@ -1,0 +1,23 @@
+{% extends "layouts/gallery.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/product-card.njk" import productCard %}
+{% set title = "Product card" %}
+{% set prd = "PR-NAV-02, PR-FUL-02, PR-LOC-05, PR-LOC-06, PR-LOC-07, PR-LOC-14, PR-PRC-09, PR-FUL-08, PR-XCT-10" %}
+{% set intro = "Collect and Deliver are separate actions, each available only when that method can supply. Fitting two actions and possibly two prices on a phone is an open design question (PRD note on PR-NAV-02)." %}
+{% set inStock = { method: 'collection', status: 'in_stock', qty: 24, place: 'Northgate' } %}
+{% set delIn = { method: 'delivery', status: 'in_stock', qty: 120 } %}
+{% set p = { status: 'available', mode: 'ex', exVat: 6.25, uom: 'bag' } %}
+{% block content %}
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    {% call state('default', 'Default') %}{{ productCard({ id: 'pc-default', name: 'Sample cement 25 kg', sku: 'TST-10001', badge: 'Offer', price: { status: 'available', mode: 'ex', exVat: 5.5, standardExVat: 6.25, uom: 'bag', reason: 'Your trade account price' }, collection: inStock, delivery: delIn }) }}{% endcall %}
+    {% call state('hover', 'Hover') %}{{ productCard({ id: 'pc-hover', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'hover' }) }}{% endcall %}
+    {% call state('focus', 'Focus') %}{{ productCard({ id: 'pc-focus', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'focus' }) }}{% endcall %}
+    {% call state('disabled', 'Disabled') %}{{ productCard({ id: 'pc-disabled', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'disabled' }) }}{% endcall %}
+    {% call state('loading', 'Loading – adding') %}{{ productCard({ id: 'pc-loading', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'loading' }) }}{% endcall %}
+    {% call state('error', 'Error – add failed') %}{{ productCard({ id: 'pc-error', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'error' }) }}{% endcall %}
+    {% call state('unavailable', 'Data unavailable', 'PR-XCT-10') %}{{ productCard({ id: 'pc-unavailable', name: 'Sample cement 25 kg', sku: 'TST-10001', price: { status: 'unavailable' }, collection: { method: 'collection', status: 'unavailable' }, delivery: { method: 'delivery', status: 'unavailable' } }) }}{% endcall %}
+    {% call state('collect-only', 'Collection only – delivery out of stock', 'PR-LOC-05, PR-LOC-07') %}{{ productCard({ id: 'pc-collect', name: 'Sample sharp sand 20 kg', sku: 'TST-10002', price: p, collection: inStock, delivery: { method: 'delivery', status: 'out_of_stock', place: 'Riverside Depot' } }) }}{% endcall %}
+    {% call state('not-ranged', 'Not ranged at either branch', 'PR-LOC-06') %}{{ productCard({ id: 'pc-notranged', name: 'Sample facing brick', sku: 'TST-10003', price: p, collection: { method: 'collection', status: 'not_ranged', place: 'Northgate' }, delivery: { method: 'delivery', status: 'not_ranged' } }) }}{% endcall %}
+    {% call state('restricted', 'Age-restricted', 'PR-FUL-08, PR-PDP-05') %}{{ productCard({ id: 'pc-restricted', name: 'Sample solvent cleaner 1 L', sku: 'TST-10004', price: p, collection: inStock, delivery: { method: 'delivery', status: 'restricted' } }) }}{% endcall %}
+  </div>
+{% endblock %}

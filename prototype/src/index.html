@@ -1,0 +1,31 @@
+{% extends "layouts/gallery.njk" %}
+{% set title = "Component gallery" %}
+{% set intro = "Unstyled placeholder components that follow Hyvä UI Library boundaries. Each page shows every state: default, hover, focus, disabled, loading, error and data unavailable (PR-XCT-10). Styling comes from Figma later." %}
+{% block content %}
+  {% set pages = [
+    ['buttons', 'Buttons', 'Primary, secondary, ghost'],
+    ['form-fields', 'Form fields', 'Text, select, checkbox, UK postcode'],
+    ['price', 'Price display', 'Trade ex. VAT, consumer inc. VAT, savings, per-method prices'],
+    ['stock-badge', 'Stock and availability', 'Per method: in stock, low, out of stock, not ranged, unavailable'],
+    ['product-card', 'Product card', 'Separate Collect and Deliver actions'],
+    ['header', 'Header and mega navigation', 'Location context, search, multi-level menu'],
+    ['mini-basket', 'Mini-basket', 'Grouped by fulfilment method'],
+    ['modal-drawer', 'Modal and drawer', 'Native dialog'],
+    ['toast-alert', 'Toast and alert', 'Inline alerts and live toasts']
+  ] %}
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for p in pages %}
+      <li>
+        <a href="/components/{{ p[0] }}.html" class="block h-full rounded-lg border border-divider p-4 hover:bg-surface">
+          <span class="block font-bold text-ink">{{ p[1] }}</span>
+          <span class="mt-1 block text-sm text-ink-muted">{{ p[2] }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  <section class="rounded-lg border border-divider p-4" aria-labelledby="demo-title">
+    <h2 id="demo-title" class="font-bold">Data demo</h2>
+    <p class="mt-1 text-sm">Product cards fed by local Supabase through the data-access module. Switch persona, location and simulated failures. Needs <code>pnpm db:start</code>.</p>
+    <p class="mt-2"><a href="/data-demo.html" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4">Open the data demo</a></p>
+  </section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{#
+  Alert (inline) and toast region – Hyvä UI Library "Notification" boundary
+  (Magento_Theme::messages.phtml in Hyvä).
+  PRD: PR-XCT-04 (never colour alone: icon + text label), PR-XCT-10.
+  type: info | success | warning | error | unavailable
+  Errors use role="alert"; everything else role="status".
+#}
+{% from "partials/icon.njk" import icon %}
+{% macro alert(type, title, message = '', dismissible = false, action = '', id = '', force = '', loading = false) %}
+  {% set tone = {
+    'info': 'border-info bg-info-subtle text-info', 'success': 'border-success bg-success-subtle text-success',
+    'warning': 'border-warning bg-warning-subtle text-warning', 'error': 'border-error bg-error-subtle text-error',
+    'unavailable': 'border-unavailable bg-unavailable-subtle text-unavailable'
+  } %}
+  {% set ico = { 'info': 'info', 'success': 'check', 'warning': 'alert', 'error': 'alert-circle', 'unavailable': 'cloud-off' } %}
+  {% set label = { 'info': 'Information', 'success': 'Success', 'warning': 'Warning', 'error': 'Error', 'unavailable': 'Temporarily unavailable' } %}
+  <div {% if id %}id="{{ id }}"{% endif %} class="flex items-start gap-3 rounded-md border-l-4 p-3 {{ tone[type] }}" role="{{ 'alert' if type == 'error' else 'status' }}" {% if loading %}aria-busy="true"{% endif %} {% if dismissible %}x-data="initDismissible" x-show="visible"{% endif %}>
+    {{ icon('loader' if loading else ico[type], 20, '', 'mt-0.5 animate-spin' if loading else 'mt-0.5') }}
+    <div class="flex-1">
+      <p class="font-bold"><span class="sr-only">{{ label[type] }}: </span>{{ title }}</p>
+      {% if message %}<p class="mt-0.5 text-sm text-fg">{{ message }}</p>{% endif %}
+      {% if action %}<p class="mt-1"><a href="#" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4 hover:no-underline" {% if force %}data-force-state="{{ force }}"{% endif %}>{{ action }}</a></p>{% endif %}
+    </div>
+    {% if dismissible %}
+      <button type="button" class="-m-1 inline-flex size-(--size-target) items-center justify-center rounded-md text-ink hover:bg-bg" @click="close" {% if force %}data-force-state="{{ force }}"{% endif %}>{{ icon('x', 18) }}<span class="sr-only">Dismiss</span></button>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{# One live region per page, placed at the end of <body>. #}
+{% macro toastRegion() %}
+  <div x-data="initToasts" @toast.window="add" class="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-toast) flex flex-col items-center gap-2 p-4 sm:items-end" aria-live="polite" aria-relevant="additions">
+    <template x-for="toast in toasts" :key="toast.id">
+      <div class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-md border-l-4 border-info bg-bg p-3 shadow-lg data-[type=error]:border-error data-[type=success]:border-success data-[type=unavailable]:border-unavailable data-[type=warning]:border-warning" :data-type="toast.type">
+        <div class="flex-1 text-sm">
+          <p class="font-bold text-ink" x-text="toast.label"></p>
+          <p class="text-fg" x-text="toast.message"></p>
+        </div>
+        <button type="button" class="-m-1 inline-flex size-(--size-target) items-center justify-center rounded-md text-ink hover:bg-secondary" :data-id="toast.id" @click="dismiss">{{ icon('x', 18) }}<span class="sr-only">Dismiss notification</span></button>
+      </div>
+    </template>
+  </div>
+{% endmacro %}

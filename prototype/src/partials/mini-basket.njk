@@ -1,0 +1,87 @@
+{#
+  Mini-basket – Hyvä UI Library "Minicart" boundary
+  (Magento_Checkout::cart/minicart.phtml in Hyvä). Opens as a right drawer
+  without leaving the page.
+  PRD: PR-CHK-01 (preview without leaving the page, grouped per PR-FUL-05),
+  PR-FUL-03/04 (mixed methods, line per method), PR-FUL-10 (free delivery
+  threshold says what it's measured against), PR-LOC-08 (re-check at basket),
+  PR-XCT-10 (unknown price blocks checkout).
+  state: default | empty | loading | error | unavailable | disabled | hover | focus
+#}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import button, buttonClasses %}
+{% from "partials/dialog.njk" import dialog %}
+
+{% macro basketPanel(basket, state = 'default', mode = 'inc', id = 'mini-basket') %}
+  {% set rate = 0.2 %}
+  <div class="space-y-4" data-basket-state="{{ state }}" {% if state == 'loading' %}aria-busy="true"{% endif %}>
+    {% if state == 'empty' %}
+      <p class="text-fg">Your basket is empty.</p>
+      <a href="#" class="{{ buttonClasses('secondary', true) | trim }}">Continue shopping</a>
+    {% else %}
+      {% if state == 'error' %}
+        <p class="flex items-start gap-2 rounded-md bg-warning-subtle p-3 text-sm text-warning" role="alert">{{ icon('alert', 18, '', 'mt-0.5') }}<span><span class="font-bold">Quantity changed:</span> only 6 Sample sharp sand 20 kg are available for collection at Northgate Trade Centre, so we’ve reduced your quantity from 10 to 6.</span></p>
+      {% elif state == 'unavailable' %}
+        <p class="flex items-start gap-2 rounded-md bg-unavailable-subtle p-3 text-sm text-unavailable" role="status">{{ icon('cloud-off', 18, '', 'mt-0.5') }}<span>We can’t confirm prices right now. You can keep shopping, but checkout is paused until prices are back.</span></p>
+      {% endif %}
+      {% set total = basket.groups | basketTotalExVat %}
+      {% for g in basket.groups %}
+        <section aria-labelledby="{{ id }}-g{{ loop.index }}" class="rounded-md border border-divider">
+          <header class="flex items-start gap-2 border-b border-divider bg-surface p-3">
+            {{ icon('store' if g.method == 'collection' else 'truck', 18, '', 'mt-0.5') }}
+            <div>
+              <h3 id="{{ id }}-g{{ loop.index }}" class="font-bold">{{ g.title }}</h3>
+              <p class="text-sm text-ink-muted">{{ g.note }}</p>
+            </div>
+          </header>
+          <ul class="divide-y divide-divider">
+            {% for l in g.lines %}
+              {% set lineEx = l.exVat * l.qty %}
+              <li class="flex items-start justify-between gap-3 p-3">
+                <div>
+                  <p class="text-ink">{{ l.name }}</p>
+                  <p class="text-sm text-ink-muted">Qty {{ l.qty }}</p>
+                </div>
+                {% if state == 'loading' %}
+                  <span class="block h-5 w-16 animate-pulse rounded-md bg-unavailable-subtle" aria-hidden="true"></span>
+                {% elif state == 'unavailable' %}
+                  <span class="text-sm text-unavailable">Price unavailable</span>
+                {% else %}
+                  <p class="text-right font-medium text-ink">{% if mode == 'ex' %}{{ lineEx | gbp }}{% else %}{{ lineEx | incVat(rate) | gbp }}{% endif %}</p>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+          {% if g.method == 'delivery' %}
+            {% set remaining = basket.freeDeliveryThresholdExVat - basket.deliverySubtotalExVat %}
+            <p class="border-t border-divider p-3 text-sm">
+              {% if remaining > 0 %}Spend {{ remaining | gbp }} more on <strong>delivery items</strong> for free delivery. Collection items don’t count towards this.{% else %}You’ve qualified for free delivery.{% endif %}
+            </p>
+          {% endif %}
+        </section>
+      {% endfor %}
+
+      <dl class="space-y-1 border-t border-divider pt-3">
+        {% if state in ['unavailable', 'loading'] %}
+          <div class="flex justify-between"><dt>Total</dt><dd class="text-unavailable">{{ 'Updating…' if state == 'loading' else 'Unavailable' }}</dd></div>
+        {% else %}
+          <div class="flex justify-between text-sm"><dt>Subtotal ex. VAT</dt><dd>{{ total | gbp }}</dd></div>
+          <div class="flex justify-between text-sm"><dt>VAT</dt><dd>{{ ((total | incVat(rate)) - total) | gbp }}</dd></div>
+          <div class="flex justify-between font-bold text-ink"><dt>Total inc. VAT</dt><dd>{{ total | incVat(rate) | gbp }}</dd></div>
+        {% endif %}
+      </dl>
+
+      {% set ctaState = 'unavailable' if state == 'unavailable' else ('disabled' if state == 'disabled' else ('loading' if state == 'loading' else (state if state in ['hover', 'focus'] else 'default'))) %}
+      {{ button('Go to checkout', 'primary', ctaState, 'button', id + '-checkout', true) }}
+      {% if state == 'disabled' %}<p class="text-sm text-ink-muted">Checkout opens once every line has a valid quantity.</p>{% endif %}
+      <a href="#" class="{{ buttonClasses('ghost', true) | trim }}">View full basket</a>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{# Live drawer: opens on `mini-basket-open` (header button or add-to-basket). #}
+{% macro miniBasket(basket, id = 'mini-basket') %}
+  <div x-data="initDialog" @mini-basket-open.window="open">
+    {% call dialog(id + '-drawer', 'Your basket', 'right') %}{{ basketPanel(basket, 'default', 'inc', id + '-live') }}{% endcall %}
+  </div>
+{% endmacro %}

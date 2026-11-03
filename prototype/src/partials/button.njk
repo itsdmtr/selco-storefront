@@ -1,0 +1,33 @@
+{#
+  Button – Hyvä UI Library "Buttons A-basic" boundary.
+  PRD: PR-XCT-04 (focus, 24 px target), PR-XCT-10 (unavailable).
+  Variants: primary | secondary | ghost. States: default | hover | focus |
+  disabled | loading | error | unavailable.
+  `force` is a gallery aid only (data-force-state); never pass it in production.
+#}
+{% from "partials/icon.njk" import icon %}
+
+{% macro buttonClasses(variant = 'primary', full = false) %}inline-flex min-h-(--size-target) min-w-(--size-target-min) items-center justify-center gap-2 rounded-md px-4 text-base font-medium transition-colors duration-(--duration-fast) ease-out disabled:cursor-not-allowed disabled:border-transparent disabled:bg-disabled disabled:text-on-disabled aria-disabled:cursor-not-allowed {% if full %}w-full{% endif %} {% if variant == 'primary' %}bg-primary text-on-primary hover:bg-primary-hover{% elif variant == 'secondary' %}border border-border bg-secondary text-on-secondary hover:bg-secondary-hover{% else %}bg-transparent text-ink underline-offset-4 hover:underline{% endif %}{% endmacro %}
+
+{% macro button(label, variant = 'primary', state = 'default', type = 'button', id = '', full = false, describedby = '', attrs = '') %}
+  {% set errId = (id or 'btn') + '-error' %}
+  {% set reasonId = (id or 'btn') + '-reason' %}
+  <button
+    type="{{ type }}"
+    {% if id %}id="{{ id }}"{% endif %}
+    class="{{ buttonClasses(variant, full) | trim }}"
+    {% if state == 'hover' %}data-force-state="hover"{% elif state == 'focus' %}data-force-state="focus"{% endif %}
+    {% if state == 'disabled' %}disabled{% endif %}
+    {% if state == 'unavailable' %}disabled aria-describedby="{{ reasonId }}"{% endif %}
+    {% if state == 'loading' %}aria-disabled="true" aria-busy="true"{% endif %}
+    {% if state == 'error' %}aria-describedby="{{ errId }}"{% elif describedby %}aria-describedby="{{ describedby }}"{% endif %}
+    {{ attrs | safe }}
+  >
+    {% if state == 'loading' %}{{ icon('loader', 18, '', 'animate-spin') }}<span>{{ label }}</span><span class="sr-only">, in progress</span>{% else %}{{ label }}{% endif %}
+  </button>
+  {% if state == 'error' %}
+    <p id="{{ errId }}" class="mt-2 flex items-start gap-1.5 text-sm text-error">{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span><span class="font-bold">Error:</span> That didn’t work. Please try again.</span></p>
+  {% elif state == 'unavailable' %}
+    <p id="{{ reasonId }}" class="mt-2 flex items-start gap-1.5 text-sm text-unavailable">{{ icon('cloud-off', 16, '', 'mt-0.5') }}<span>Price or stock is temporarily unavailable, so this can’t be added yet.</span></p>
+  {% endif %}
+{% endmacro %}

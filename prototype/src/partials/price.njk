@@ -1,0 +1,84 @@
+{#
+  Price – PRD: PR-PRC-01 (account price), PR-PRC-04 (why this price),
+  PR-PRC-05 (tier named), PR-PRC-06 (price per fulfilment method),
+  PR-PRC-11 (standard price alongside a lower one), PR-PRC-12 (price changed),
+  PR-XCT-10 (unavailable); parity PS-GLB-10 (ex/inc VAT), PS-CAT-10 (alt UOM).
+
+  p = {
+    status: 'available' | 'loading' | 'unavailable',
+    mode: 'ex' (trade) | 'inc' (consumer),
+    exVat: 10.00, vatRate: 0.2, uom: 'each',
+    standardExVat: 12.50,            # optional: genuine standard price (PR-PRC-11)
+    reason: 'Your account price',     # optional (PR-PRC-04)
+    tier: 'Silver',                   # optional (PR-PRC-05)
+    altUom: { label: 'per m', exVat: 0.17 },          # optional (PS-CAT-10)
+    byMethod: [{ method: 'Collection', exVat: 9.5 }, { method: 'Delivery', exVat: 10 }],  # optional (PR-PRC-06)
+    changedFromExVat: 11.00           # optional: error state (PR-PRC-12)
+  }
+  Hyvä port: maps to Magento\Catalog\Pricing\Render + a Selco View Model.
+#}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+
+{% macro amount(exVat, rate, mode) %}{% if mode == 'ex' %}{{ exVat | gbp }}{% else %}{{ exVat | incVat(rate) | gbp }}{% endif %}{% endmacro %}
+{% macro other(exVat, rate, mode) %}{% if mode == 'ex' %}{{ exVat | incVat(rate) | gbp }}{% else %}{{ exVat | gbp }}{% endif %}{% endmacro %}
+
+{% macro price(p, id = 'price', size = 'lg') %}
+  {% set rate = p.vatRate if p.vatRate is defined else 0.2 %}
+  {% set mainLabel = 'ex. VAT' if p.mode == 'ex' else 'inc. VAT' %}
+  {% set otherLabel = 'inc. VAT' if p.mode == 'ex' else 'ex. VAT' %}
+  {% set big = 'text-2xl' if size == 'lg' else 'text-xl' %}
+  <div class="price" data-price-status="{{ p.status }}">
+    {% if p.status == 'loading' %}
+      <div aria-busy="true" class="space-y-2">
+        <span class="sr-only">Loading price</span>
+        <span class="block h-8 w-32 animate-pulse rounded-md bg-unavailable-subtle" aria-hidden="true"></span>
+        <span class="block h-4 w-24 animate-pulse rounded-md bg-unavailable-subtle" aria-hidden="true"></span>
+      </div>
+    {% elif p.status == 'unavailable' %}
+      <div class="rounded-md bg-unavailable-subtle p-3 text-unavailable" x-data="initRetry">
+        <p class="flex items-start gap-2 font-medium" role="status">{{ icon('cloud-off', 20) }}<span>Price temporarily unavailable</span></p>
+        <p class="mt-1 text-sm">We can’t confirm the current price, so this item can’t be added right now.</p>
+        <button type="button" class="{{ buttonClasses('ghost') | trim }} mt-1 -ml-4 text-sm" @click="retry" :aria-busy="busy">
+          {{ icon('refresh', 16) }}<span x-text="label">Try again</span>
+        </button>
+      </div>
+    {% elif p.byMethod %}
+      <dl class="grid gap-2 sm:grid-cols-2">
+        {% for m in p.byMethod %}
+          <div class="rounded-md border border-divider p-2">
+            <dt class="text-sm text-ink-muted">{{ m.method }}</dt>
+            <dd><span class="{{ big }} font-bold text-ink">{{ amount(m.exVat, rate, p.mode) }}</span> <span class="text-sm">{{ mainLabel }}</span></dd>
+            <dd class="text-sm text-ink-muted">{{ other(m.exVat, rate, p.mode) }} {{ otherLabel }}</dd>
+          </div>
+        {% endfor %}
+      </dl>
+      <p class="mt-1 text-sm text-ink-muted">Prices differ because collection and delivery come from different branches.</p>
+    {% else %}
+      {% if p.changedFromExVat %}
+        <p class="mb-2 flex items-start gap-2 rounded-md bg-warning-subtle p-2 text-sm text-warning" role="status">{{ icon('alert', 16, '', 'mt-0.5') }}<span>Price changed from {{ amount(p.changedFromExVat, rate, p.mode) }} since you added this item.</span></p>
+      {% endif %}
+      <p class="flex flex-wrap items-baseline gap-x-2">
+        {% if p.standardExVat and p.standardExVat > p.exVat %}<span class="sr-only">Your price</span>{% endif %}
+        <span class="{{ big }} font-bold text-ink">{{ amount(p.exVat, rate, p.mode) }}</span>
+        <span class="text-sm">{{ mainLabel }}{% if p.uom %} <span class="text-ink-muted">/ {{ p.uom }}</span>{% endif %}</span>
+      </p>
+      <p class="text-sm text-ink-muted">{{ other(p.exVat, rate, p.mode) }} {{ otherLabel }}</p>
+      {% if p.altUom %}
+        <p class="text-sm text-ink-muted">{{ amount(p.altUom.exVat, rate, p.mode) }} {{ p.altUom.label }} {{ mainLabel }}</p>
+      {% endif %}
+      {% if p.standardExVat and p.standardExVat > p.exVat %}
+        <p class="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm">
+          <span class="text-ink-muted">Standard price <s>{{ amount(p.standardExVat, rate, p.mode) }}</s></span>
+          <span class="inline-flex items-center gap-1 font-bold text-price-saving">{{ icon('tag', 14) }}Save {{ amount(p.standardExVat - p.exVat, rate, p.mode) }}</span>
+        </p>
+      {% endif %}
+      {% if p.reason %}
+        <details class="group mt-1 text-sm">
+          <summary class="inline-flex min-h-(--size-target-min) cursor-pointer items-center gap-1 text-ink underline underline-offset-4 hover:no-underline" {% if p.force %}data-force-state="{{ p.force }}"{% endif %}>Why this price?</summary>
+          <p class="mt-1 text-ink-muted">{{ p.reason }}{% if p.tier %} – includes your {{ p.tier }} tier benefit{% endif %}.</p>
+        </details>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endmacro %}

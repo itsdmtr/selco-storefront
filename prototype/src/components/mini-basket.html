@@ -1,0 +1,23 @@
+{% extends "layouts/gallery.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/mini-basket.njk" import basketPanel, miniBasket %}
+{% from "partials/button.njk" import button %}
+{% set title = "Mini-basket" %}
+{% set prd = "PR-CHK-01, PR-FUL-03, PR-FUL-04, PR-FUL-05, PR-FUL-10, PR-LOC-08, PR-XCT-10" %}
+{% set intro = "Lines are grouped by how they reach the customer. The free-delivery message says it counts delivery items only. Panels are shown inline here; the live version opens as a right-hand drawer." %}
+{% set b = fixtures.basket %}
+{% block content %}
+  <div x-data="initBasketButton">{{ button('Open live mini-basket', 'secondary', 'default', 'button', 'open-live', false, '', '@click="open"') }}</div>
+  <div class="grid gap-6 lg:grid-cols-2">
+    {% call state('default', 'Default') %}{{ basketPanel(b, 'default', 'inc', 'mb-default') }}{% endcall %}
+    {% call state('trade', 'Trade – ex. VAT lines') %}{{ basketPanel(b, 'default', 'ex', 'mb-trade') }}{% endcall %}
+    {% call state('hover', 'Hover – checkout') %}{{ basketPanel(b, 'hover', 'inc', 'mb-hover') }}{% endcall %}
+    {% call state('focus', 'Focus – checkout') %}{{ basketPanel(b, 'focus', 'inc', 'mb-focus') }}{% endcall %}
+    {% call state('disabled', 'Disabled – checkout') %}{{ basketPanel(b, 'disabled', 'inc', 'mb-disabled') }}{% endcall %}
+    {% call state('loading', 'Loading') %}{{ basketPanel(b, 'loading', 'inc', 'mb-loading') }}{% endcall %}
+    {% call state('error', 'Error – stock changed', 'PR-LOC-08') %}{{ basketPanel(b, 'error', 'inc', 'mb-error') }}{% endcall %}
+    {% call state('unavailable', 'Data unavailable', 'PR-XCT-10') %}{{ basketPanel(b, 'unavailable', 'inc', 'mb-unavailable') }}{% endcall %}
+    {% call state('empty', 'Empty') %}{{ basketPanel(b, 'empty', 'inc', 'mb-empty') }}{% endcall %}
+  </div>
+  {{ miniBasket(b) }}
+{% endblock %}

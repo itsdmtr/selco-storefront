@@ -1,0 +1,22 @@
+{% extends "layouts/gallery.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/stock-badge.njk" import stockBadge %}
+{% set title = "Stock and availability" %}
+{% set prd = "PR-LOC-05, PR-LOC-06, PR-LOC-08, PR-LOC-09, PR-LOC-10, PR-LOC-11, PR-LOC-16, PR-LOC-18, PR-FUL-08, PR-XCT-10" %}
+{% set intro = "Availability is shown per fulfilment method with an icon and text, never colour alone. “Not sold here” and “out of stock” are different because the customer’s next step differs. Stock at or below the buffer shows as out of stock, never as zero. Badges are display-only; the disabled state applies to the add actions." %}
+{% block content %}
+  <div class="grid gap-6 md:grid-cols-2">
+    {% call state('in-stock', 'In stock') %}{{ stockBadge({ method: 'collection', status: 'in_stock', qty: 24, place: 'Northgate Trade Centre' }) }}{{ stockBadge({ method: 'delivery', status: 'in_stock', qty: 120 }) }}{% endcall %}
+    {% call state('low', 'Low stock') %}{{ stockBadge({ method: 'collection', status: 'low', qty: 3, place: 'Northgate Trade Centre' }) }}{% endcall %}
+    {% call state('out', 'Out of stock (incl. at or below buffer)', 'PR-LOC-18') %}{{ stockBadge({ method: 'collection', status: 'out_of_stock', place: 'Northgate Trade Centre' }) }}{% endcall %}
+    {% call state('not-ranged', 'Not ranged', 'PR-LOC-06') %}{{ stockBadge({ method: 'collection', status: 'not_ranged', place: 'Northgate Trade Centre' }) }}{{ stockBadge({ method: 'delivery', status: 'not_ranged' }) }}{% endcall %}
+    {% call state('always', 'Always available for delivery', 'PR-LOC-10') %}{{ stockBadge({ method: 'delivery', status: 'always_available' }) }}{% endcall %}
+    {% call state('restricted', 'Age-restricted', 'PR-FUL-08') %}{{ stockBadge({ method: 'delivery', status: 'restricted' }) }}{% endcall %}
+    {% call state('company', 'No location set – company level', 'PR-LOC-16') %}{{ stockBadge({ method: 'collection', status: 'company_level' }) }}{% endcall %}
+    {% call state('hover', 'Hover – stock finder link', 'PR-LOC-11') %}{{ stockBadge({ method: 'collection', status: 'out_of_stock', place: 'Northgate Trade Centre' }, 'hover') }}{% endcall %}
+    {% call state('focus', 'Focus – stock finder link') %}{{ stockBadge({ method: 'collection', status: 'out_of_stock', place: 'Northgate Trade Centre' }, 'focus') }}{% endcall %}
+    {% call state('loading', 'Loading') %}{{ stockBadge({ method: 'collection', status: 'loading' }) }}{% endcall %}
+    {% call state('error', 'Error – quantity exceeds stock', 'PR-LOC-08') %}{{ stockBadge({ method: 'collection', status: 'low', qty: 6, place: 'Northgate Trade Centre' }) }}<p class="mt-2 text-sm text-error" role="alert"><span class="font-bold">Error:</span> Only 6 available to collect. Reduce the quantity or check other branches.</p>{% endcall %}
+    {% call state('unavailable', 'Data unavailable', 'PR-XCT-10 – purchase blocked') %}{{ stockBadge({ method: 'collection', status: 'unavailable' }) }}{{ stockBadge({ method: 'delivery', status: 'unavailable' }) }}{% endcall %}
+  </div>
+{% endblock %}
