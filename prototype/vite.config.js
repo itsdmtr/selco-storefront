@@ -29,7 +29,9 @@ export default defineConfig({
   plugins: [
     nunjucks({
       templatesDir: src,
-      context: { fixtures: JSON.parse(readFileSync(resolve(src, 'fixtures/gallery.json'), 'utf8')) },
+      context: {
+        fixtures: JSON.parse(readFileSync(resolve(src, 'fixtures/gallery.json'), 'utf8')),
+      },
       // Same helpers the JS uses, so templates never format prices by hand.
       filters: {
         gbp: formatPrice,

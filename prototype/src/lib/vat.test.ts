@@ -15,7 +15,15 @@ describe('VAT', () => {
     expect(addVat(10, 0.05)).toBe(10.5);
   });
   it('shows ex. VAT first for trade and inc. VAT first for consumers', () => {
-    expect(priceDisplay(10, 'ex')).toMatchObject({ primary: 10, primaryLabel: 'ex. VAT', secondary: 12 });
-    expect(priceDisplay(10, 'inc')).toMatchObject({ primary: 12, primaryLabel: 'inc. VAT', secondary: 10 });
+    expect(priceDisplay(10, 'ex')).toMatchObject({
+      primary: 10,
+      primaryLabel: 'ex. VAT',
+      secondary: 12,
+    });
+    expect(priceDisplay(10, 'inc')).toMatchObject({
+      primary: 12,
+      primaryLabel: 'inc. VAT',
+      secondary: 10,
+    });
   });
 });

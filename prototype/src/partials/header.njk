@@ -37,7 +37,7 @@
 
 {% macro header(nav, loc, locState = 'set', basketCount = 3, force = '', id = 'site-header') %}
   <header class="border-b border-divider bg-bg" id="{{ id }}">
-    <div class="container-page flex items-center gap-3 py-3">
+    <div class="container-page flex flex-wrap items-center gap-3 py-3 lg:flex-nowrap">
       {# Mobile menu – drawer with nested accordions (any depth). #}
       <div class="lg:hidden" x-data="initDialog">
         <button type="button" class="inline-flex size-(--size-target) items-center justify-center rounded-md text-ink hover:bg-secondary" @click="open" aria-haspopup="dialog" aria-controls="{{ id }}-mobile-menu">{{ icon('menu', 22) }}<span class="sr-only">Menu</span></button>
@@ -52,10 +52,10 @@
 
       <a href="/index.html" class="inline-flex min-h-(--size-target) items-center rounded-md border border-dashed border-border px-3 text-sm font-bold text-ink">Logo<span class="sr-only"> – home</span></a>
 
-      <form role="search" class="order-last w-full lg:order-none lg:flex-1" action="#" aria-label="Site">
+      <form role="search" class="order-last w-full min-w-0 lg:order-none lg:flex-1" action="#" aria-label="Site">
         <label for="{{ id }}-q" class="sr-only">Search products</label>
         <div class="flex">
-          <input id="{{ id }}-q" name="q" type="search" placeholder="Search products" autocomplete="off" class="min-h-(--size-target) w-full rounded-l-md border border-border bg-bg px-3 text-base text-ink placeholder:text-ink-muted" />
+          <input id="{{ id }}-q" name="q" type="search" placeholder="Search products" autocomplete="off" class="min-h-(--size-target) w-full min-w-0 rounded-l-md border border-border bg-bg px-3 text-base text-ink placeholder:text-ink-muted" />
           <button type="submit" class="inline-flex min-h-(--size-target) min-w-(--size-target) items-center justify-center rounded-r-md bg-primary text-on-primary hover:bg-primary-hover">{{ icon('search', 20) }}<span class="sr-only">Search</span></button>
         </div>
       </form>

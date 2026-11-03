@@ -15,13 +15,7 @@
         "$description": "TODO: from Figma"
       },
       "mono": {
-        "$value": [
-          "ui-monospace",
-          "SFMono-Regular",
-          "Menlo",
-          "Consolas",
-          "monospace"
-        ],
+        "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
         "$description": "SKUs and codes. TODO: from Figma"
       }
     },

@@ -52,21 +52,11 @@
     "easing": {
       "$type": "cubicBezier",
       "out": {
-        "$value": [
-          0.22,
-          1,
-          0.36,
-          1
-        ],
+        "$value": [0.22, 1, 0.36, 1],
         "$description": "Default easing (ease-out). TODO: from Figma"
       },
       "in-out": {
-        "$value": [
-          0.65,
-          0,
-          0.35,
-          1
-        ],
+        "$value": [0.65, 0, 0.35, 1],
         "$description": "TODO: from Figma"
       }
     }

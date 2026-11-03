@@ -11,7 +11,7 @@
     <form class="grid gap-4 rounded-lg border border-divider p-4 md:grid-cols-3" @submit.prevent="applyPostcode" aria-label="Demo controls">
       <div>
         <label for="persona" class="mb-1 block font-medium text-ink">Persona</label>
-        <select id="persona" class="{{ inputClasses() | trim }}" :value="persona" @change="onPersonaChange">
+        <select id="persona" class="{{ inputClasses() | trim }} appearance-none" :value="persona" @change="onPersonaChange">
           <option value="anonymous">Logged-out visitor</option>
           <option value="diy">DIY homeowner</option>
           <option value="trade">Trade builder (account pricing)</option>

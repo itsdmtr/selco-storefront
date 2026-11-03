@@ -35,7 +35,7 @@
     </div>
     <div>
       <h3 id="{{ c.id }}-name" class="text-base font-medium">
-        <a href="{{ c.href or '#' }}" class="text-ink hover:underline hover:underline-offset-4" {% if c.state == 'hover' %}data-force-state="hover"{% elif c.state == 'focus' %}data-force-state="focus"{% endif %}>{{ c.name }}</a>
+        <a href="{{ c.href or '#' }}" class="inline-flex min-h-(--size-target-min) items-center text-ink hover:underline hover:underline-offset-4" {% if c.state == 'hover' %}data-force-state="hover"{% elif c.state == 'focus' %}data-force-state="focus"{% endif %}>{{ c.name }}</a>
       </h3>
       <p class="mt-0.5 font-mono text-xs text-ink-muted">Item code {{ c.sku }}</p>
     </div>

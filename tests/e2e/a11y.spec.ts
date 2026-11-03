@@ -1,0 +1,87 @@
+// Automated accessibility gates (PR-XCT-04, ADR 0011). Automated checks catch
+// only part of WCAG – manual screen-reader, zoom and CVD testing still apply.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { GALLERY_PAGES, INTERACTIVE } from './pages';
+
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+for (const path of GALLERY_PAGES) {
+  test.describe(path, () => {
+    test('has no axe WCAG 2.2 A/AA violations', async ({ page }) => {
+      await page.goto(path);
+      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      const summary = results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`);
+      expect(summary, summary.join('\n')).toEqual([]);
+    });
+
+    test('visible targets are at least 24 × 24 px (SC 2.5.8)', async ({ page }) => {
+      await page.goto(path);
+      const small = await page.locator(INTERACTIVE).evaluateAll((els) =>
+        els
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            if (r.width === 0 || r.height === 0 || style.visibility === 'hidden') return false;
+            // Visually hidden until focused (skip link) – checked when focused instead.
+            if (r.width <= 1 && r.height <= 1) return false;
+            return r.width < 24 || r.height < 24;
+          })
+          .map(
+            (el) =>
+              `${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 40)}" ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`,
+          ),
+      );
+      expect(small, small.join('\n')).toEqual([]);
+    });
+
+    test('every focusable element shows a visible focus indicator', async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName === 'webkit',
+        'WebKit skips links when tabbing unless the OS setting is on',
+      );
+      await page.goto(path);
+      const missing: string[] = [];
+      for (let i = 0; i < 25; i++) {
+        await page.keyboard.press('Tab');
+        const info = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el || el === document.body) return null;
+          const s = getComputedStyle(el);
+          const visible =
+            (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2) ||
+            s.boxShadow !== 'none';
+          return {
+            visible,
+            label: `${el.tagName.toLowerCase()} "${(el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 40)}"`,
+          };
+        });
+        if (!info) break;
+        if (!info.visible) missing.push(info.label);
+      }
+      expect(missing, missing.join('\n')).toEqual([]);
+    });
+  });
+}
+
+test('reduced motion removes transitions and animations', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/components/buttons.html');
+  const durations = await page.evaluate(() => {
+    const btn = document.querySelector('[data-state="primary-default"] button')!;
+    const spin = document.querySelector('.animate-spin')!;
+    return {
+      token: getComputedStyle(document.documentElement)
+        .getPropertyValue('--ds-motion-duration-base')
+        .trim(),
+      transition: parseFloat(getComputedStyle(btn).transitionDuration),
+      animation: parseFloat(getComputedStyle(spin).animationDuration),
+    };
+  });
+  expect(parseFloat(durations.token)).toBe(0);
+  expect(durations.transition).toBeLessThanOrEqual(0.01);
+  expect(durations.animation).toBeLessThanOrEqual(0.01);
+});

@@ -51,9 +51,10 @@
   {% set db = describedBy(id, hint, state, error) | trim %}
   <div class="max-w-md">
     <label for="{{ id }}" class="mb-1 block font-medium text-ink">{{ label }}</label>
+    <div class="relative">
     <select
       id="{{ id }}" name="{{ id }}"
-      class="{{ inputClasses() | trim }} pr-8"
+      class="{{ inputClasses() | trim }} appearance-none pr-10"
       {% if required %}required aria-required="true"{% endif %}
       {% if db %}aria-describedby="{{ db }}"{% endif %}
       {% if state == 'error' %}aria-invalid="true"{% endif %}
@@ -62,6 +63,8 @@
     >
       {% for opt in options %}<option value="{{ opt.value }}" {% if opt.value == selected %}selected{% endif %}>{{ opt.label }}</option>{% endfor %}
     </select>
+    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-ink">{{ icon('chevron-down', 18) }}</span>
+    </div>
     {{ fieldMessages(id, hint, error, state) }}
   </div>
 {% endmacro %}

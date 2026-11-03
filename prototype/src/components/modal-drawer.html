@@ -18,13 +18,13 @@
         {% endcall %}
       </div>
     {% endcall %}
-    {% call state('drawer-right', 'Drawer – right') %}
+    {% call state('state-drawer-right', 'Drawer – right') %}
       <div x-data="initDialog">
         {{ button('Open filters', 'secondary', 'default', 'button', 'open-drawer-r', false, '', '@click="open" aria-haspopup="dialog"') }}
         {% call dialog('drawer-right', 'Filters', 'right') %}<p>Filter controls go here (PR-NAV-03).</p>{% endcall %}
       </div>
     {% endcall %}
-    {% call state('drawer-left', 'Drawer – left') %}
+    {% call state('state-drawer-left', 'Drawer – left') %}
       <div x-data="initDialog">
         {{ button('Open menu', 'secondary', 'default', 'button', 'open-drawer-l', false, '', '@click="open" aria-haspopup="dialog"') }}
         {% call dialog('drawer-left', 'Menu', 'left') %}<p>Navigation goes here.</p>{% endcall %}

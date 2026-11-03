@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+**/dist/
+design-system/build/dist/
+prototype/src/data/database.types.ts
+# Nunjucks templates – Prettier's HTML parser would mangle {% %} tags
+prototype/src/**/*.html
+supabase/config.toml
+magento/app/design/frontend/Selco/default/web/tailwind/selco/
+.lighthouseci/
+playwright-report/
+test-results/

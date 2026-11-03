@@ -1,18 +1,38 @@
 {
   "_note": "Fictional demo data for the static gallery. Not Selco data. Postcodes use the non-existent 'ZY' area so they are valid in format but obviously fake.",
-  "location": { "collectionBranch": "Northgate Trade Centre", "deliveryPostcode": "ZY1 4AB", "deliveryBranch": "Riverside Depot" },
+  "location": {
+    "collectionBranch": "Northgate Trade Centre",
+    "deliveryPostcode": "ZY1 4AB",
+    "deliveryBranch": "Riverside Depot"
+  },
   "nav": [
     {
       "id": "building",
       "label": "Building materials",
       "children": [
-        { "label": "Cement and aggregates", "children": [
-          { "label": "Cement", "children": [{ "label": "General-purpose cement" }, { "label": "Rapid-set cement" }] },
-          { "label": "Sand and gravel" },
-          { "label": "Ready-mix bags" }
-        ] },
-        { "label": "Bricks and blocks", "children": [{ "label": "Facing bricks" }, { "label": "Concrete blocks" }, { "label": "Lintels" }] },
-        { "label": "Insulation", "children": [{ "label": "Loft roll" }, { "label": "Rigid boards" }] }
+        {
+          "label": "Cement and aggregates",
+          "children": [
+            {
+              "label": "Cement",
+              "children": [{ "label": "General-purpose cement" }, { "label": "Rapid-set cement" }]
+            },
+            { "label": "Sand and gravel" },
+            { "label": "Ready-mix bags" }
+          ]
+        },
+        {
+          "label": "Bricks and blocks",
+          "children": [
+            { "label": "Facing bricks" },
+            { "label": "Concrete blocks" },
+            { "label": "Lintels" }
+          ]
+        },
+        {
+          "label": "Insulation",
+          "children": [{ "label": "Loft roll" }, { "label": "Rigid boards" }]
+        }
       ],
       "suggested": ["Sample cement 25 kg", "Sample sharp sand 20 kg", "Sample block 440 mm"]
     },
@@ -20,8 +40,14 @@
       "id": "timber",
       "label": "Timber and sheet",
       "children": [
-        { "label": "Structural timber", "children": [{ "label": "Treated C24" }, { "label": "Untreated C16" }] },
-        { "label": "Sheet materials", "children": [{ "label": "Plywood" }, { "label": "OSB" }, { "label": "MDF" }] }
+        {
+          "label": "Structural timber",
+          "children": [{ "label": "Treated C24" }, { "label": "Untreated C16" }]
+        },
+        {
+          "label": "Sheet materials",
+          "children": [{ "label": "Plywood" }, { "label": "OSB" }, { "label": "MDF" }]
+        }
       ],
       "suggested": ["Sample C24 47 × 100 mm", "Sample OSB 18 mm", "Sample plywood 12 mm"]
     },
@@ -30,20 +56,31 @@
       "label": "Tools",
       "children": [
         { "label": "Power tools", "children": [{ "label": "Drills" }, { "label": "Saws" }] },
-        { "label": "Hand tools", "children": [{ "label": "Spanners and wrenches" }, { "label": "Trowels" }] }
+        {
+          "label": "Hand tools",
+          "children": [{ "label": "Spanners and wrenches" }, { "label": "Trowels" }]
+        }
       ],
       "suggested": ["Sample combi drill", "Sample brick trowel", "Sample tape measure"]
     }
   ],
   "basket": {
     "groups": [
-      { "method": "collection", "title": "Collect from Northgate Trade Centre", "note": "Ready to collect within 1 hour of ordering (placeholder copy)", "lines": [
-        { "name": "Sample cement 25 kg", "qty": 10, "exVat": 6.25 },
-        { "name": "Sample sharp sand 20 kg", "qty": 6, "exVat": 3.4 }
-      ] },
-      { "method": "delivery", "title": "Delivery to ZY1 4AB", "note": "From Riverside Depot. Dates are not confirmed until dispatch (PR-CHK-05).", "lines": [
-        { "name": "Sample C24 47 × 100 mm × 4.8 m", "qty": 20, "exVat": 9.8 }
-      ] }
+      {
+        "method": "collection",
+        "title": "Collect from Northgate Trade Centre",
+        "note": "Ready to collect within 1 hour of ordering (placeholder copy)",
+        "lines": [
+          { "name": "Sample cement 25 kg", "qty": 10, "exVat": 6.25 },
+          { "name": "Sample sharp sand 20 kg", "qty": 6, "exVat": 3.4 }
+        ]
+      },
+      {
+        "method": "delivery",
+        "title": "Delivery to ZY1 4AB",
+        "note": "From Riverside Depot. Dates are not confirmed until dispatch (PR-CHK-05).",
+        "lines": [{ "name": "Sample C24 47 × 100 mm × 4.8 m", "qty": 20, "exVat": 9.8 }]
+      }
     ],
     "freeDeliveryThresholdExVat": 300,
     "deliverySubtotalExVat": 196

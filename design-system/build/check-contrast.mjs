@@ -71,9 +71,7 @@ for (const [fg, bg, min] of pairs) {
   const r = ratio(colour[fg], colour[bg]);
   const ok = r >= min;
   if (!ok) failed++;
-  console.log(
-    `${ok ? '✓' : '✗'} ${fg} on ${bg}: ${r.toFixed(2)}:1 (min ${min}:1)`,
-  );
+  console.log(`${ok ? '✓' : '✗'} ${fg} on ${bg}: ${r.toFixed(2)}:1 (min ${min}:1)`);
 }
 if (failed) {
   console.error(`\n${failed} contrast check(s) failed.`);

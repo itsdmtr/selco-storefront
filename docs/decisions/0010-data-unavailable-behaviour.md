@@ -16,6 +16,6 @@
   only requires the customer to be told; selling at an unknown price is not
   acceptable either). Flagged for confirmation with Selco.
 - Stock at or below the buffer presents as unavailable-to-buy, not as zero
-  (PR-LOC-18) – this is a *known* state, distinct from "couldn't retrieve".
+  (PR-LOC-18) – this is a _known_ state, distinct from "couldn't retrieve".
 - The data module can simulate failures (`VITE_SIMULATE`, `?simulate=`) so
   every state can be designed and tested.

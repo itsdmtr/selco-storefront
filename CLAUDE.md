@@ -67,7 +67,10 @@ pnpm magento:up | magento:down
   `prototype/src/data/` (Adobe Commerce GraphQL-shaped results).
 - Ask before creating or linking a hosted project; if approved, region
   **eu-west-2 (London)**.
-- The Supabase MCP server is local and read-only (`.mcp.json`).
+- Local stack uses ports **55321–55329** (not the 543xx defaults) so it can
+  run beside other Supabase projects. Studio: http://127.0.0.1:55323.
+- The Supabase MCP server is local and read-only (`.mcp.json`,
+  `?read_only=true` – verified to reject writes).
 
 ## Conventions
 
@@ -76,7 +79,8 @@ pnpm magento:up | magento:down
 - Alpine is **CSP-safe**: `Alpine.data()` in `alpine:init`; `x-data="name"`
   without parentheses; no inline expressions/assignments; methods take no
   arguments (use `data-*`); no `x-model` (use `:value` + `@input`); no
-  `x-html`; object `:class` from a method.
+  `x-html`; object `:class` from a method; no getters for bound state (the
+  CSP build doesn't track reactivity through them – use plain properties).
 - One Nunjucks partial per component in `prototype/src/partials/`, named after
   its Hyvä template boundary. Partials must port to `.phtml` with markup and
   classes unchanged.
@@ -104,6 +108,7 @@ pnpm magento:up | magento:down
 ## Figma workflow
 
 When given a Figma link or frame:
+
 1. Read it (Figma MCP: `get_design_context`, `get_variable_defs`).
 2. Map every value to existing tokens and every element to existing
    partials first. Extend before creating.
@@ -111,7 +116,7 @@ When given a Figma link or frame:
    before adding it.
 4. Implement in `prototype/`, all states, then update
    `docs/requirements-map.md`.
-Token import process: ADR 0006.
+   Token import process: ADR 0006.
 
 ## Traceability
 
@@ -126,6 +131,7 @@ in a comment at the top of the partial.
   `ASSUMPTION:`.
 - Never commit secrets, licence keys, `.env`, `auth.json`, or RFP content
   (PDFs or copied text). Repo stays private (ADR 0012).
+- Respect pnpm's minimum release age; never add `minimumReleaseAgeExclude`.
 - Ask before adding a dependency, creating cloud resources, or anything
   needing Adobe/Hyvä credentials or licences.
 - Conventional Commits, small reviewable steps; record significant choices

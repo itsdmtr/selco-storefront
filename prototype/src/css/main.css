@@ -11,6 +11,7 @@
   --color-current: currentcolor;
 }
 
+/* stylelint-disable-next-line no-invalid-position-at-import-rule -- Tailwind inlines imports; the reset above must come first */
 @import '../../../design-system/build/dist/tailwind-theme.css';
 
 @source '../**/*.html';
@@ -27,6 +28,7 @@
       @slot;
     }
   }
+
   &[data-force-state~='hover'] {
     @slot;
   }
@@ -36,6 +38,7 @@
   &:focus-visible {
     @slot;
   }
+
   &[data-force-state~='focus'] {
     @slot;
   }
@@ -46,6 +49,8 @@
     font-family: var(--font-sans);
     color: var(--color-fg);
     background-color: var(--color-bg);
+    text-size-adjust: 100%;
+    /* stylelint-disable-next-line property-no-vendor-prefix -- still needed on iOS Safari */
     -webkit-text-size-adjust: 100%;
   }
 

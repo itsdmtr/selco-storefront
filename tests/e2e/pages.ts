@@ -1,0 +1,20 @@
+// Gallery pages under test. The data demo needs Supabase, so it's covered
+// separately and not in CI.
+export const GALLERY_PAGES = [
+  '/',
+  '/components/buttons.html',
+  '/components/form-fields.html',
+  '/components/price.html',
+  '/components/stock-badge.html',
+  '/components/product-card.html',
+  '/components/header.html',
+  '/components/mini-basket.html',
+  '/components/modal-drawer.html',
+  '/components/toast-alert.html',
+] as const;
+
+/** Required test widths (CLAUDE.md). */
+export const WIDTHS = [360, 768, 1280, 1440] as const;
+
+export const INTERACTIVE =
+  'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
