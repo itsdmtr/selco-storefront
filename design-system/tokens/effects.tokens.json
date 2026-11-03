@@ -1,0 +1,74 @@
+{
+  "shadow": {
+    "$type": "shadow",
+    "sm": {
+      "$value": {
+        "color": "#1a1a1a1f",
+        "offsetX": "0px",
+        "offsetY": "1px",
+        "blur": "2px",
+        "spread": "0px"
+      },
+      "$description": "TODO: from Figma"
+    },
+    "md": {
+      "$value": {
+        "color": "#1a1a1a24",
+        "offsetX": "0px",
+        "offsetY": "4px",
+        "blur": "12px",
+        "spread": "0px"
+      },
+      "$description": "TODO: from Figma"
+    },
+    "lg": {
+      "$value": {
+        "color": "#1a1a1a2e",
+        "offsetX": "0px",
+        "offsetY": "12px",
+        "blur": "32px",
+        "spread": "0px"
+      },
+      "$description": "Modals, drawers. TODO: from Figma"
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "$description": "Overridden to 0ms under prefers-reduced-motion.",
+      "fast": {
+        "$value": "120ms",
+        "$description": "TODO: from Figma"
+      },
+      "base": {
+        "$value": "200ms",
+        "$description": "TODO: from Figma"
+      },
+      "slow": {
+        "$value": "320ms",
+        "$description": "Drawers. TODO: from Figma"
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "out": {
+        "$value": [
+          0.22,
+          1,
+          0.36,
+          1
+        ],
+        "$description": "Default easing (ease-out). TODO: from Figma"
+      },
+      "in-out": {
+        "$value": [
+          0.65,
+          0,
+          0.35,
+          1
+        ],
+        "$description": "TODO: from Figma"
+      }
+    }
+  }
+}

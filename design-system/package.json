@@ -1,0 +1,18 @@
+{
+  "name": "@selco/design-system",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Selco design tokens (DTCG) and build outputs for the prototype and the Hyvä theme",
+  "exports": {
+    "./tokens.css": "./build/dist/tokens.css",
+    "./tailwind-theme.css": "./build/dist/tailwind-theme.css"
+  },
+  "scripts": {
+    "build": "node build/build.mjs",
+    "check": "node build/check-contrast.mjs"
+  },
+  "devDependencies": {
+    "style-dictionary": "5.7.1"
+  }
+}

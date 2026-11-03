@@ -1,0 +1,107 @@
+{
+  "spacing": {
+    "$type": "dimension",
+    "base": {
+      "$value": "0.25rem",
+      "$description": "Tailwind v4 --spacing multiplier (p-4 = 4 × base). TODO: from Figma"
+    },
+    "gutter": {
+      "$value": "1rem",
+      "$description": "Page side gutter on mobile. TODO: from Figma"
+    },
+    "gutter-lg": {
+      "$value": "2rem",
+      "$description": "Page side gutter from lg. TODO: from Figma"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "none": {
+      "$value": "0px",
+      "$description": "TODO: from Figma"
+    },
+    "sm": {
+      "$value": "0.125rem",
+      "$description": "TODO: from Figma"
+    },
+    "md": {
+      "$value": "0.25rem",
+      "$description": "TODO: from Figma"
+    },
+    "lg": {
+      "$value": "0.5rem",
+      "$description": "TODO: from Figma"
+    },
+    "full": {
+      "$value": "9999px",
+      "$description": "Pills, badges. TODO: from Figma"
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "target-min": {
+      "$value": "1.5rem",
+      "$description": "24 × 24 px minimum target – WCAG 2.2 SC 2.5.8. Do not reduce."
+    },
+    "target": {
+      "$value": "2.75rem",
+      "$description": "44 px comfortable target for primary touch controls. TODO: confirm in Figma"
+    },
+    "focus-width": {
+      "$value": "3px",
+      "$description": "Focus outline width (≥ 2px for SC 2.4.13 good practice). TODO: from Figma"
+    },
+    "focus-offset": {
+      "$value": "2px",
+      "$description": "TODO: from Figma"
+    },
+    "container": {
+      "$value": "90rem",
+      "$description": "Max content width (1440 px). TODO: from Figma"
+    }
+  },
+  "breakpoint": {
+    "$type": "dimension",
+    "$description": "Mobile-first min-width breakpoints (Tailwind/Hyvä defaults). TODO: from Figma",
+    "sm": {
+      "$value": "40rem"
+    },
+    "md": {
+      "$value": "48rem"
+    },
+    "lg": {
+      "$value": "64rem"
+    },
+    "xl": {
+      "$value": "80rem"
+    },
+    "2xl": {
+      "$value": "90rem"
+    }
+  },
+  "z": {
+    "$type": "number",
+    "$description": "Stacking order. Use these names, never raw numbers.",
+    "base": {
+      "$value": 0
+    },
+    "dropdown": {
+      "$value": 10
+    },
+    "sticky": {
+      "$value": 20
+    },
+    "header": {
+      "$value": 30
+    },
+    "overlay": {
+      "$value": 40
+    },
+    "modal": {
+      "$value": 50
+    },
+    "toast": {
+      "$value": 60
+    }
+  }
+}

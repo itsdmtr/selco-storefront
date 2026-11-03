@@ -34,3 +34,6 @@ supabase/.temp/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Tokens copied into the Hyvä theme by the token build
+magento/app/design/frontend/Selco/default/web/tailwind/selco/
