@@ -28,3 +28,10 @@ Nunjucks at dev and build time; the output is plain static HTML.
   iframe model; Alpine CSP components need extra glue; little benefit for
   static HTML partials.
 - Plain HTML copies – duplication across states.
+
+## Note – data demo
+
+`data-demo.html` renders cards client-side from the data-access module
+(Alpine `x-for`), because the prototype has no server. It's a rendition of
+`partials/product-card.njk` for exercising data states. The partial is the
+canonical markup to port to Hyvä, which renders server-side.
