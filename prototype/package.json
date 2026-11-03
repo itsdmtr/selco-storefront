@@ -1,0 +1,22 @@
+{
+  "name": "@selco/prototype",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Layer A – Magento-free prototype using Hyvä's Tailwind and Alpine (CSP) conventions",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "@alpinejs/csp": "3.14.3",
+    "@supabase/supabase-js": "2.118.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.4",
+    "nunjucks": "3.2.4",
+    "tailwindcss": "4.3.4",
+    "vite": "8.3.5"
+  }
+}

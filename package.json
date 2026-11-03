@@ -49,5 +49,8 @@
     "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
+  },
+  "devDependencies": {
+    "vitest": "5.1.0"
   }
 }

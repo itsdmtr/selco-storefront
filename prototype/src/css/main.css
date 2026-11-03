@@ -1,0 +1,112 @@
+/* Layer A stylesheet. Mirrors a Hyvä tailwind-source.css: Tailwind, then our
+   generated tokens, then base rules. No raw colours here – tokens only. */
+@import 'tailwindcss' source(none);
+@import '../../../design-system/build/dist/tokens.css';
+
+/* Only design-system colours exist in the prototype, so off-palette classes
+   (e.g. bg-red-500) don't compile. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentcolor;
+}
+
+@import '../../../design-system/build/dist/tailwind-theme.css';
+
+@source '../**/*.html';
+@source '../**/*.njk';
+@source '../js/**/*.js';
+
+/* Gallery aid: `data-force-state="hover focus"` renders hover/focus styles
+   without interaction so every state can be reviewed and tested. In Hyvä the
+   attribute is never emitted, so these variants behave exactly like
+   Tailwind's built-in hover / focus-visible. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-force-state~='hover'] {
+    @slot;
+  }
+}
+
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &[data-force-state~='focus'] {
+    @slot;
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-fg);
+    background-color: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink);
+  }
+
+  /* Visible focus everywhere (WCAG 2.4.7 / 2.4.11). Components may enhance
+     it but must never remove it. */
+  :focus-visible,
+  [data-force-state~='focus'] {
+    outline: var(--ds-size-focus-width) solid var(--color-focus);
+    outline-offset: var(--ds-size-focus-offset);
+  }
+
+  [x-cloak] {
+    display: none !important;
+  }
+
+  dialog::backdrop {
+    background-color: var(--color-overlay);
+  }
+
+  /* Reduced motion: tokens already drop durations to 0ms; this also stops
+     any third-party or keyframe animation. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--ds-size-container);
+  padding-inline: var(--ds-spacing-gutter);
+
+  @variant lg {
+    padding-inline: var(--ds-spacing-gutter-lg);
+  }
+}
+
+@utility sr-only-focusable {
+  &:not(:focus, :focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}

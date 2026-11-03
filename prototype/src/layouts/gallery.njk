@@ -1,0 +1,17 @@
+{% extends "layouts/base.njk" %}
+{% block body %}
+  <header class="border-b border-divider bg-surface">
+    <div class="container-page flex flex-wrap items-center justify-between gap-2 py-3">
+      <a href="/index.html" class="inline-flex min-h-(--size-target-min) items-center text-sm font-medium text-ink underline underline-offset-4">Component gallery</a>
+      <p class="text-xs text-ink-muted">Unstyled placeholders – TODO: from Figma</p>
+    </div>
+  </header>
+  <main id="main" class="container-page py-6 lg:py-10">
+    <h1 class="text-2xl font-bold lg:text-3xl">{{ title }}</h1>
+    {% if prd %}<p class="mt-1 text-sm text-ink-muted">Serves {{ prd }}</p>{% endif %}
+    {% if intro %}<p class="mt-3 max-w-prose">{{ intro }}</p>{% endif %}
+    <div class="mt-8 space-y-10">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+{% endblock %}
