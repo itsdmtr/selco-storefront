@@ -1,0 +1,9 @@
+/*
+ * Selco design tokens for the Hyvä theme (ADR 0005).
+ * bin/setup.sh appends `@import './selco-tokens.css';` to the END of
+ * tailwind-source.css so our @theme overrides Hyvä's defaults.
+ * The files in ./selco/ are copied here by `pnpm tokens:build` – run it
+ * from the repo root before `npm run build` in this folder.
+ */
+@import './selco/tokens.css';
+@import './selco/tailwind-theme.css';

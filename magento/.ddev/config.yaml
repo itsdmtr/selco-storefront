@@ -1,0 +1,14 @@
+# DDEV for Layer B (ADR 0008). Versions per docs/tech-stack.md / ADR 0004.
+name: selco-storefront
+type: magento2
+docroot: pub
+php_version: '8.4'
+webserver_type: nginx-fpm
+database:
+  type: mariadb
+  version: '11.4'
+nodejs_version: '22'
+composer_version: '2'
+upload_dirs:
+  - media
+# OpenSearch 3 comes from the ddev/ddev-opensearch add-on (bin/setup.sh).

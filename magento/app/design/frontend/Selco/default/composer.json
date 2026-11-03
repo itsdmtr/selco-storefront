@@ -1,0 +1,14 @@
+{
+  "name": "selco/theme-frontend-default",
+  "description": "Selco storefront theme – Hyvä child theme (Hyva/default-csp)",
+  "type": "magento2-theme",
+  "license": "proprietary",
+  "require": {
+    "hyva-themes/magento2-default-theme-csp": "^1.5.3"
+  },
+  "autoload": {
+    "files": [
+      "registration.php"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+# Magento is installed here by bin/setup.sh; only our own files are tracked.
+/*
+!/.gitignore
+!/.env.example
+!/README.md
+!/bin/
+!/.ddev/
+/.ddev/*
+!/.ddev/config.yaml
+!/app/
+/app/*
+!/app/design/
+/app/design/*
+!/app/design/frontend/
+/app/design/frontend/*
+!/app/design/frontend/Selco/
+# Generated token copies (pnpm tokens:build) and theme build output
+/app/design/frontend/Selco/default/web/tailwind/selco/
+/app/design/frontend/Selco/default/web/tailwind/node_modules/
+/app/design/frontend/Selco/default/web/tailwind/generated/
+/app/design/frontend/Selco/default/web/css/styles.css
