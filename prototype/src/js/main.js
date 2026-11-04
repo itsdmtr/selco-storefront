@@ -15,7 +15,6 @@ import './components/add-sheet.js';
 import './components/buy-box.js';
 import './components/basket.js';
 import './components/site-header.js';
-import './components/fit-text.js';
 
 window.Alpine = Alpine;
 Alpine.start();

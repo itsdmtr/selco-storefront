@@ -159,21 +159,36 @@ test.describe('header behaviour', () => {
   });
 });
 
-test('banner title highlight hugs its text, also when it wraps', async ({ page }) => {
+test('banner title highlight hugs one-line titles and fills the width once they wrap', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto('/site/index.html');
   await page.evaluate(() => document.fonts.ready);
-  const fits = await page.locator('[data-banner] h2').evaluateAll((els) =>
+  const titles = await page.locator('[data-banner] h2').evaluateAll((els) =>
     els.map((h) => {
       const range = document.createRange();
       range.selectNodeContents(h);
-      const longest = Math.max(...Array.from(range.getClientRects()).map((r) => r.width));
+      const rects = Array.from(range.getClientRects());
       const s = getComputedStyle(h);
-      const box = h.getBoundingClientRect().width;
-      return box - (longest + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight));
+      return {
+        lines: new Set(rects.map((r) => Math.round(r.top))).size,
+        box: h.getBoundingClientRect().width,
+        text:
+          Math.max(...rects.map((r) => r.width)) +
+          parseFloat(s.paddingLeft) +
+          parseFloat(s.paddingRight),
+        max: parseFloat(s.maxWidth),
+      };
     }),
   );
-  for (const extra of fits) expect(extra).toBeLessThan(2);
+  // Line breaks depend on the fallback font (Gibson isn't loaded), so check
+  // the rule per title; the narrow banners always wrap.
+  expect(titles.some((t) => t.lines > 1)).toBe(true);
+  for (const t of titles) {
+    if (t.lines === 1) expect(Math.abs(t.box - t.text)).toBeLessThan(1);
+    else expect(Math.abs(t.box - t.max)).toBeLessThan(1);
+  }
 });
 
 test('banner CTAs use the library Button sizes and styles', async ({ page }) => {
