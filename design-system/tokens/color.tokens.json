@@ -341,7 +341,7 @@
       },
       "btn-focus-halo": {
         "$value": "{color.brand.blue-tint-200}",
-        "$description": "Button (Hyvä UI V2.8): 4 px focus halo. Under 3:1 on light surfaces, so the navy focus outline stays outside it."
+        "$description": "Button (Hyvä UI V2.8): 4 px focus halo. Used alone (no outline), as designed. Under 3:1 on white and yellow."
       },
       "btn-disabled": {
         "$value": "{color.brand.slate-600}",

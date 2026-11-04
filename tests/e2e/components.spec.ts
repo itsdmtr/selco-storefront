@@ -174,9 +174,8 @@ test.describe('buttons match the Hyvä UI library', () => {
     await expect(page.locator('#primary-active-btn')).toHaveCSS('box-shadow', /0px 1px 3px 0px/);
     const focus = page.locator('#secondary-focus-btn');
     await expect(focus).toHaveCSS('box-shadow', /rgb\(191, 219, 254\) 0px 0px 0px 4px/);
-    // Navy outline kept outside the halo (the halo alone is under 3:1).
-    await expect(focus).toHaveCSS('outline-style', 'solid');
-    await expect(focus).toHaveCSS('outline-offset', '4px');
+    // Halo only, as designed (no navy outline).
+    await expect(focus).toHaveCSS('outline-style', 'none');
   });
 
   test('sizes and icon-only buttons', async ({ page }) => {

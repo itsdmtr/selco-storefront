@@ -64,7 +64,6 @@ const pairs = [
   [S('on-btn-tertiary'), S('btn-tertiary'), TEXT],
   [S('on-btn-transparent-hover'), S('bg'), TEXT],
   [S('on-btn-tertiary'), S('accent'), TEXT],
-  [S('focus'), S('btn-focus-halo'), UI],
 ];
 
 const toRgb = (hex) => {

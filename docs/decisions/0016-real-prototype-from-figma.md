@@ -45,8 +45,9 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
    default, hover, focus, active and disabled. One `.btn` component in
    `css/main.css` (Hyvä naming), with colours and shadows as tokens. The
    earlier drafts' outline `secondary` became `tertiary` and `ghost` became
-   `transparent`. Deviation: the library's pale focus halo is under 3:1, so
-   the navy focus outline stays on, just outside the halo (WCAG 1.4.11).
+   `transparent`. Focus is the library's pale halo only, without the site's
+   navy outline (design decision, 04/11/2026). Known risk: the halo is
+   under 3:1 against white and yellow (WCAG 1.4.11, 2.4.13).
 
 ## Consequences and open points
 

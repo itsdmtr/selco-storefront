@@ -302,14 +302,13 @@
     --btn-fg-disabled: var(--color-on-btn-disabled-light);
   }
 
-  /* Focus: the library's 4 px pale-blue halo. It is under 3:1 on white and
-     yellow, so the global navy outline (WCAG 2.4.7 / 1.4.11) stays on,
-     moved just outside the halo. */
+  /* Focus: the library's 4 px pale-blue halo, as designed (design decision,
+     04/11/2026). Note: the halo is under 3:1 against white and yellow. */
   .btn:focus-visible,
   .btn[data-force-state~='focus'] {
     --btn-halo: 0 0 0 4px var(--color-btn-focus-halo);
 
-    outline-offset: 4px;
+    outline: none;
   }
 
   .btn:disabled,
