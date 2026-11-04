@@ -92,11 +92,23 @@
 }
 
 /* Real-prototype pages (src/site): full width with 40 px margins up to
-   1920 px, centred beyond. Bars run full width; content sits in here. */
+   1600 px (the Figma frame), centred beyond. Bars run full width; content
+   sits in here. Design decision, 04/11/2026. */
 @utility container-site {
   margin-inline: auto;
   width: 100%;
   max-width: var(--ds-size-container-site);
+  padding-inline: var(--ds-spacing-gutter);
+
+  @variant lg {
+    padding-inline: var(--ds-spacing-gutter-xl);
+  }
+}
+
+/* Same margins, never capped: the main header bar (logo, location, search)
+   stays full width at any screen size. Design decision, 04/11/2026. */
+@utility container-fluid {
+  width: 100%;
   padding-inline: var(--ds-spacing-gutter);
 
   @variant lg {

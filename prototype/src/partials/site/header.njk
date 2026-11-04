@@ -70,7 +70,8 @@
 
 {% macro mainBar(loc, basketCount = 0, basketTotal = '£0.00') %}
   <div class="bg-accent">
-    <div class="container-site flex flex-wrap items-center gap-x-4 gap-y-3 py-3 lg:gap-x-6 lg:py-4 xl:flex-nowrap">
+    {# Full width at any screen size (not capped at 1600 px like the rest). #}
+    <div class="container-fluid flex flex-wrap items-center gap-x-4 gap-y-3 py-3 lg:gap-x-6 lg:py-4 xl:flex-nowrap">
       {# Logo PNG has built-in padding; the crop reproduces the Figma frame (193 × 56). #}
       <a href="/site/index.html" class="relative block h-10 w-[138px] shrink-0 overflow-hidden lg:h-14 lg:w-[193px]">
         <img src="/site/img/logo.png" width="1498" height="519" alt="Selco Builders Warehouse – home" class="absolute top-[-17.42%] left-[-4.61%] h-[131.06%] w-[109.66%] max-w-none" />

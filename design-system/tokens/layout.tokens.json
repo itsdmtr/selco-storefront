@@ -64,8 +64,8 @@
       "$description": "Max content width (1440 px). TODO: from Figma"
     },
     "container-site": {
-      "$value": "120rem",
-      "$description": "Full-width layout up to 1920 px (incl. 40 px margins); centred beyond. Figma grid: 12 columns, 40 px margin, 40 px gutter, stretch."
+      "$value": "100rem",
+      "$description": "Full-width layout up to 1600 px (incl. 40 px margins, so 1520 px of content – the Figma frame); centred beyond. Changed from 1920 px by design, 04/11/2026. Figma grid: 12 columns, 40 px margin, 40 px gutter, stretch."
     }
   },
   "breakpoint": {

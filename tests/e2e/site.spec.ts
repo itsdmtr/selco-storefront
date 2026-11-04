@@ -29,7 +29,7 @@ test.describe('homepage matches the Figma desktop frame (1600 px)', () => {
   });
 });
 
-test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1920 px', () => {
+test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1600 px', () => {
   // Figma ratios (w / h): wide 620×618, long 496×297, small 236×297, thin 356×618.
   const RATIOS: Record<string, number> = {
     wide: 620 / 618,
@@ -38,7 +38,7 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1920
     thin: 356 / 618,
   };
 
-  for (const width of [1280, 1920, 2560]) {
+  for (const width of [1280, 1600, 2560]) {
     test(`banners keep their ratios and scale padding at ${width}px`, async ({
       page,
       browserName,
@@ -46,9 +46,9 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1920
       test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
       await page.setViewportSize({ width, height: 1000 });
       await page.goto('/site/index.html');
-      const content = Math.min(width, 1920) - 80; // 40 px margins, 1920 max
+      const content = Math.min(width, 1600) - 80; // 40 px margins, 1600 max
       const scale = content / 1520;
-      const offset = (width - Math.min(width, 1920)) / 2;
+      const offset = (width - Math.min(width, 1600)) / 2;
       const banners = await page.locator('[data-banner]').evaluateAll((els) =>
         els.map((b) => {
           const r = b.getBoundingClientRect();
@@ -71,7 +71,7 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1920
     });
   }
 
-  test('bars stay full width while content centres above 1920 px', async ({
+  test('bars stay full width while content centres above 1600 px', async ({
     page,
     browserName,
   }) => {
@@ -87,7 +87,17 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1920
           return [Math.round(r.left), Math.round(r.width)];
         });
     expect(await box('header .bg-accent')).toEqual([0, 2560]);
-    expect(await box('header .bg-accent > div')).toEqual([320, 1920]);
+    // The main header bar's content is never capped.
+    expect(await box('header .bg-accent > div')).toEqual([0, 2560]);
+    // Everything else centres at 1600 px.
+    for (const sel of [
+      '[aria-label="Announcement"] > div',
+      'header > div:first-child > div',
+      'nav[aria-label="Categories"] > div',
+      'section[aria-label="Ways to shop"] > ul',
+      'section[aria-label="Featured ranges"]',
+    ])
+      expect(await box(sel), sel).toEqual([480, 1600]);
   });
 
   test('?grid overlays 12 columns with 40 px gutters', async ({ page, browserName }) => {
