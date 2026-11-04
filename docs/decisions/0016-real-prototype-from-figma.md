@@ -35,8 +35,8 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
    the columns. Below 1024 px the grid is an ASSUMPTION (4/8 columns, 16 px).
 6. **Hero banners scale as one block** from their 1520 px design width:
    ratios, gaps, inner padding and text-box widths scale; type does not.
-   They use 24 px gaps and don't snap to the 12-column grid – as drawn; to
-   be confirmed with design.
+   They use 24 px gaps and don't snap to the 12-column grid – kept as drawn
+   (confirmed by design, 04/11/2026).
 7. Copy comes from the design; customer data (location, basket) stays
    fictional fixtures.
 
