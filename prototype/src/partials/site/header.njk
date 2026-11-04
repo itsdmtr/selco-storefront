@@ -37,7 +37,8 @@
 
 {% macro utilityBar(u) %}
   <div class="focus-inverse bg-primary text-xs text-on-primary">
-    <div class="container-site flex items-center justify-between gap-4 py-2">
+    {# Full width at any screen size, like the main bar (not capped at 1600 px). #}
+    <div class="container-fluid flex items-center justify-between gap-4 py-2">
       <ul class="hidden items-center gap-2 lg:flex" aria-label="Selco sites">
         {% for l in u.left %}
           {% if not loop.first %}<li aria-hidden="true" class="h-4 w-px bg-on-primary/20"></li>{% endif %}

@@ -87,12 +87,12 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1600
           return [Math.round(r.left), Math.round(r.width)];
         });
     expect(await box('header .bg-accent')).toEqual([0, 2560]);
-    // The main header bar's content is never capped.
+    // The utility bar and main header bar are never capped.
     expect(await box('header .bg-accent > div')).toEqual([0, 2560]);
+    expect(await box('header > div:first-child > div')).toEqual([0, 2560]);
     // Everything else centres at 1600 px.
     for (const sel of [
       '[aria-label="Announcement"] > div',
-      'header > div:first-child > div',
       'nav[aria-label="Categories"] > div',
       'section[aria-label="Ways to shop"] > ul',
       'section[aria-label="Featured ranges"]',

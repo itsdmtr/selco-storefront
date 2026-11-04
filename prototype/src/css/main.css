@@ -105,8 +105,8 @@
   }
 }
 
-/* Same margins, never capped: the main header bar (logo, location, search)
-   stays full width at any screen size. Design decision, 04/11/2026. */
+/* Same margins, never capped: the utility bar and the main header bar
+   (logo, location, search) stay full width at any screen size. Design decision, 04/11/2026. */
 @utility container-fluid {
   width: 100%;
   padding-inline: var(--ds-spacing-gutter);

@@ -32,8 +32,8 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
 5. **Full-width layout on the Figma grid:** 12 columns, 40 px margins and
    40 px gutters (`container-site` + `grid-site`), fluid up to 1600 px (the
    Figma frame) and centred beyond; bar backgrounds always run full width,
-   and the main header bar (logo, location, search) keeps its content full
-   width at any size (design decision, 04/11/2026; was 1920 px). `?grid` overlays
+   and the utility bar (account links, VAT switch) and main header bar
+   (logo, location, search) keep their content full width at any size (design decision, 04/11/2026; was 1920 px). `?grid` overlays
    the columns. Below 1024 px the grid is an ASSUMPTION (4/8 columns, 16 px).
 6. **Hero banners scale as one block** from their 1520 px design width:
    ratios, gaps, inner padding and text-box widths scale; type does not.
