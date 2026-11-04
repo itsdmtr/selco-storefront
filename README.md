@@ -30,6 +30,10 @@ Draft wireframes for the priority journeys (structure only, annotated with
 PRD IDs): http://localhost:5173/wireframes/index.html, plus a mobile + desktop
 side-by-side viewer.
 
+Design drafts (layout and behaviour on neutral tokens; brand comes from Figma):
+http://localhost:5173/design/index.html – product card options and the
+listing page (ADR 0013).
+
 Data demo (needs Docker):
 
 ```bash

@@ -1,0 +1,145 @@
+{#
+  Product tile – compact listing card. Design draft, option B in
+  /design/product-card.html (ADR 0013, proposed). Hyvä boundary:
+  Magento_Catalog::product/list/item.phtml (grid mode).
+
+  Answers the PR-NAV-02 open problem (two actions, possibly two prices, on a
+  phone): availability is shown per method on the tile (PR-LOC-14), but there
+  is ONE "Add" action that opens the method chooser sheet (add-sheet.njk),
+  where Collect and Deliver stay separate actions with their own branch,
+  stock, price and quantity (PR-FUL-02, PR-PRC-06). Fits two columns at
+  360 px with 44 px targets.
+
+  PRD: PR-NAV-02, PR-FUL-02, PR-LOC-05/06/07/14/16, PR-PRC-01/06/09/11,
+  PR-FUL-08, PR-XCT-10; parity PS-GLB-10 (ex/inc VAT), PS-CAT-10 (alt UOM).
+
+  t = { id, name, sku, uom, badge?, href?,
+        price: { status: available|loading|unavailable, exVat, standardExVat?,
+                 byMethod?: { collection, delivery }, altUom?: { label, exVat } },
+        collection: { status, qty? }, delivery: { status, qty? },
+        force?: 'hover' (name link) | 'focus' (Add button) }   -- gallery aid only
+  mode = 'inc' | 'ex' (VAT basis for display; header toggle)
+  loc  = fixtures.location – passed to the sheet so it can name both branches.
+#}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+
+{% macro amount(exVat, mode) %}{% if mode == 'ex' %}{{ exVat | gbp }}{% else %}{{ exVat | incVat | gbp }}{% endif %}{% endmacro %}
+
+{# Short availability text for one method. The sheet uses longer text with the branch (add-sheet.js). #}
+{% macro availShort(s) -%}
+  {%- if s.status == 'in_stock' -%}{{ s.qty }} in stock
+  {%- elif s.status == 'low' -%}Only {{ s.qty }} left
+  {%- elif s.status == 'out_of_stock' -%}Out of stock
+  {%- elif s.status == 'not_ranged' -%}Not sold here
+  {%- elif s.status == 'always_available' -%}Available to order
+  {%- elif s.status == 'restricted' -%}Collection only
+  {%- elif s.status == 'company_level' -%}Stock varies by branch
+  {%- elif s.status == 'loading' -%}Checking…
+  {%- else -%}Can’t check right now
+  {%- endif -%}
+{%- endmacro %}
+
+{# Availability rows: method + status in words, icon as a secondary cue (never colour alone). #}
+{% macro availability(t, withPlace = false, loc = {}, size = 'text-sm') %}
+  {% set tone = { 'in_stock': 'text-success', 'always_available': 'text-success', 'low': 'text-warning', 'out_of_stock': 'text-error', 'not_ranged': 'text-ink-muted', 'restricted': 'text-info', 'company_level': 'text-info', 'loading': 'text-unavailable', 'unavailable': 'text-unavailable' } %}
+  {% set stateIcon = { 'in_stock': 'check', 'always_available': 'check', 'low': 'alert', 'out_of_stock': 'ban', 'not_ranged': 'ban', 'restricted': 'info', 'company_level': 'info', 'loading': 'loader', 'unavailable': 'cloud-off' } %}
+  <ul class="space-y-0.5 {{ size }}">
+    {% for m in [['collection', 'Collect', 'store', loc.collectionBranch], ['delivery', 'Deliver', 'truck', loc.deliveryPostcode]] %}
+      {% set s = t[m[0]] %}
+      <li class="flex items-start gap-1.5" data-method="{{ m[0] }}" data-stock-status="{{ s.status }}" {% if s.status == 'loading' %}aria-busy="true"{% endif %}>
+        {{ icon(stateIcon[s.status], 14, '', 'mt-0.5 ' ~ tone[s.status] ~ (' animate-spin' if s.status == 'loading' else '')) }}
+        <span class="min-w-0"><span class="font-medium text-ink">{{ m[1] }}{% if withPlace and m[3] %} <span class="font-normal">{{ 'from' if m[0] == 'collection' else 'to' }} {{ m[3] }}</span>{% endif %}:</span> {{ availShort(s) }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+
+{# Compact price. One price, or one per method when the branches differ (PR-PRC-06). #}
+{% macro tilePrice(t, mode = 'inc') %}
+  {% set p = t.price %}
+  {% set basis = 'ex. VAT' if mode == 'ex' else 'inc. VAT' %}
+  {% set otherBasis = 'inc. VAT' if mode == 'ex' else 'ex. VAT' %}
+  <div class="space-y-0.5" data-price-status="{{ p.status }}">
+    {% if p.status == 'loading' %}
+      <div aria-busy="true">
+        <span class="sr-only">Loading price</span>
+        <span class="block h-7 w-20 animate-pulse rounded-md bg-unavailable-subtle" aria-hidden="true"></span>
+        <span class="mt-1 block h-3.5 w-16 animate-pulse rounded-md bg-unavailable-subtle" aria-hidden="true"></span>
+      </div>
+    {% elif p.status == 'unavailable' %}
+      <p class="flex items-start gap-1.5 font-medium text-unavailable">{{ icon('cloud-off', 18, '', 'mt-0.5') }}<span>Price unavailable</span></p>
+    {% elif p.byMethod %}
+      <dl class="space-y-0.5">
+        {% for m in [['Collect', p.byMethod.collection], ['Deliver', p.byMethod.delivery]] %}
+          <div class="flex flex-wrap items-baseline justify-between gap-x-2">
+            <dt class="text-sm text-ink-muted">{{ m[0] }}</dt>
+            <dd class="text-lg font-bold text-ink">{{ amount(m[1], mode) }}</dd>
+          </div>
+        {% endfor %}
+      </dl>
+      <p class="text-xs text-ink-muted">{{ basis }} / {{ t.uom }} · branch prices differ</p>
+    {% else %}
+      <p class="flex flex-wrap items-baseline gap-x-1">
+        {% if p.standardExVat and p.standardExVat > p.exVat %}<span class="sr-only">Your price</span>{% endif %}
+        <span class="text-xl font-bold text-ink">{{ amount(p.exVat, mode) }}</span>
+        <span class="text-xs text-ink-muted">{{ basis }} / {{ t.uom }}</span>
+      </p>
+      <p class="text-xs text-ink-muted">{% if mode == 'ex' %}{{ p.exVat | incVat | gbp }}{% else %}{{ p.exVat | gbp }}{% endif %} {{ otherBasis }}</p>
+      {% if p.altUom %}<p class="text-xs text-ink-muted">{{ amount(p.altUom.exVat, mode) }} {{ p.altUom.label }}</p>{% endif %}
+      {% if p.standardExVat and p.standardExVat > p.exVat %}
+        <p class="flex flex-wrap gap-x-2 text-xs">
+          <span class="text-ink-muted">Standard <s>{{ amount(p.standardExVat, mode) }}</s></span>
+          <span class="font-bold text-price-saving">Save {{ amount(p.standardExVat - p.exVat, mode) }}</span>
+        </p>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro productTile(t, mode = 'inc', loc = {}, prefix = 'tile-') %}
+  {% set uid = prefix ~ t.id %}
+  {% set buyable = ['in_stock', 'low', 'always_available'] %}
+  {% set checking = t.price.status == 'loading' or t.collection.status == 'loading' or t.delivery.status == 'loading' %}
+  {% set canC = t.collection.status in buyable %}
+  {% set canD = t.delivery.status in buyable %}
+  {% set blocked = t.price.status == 'unavailable' or (not (canC or canD) and (t.collection.status == 'unavailable' or t.delivery.status == 'unavailable')) %}
+  {% set href = t.href or '/wireframes/product.html' %}
+  <article class="flex h-full flex-col gap-2 rounded-lg border border-divider bg-bg p-2 sm:p-3" aria-labelledby="{{ uid }}-name" data-sku="{{ t.sku }}" data-tile>
+    <div class="relative">
+      {# Image repeats the name link, so it's hidden from AT and the tab order. Fixed intrinsic size avoids CLS. #}
+      <a href="{{ href }}" tabindex="-1" aria-hidden="true" class="block overflow-hidden rounded-md bg-surface">
+        <svg viewBox="0 0 4 3" width="320" height="240" class="h-auto w-full text-divider"><rect width="4" height="3" fill="currentColor"/></svg>
+      </a>
+      {% if t.badge %}<p class="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-on-primary">{{ icon('tag', 12) }}{{ t.badge }}</p>{% endif %}
+    </div>
+
+    <div>
+      <h3 id="{{ uid }}-name" class="text-sm leading-snug font-medium sm:text-base">
+        <a href="{{ href }}" class="line-clamp-3 min-h-(--size-target-min) text-ink underline-offset-4 hover:underline" {% if t.force == 'hover' %}data-force-state="hover"{% endif %}>{{ t.name }}</a>
+      </h3>
+      <p class="mt-0.5 font-mono text-xs text-ink-muted"><span class="sr-only">Item code </span>{{ t.sku }}</p>
+    </div>
+
+    {{ tilePrice(t, mode) }}
+    {{ availability(t, false, {}, 'text-xs sm:text-sm') }}
+
+    <div class="mt-auto pt-1">
+      {% if checking %}
+        <button type="button" class="{{ buttonClasses('primary', true) | trim }}" disabled aria-describedby="{{ uid }}-reason">{{ icon('plus', 18) }}<span>Add<span class="sr-only"> {{ t.name }}</span></span></button>
+        <p id="{{ uid }}-reason" class="mt-1 text-xs text-ink-muted">Checking price and stock…</p>
+      {% elif blocked %}
+        <button type="button" class="{{ buttonClasses('primary', true) | trim }}" disabled aria-describedby="{{ uid }}-reason">{{ icon('plus', 18) }}<span>Add<span class="sr-only"> {{ t.name }}</span></span></button>
+        <p id="{{ uid }}-reason" class="mt-1 text-xs text-unavailable">Can’t be added until we can confirm the price{{ '' if t.price.status == 'unavailable' else ' and stock' }}.</p>
+      {% elif t.collection.status == 'company_level' %}
+        <a href="#set-location" class="{{ buttonClasses('secondary', true) | trim }} text-sm">Enter postcode to buy<span class="sr-only"> {{ t.name }}</span></a>
+      {% elif canC or canD %}
+        <button type="button" class="{{ buttonClasses('primary', true) | trim }}" x-data="initTileAdd" @click="choose" data-product="{{ { t: t, mode: mode, loc: loc } | dump }}" aria-haspopup="dialog" aria-controls="add-sheet" {% if t.force == 'focus' %}data-force-state="focus"{% endif %}>
+          {{ icon('plus', 18) }}<span>Add<span class="sr-only"> {{ t.name }} – choose collection or delivery</span></span>
+        </button>
+      {% else %}
+        <a href="#stock-finder" class="{{ buttonClasses('secondary', true) | trim }} text-sm">Check other branches<span class="sr-only"> for {{ t.name }}</span></a>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}

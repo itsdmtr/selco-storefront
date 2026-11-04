@@ -1,0 +1,159 @@
+{% extends "layouts/design.njk" %}
+{% from "partials/product-tile.njk" import productTile %}
+{% from "partials/product-row.njk" import productRow %}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+{% from "partials/dialog.njk" import dialog %}
+{% set title = "Product listing" %}
+{% set wireframe = "listing" %}
+{% set siteHeader = true %}
+{% set loc = fixtures.location %}
+{% set mode = 'inc' %}
+
+{% macro facets(prefix) %}
+  {% set groups = [
+    ['Availability', [['Collect from ' ~ fixtures.location.collectionBranch, 186, true], ['Deliver to ' ~ fixtures.location.deliveryPostcode, 241, false], ['Include items not sold at my branches', 38, false]], true],
+    ['Brand', [['Sample brand A', 64, true], ['Sample brand B', 41, false], ['Sample brand C', 22, false]], true],
+    ['Price', [['Under £5', 40, false], ['£5 to £10', 120, false], ['£10 to £25', 98, false], ['Over £25', 54, false]], false],
+    ['Bag size', [['20 kg', 61, false], ['25 kg', 143, false], ['Bulk bag', 12, false]], false],
+    ['Customer rating', [['4 stars and above', 88, false], ['3 stars and above', 140, false]], false]
+  ] %}
+  {% for g in groups %}
+    {% set gi = loop.index %}
+    <details class="group border-b border-divider" {% if g[2] %}open{% endif %}>
+      <summary class="flex min-h-(--size-target) cursor-pointer list-none items-center justify-between gap-2 py-2 font-bold text-ink [&::-webkit-details-marker]:hidden">{{ g[0] }}{{ icon('chevron-down', 18, '', 'transition-transform duration-(--duration-fast) ease-out group-open:rotate-180') }}</summary>
+      <fieldset class="pb-3">
+        <legend class="sr-only">{{ g[0] }}</legend>
+        {% for o in g[1] %}
+          <div class="flex items-center gap-3">
+            <input id="{{ prefix }}-f{{ gi }}-{{ loop.index }}" type="checkbox" class="size-6 shrink-0 accent-primary" {% if o[2] %}checked{% endif %} />
+            <label for="{{ prefix }}-f{{ gi }}-{{ loop.index }}" class="flex min-h-(--size-target) flex-1 items-center justify-between gap-2 text-sm text-ink">{{ o[0] }}<span class="text-ink-muted">{{ o[1] }}</span></label>
+          </div>
+        {% endfor %}
+      </fieldset>
+    </details>
+  {% endfor %}
+{% endmacro %}
+
+{% macro activeChips() %}
+  <ul class="flex flex-wrap items-center gap-2" aria-label="Active filters">
+    {% for c in ['Collect from ' ~ fixtures.location.collectionBranch, 'Sample brand A'] %}
+      <li><a href="#" class="inline-flex min-h-(--size-target) items-center gap-1.5 rounded-full bg-secondary px-3 text-sm text-on-secondary hover:bg-secondary-hover">{{ c }}{{ icon('x', 16) }}<span class="sr-only"> – remove filter</span></a></li>
+    {% endfor %}
+    <li><a href="#" class="inline-flex min-h-(--size-target) items-center px-1 text-sm text-ink underline underline-offset-4 hover:no-underline">Clear all</a></li>
+  </ul>
+{% endmacro %}
+
+{% block content %}
+  <nav aria-label="Breadcrumb">
+    <ol class="flex flex-wrap items-center gap-x-1 text-sm">
+      {% for b in ['Home', 'Building materials', 'Cement and aggregates'] %}
+        <li class="inline-flex items-center gap-1"><a href="#" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">{{ b }}</a>{{ icon('chevron-right', 14, '', 'text-ink-muted') }}</li>
+      {% endfor %}
+      <li><span aria-current="page" class="text-ink-muted">Cement</span></li>
+    </ol>
+  </nav>
+
+  <div class="mt-2 flex flex-wrap items-baseline gap-x-3">
+    <h1 class="text-2xl font-bold sm:text-3xl">Cement</h1>
+    <p class="text-sm text-ink-muted">312 products</p>
+  </div>
+
+  <nav aria-label="Cement categories" class="mt-4">
+    <ul class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
+      {% for c in ['General-purpose cement', 'Rapid-set cement', 'White cement', 'Mortar', 'Lime', 'Admixtures'] %}
+        <li class="shrink-0"><a href="#" class="inline-flex min-h-(--size-target) items-center rounded-full border border-border px-4 text-sm whitespace-nowrap text-ink hover:bg-secondary">{{ c }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  <div class="mt-4 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
+    <aside aria-labelledby="filters-title" class="hidden lg:block">
+      <h2 id="filters-title" class="border-b border-divider pb-2 text-lg font-bold">Filters</h2>
+      {{ facets('side') }}
+    </aside>
+
+    <div x-data="initViewToggle" class="min-w-0">
+      {# Toolbar: phones get Filter + Sort + view; desktop has the sidebar. #}
+      <div class="flex items-center gap-2 border-b border-divider pb-3">
+        <div x-data="initDialog" class="lg:hidden">
+          <button type="button" class="{{ buttonClasses('secondary') | trim }} px-3" @click="open" aria-haspopup="dialog" aria-controls="filters-drawer">
+            {{ icon('filter', 18) }}<span>Filter</span><span class="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-on-primary">2<span class="sr-only"> active</span></span>
+          </button>
+          {% call dialog('filters-drawer', 'Filters', 'left') %}
+            <div class="space-y-3 pb-4">
+              {{ activeChips() }}
+              {{ facets('drawer') }}
+            </div>
+            <div class="sticky -bottom-4 -mx-4 -mb-4 flex gap-2 border-t border-divider bg-bg p-4">
+              <a href="#" class="{{ buttonClasses('secondary') | trim }}">Clear all</a>
+              <button type="button" class="{{ buttonClasses('primary') | trim }} flex-1" @click="close">Show 186 results</button>
+            </div>
+          {% endcall %}
+        </div>
+
+        <p class="hidden shrink-0 text-sm text-ink-muted sm:block lg:mr-auto">Showing 12 of 312</p>
+
+        <div class="flex min-w-0 flex-1 items-center justify-end gap-2 lg:flex-none">
+          <label for="plp-sort" class="sr-only text-sm text-ink sm:not-sr-only">Sort by</label>
+          <div class="relative min-w-0 flex-1 sm:flex-none">
+            <select id="plp-sort" class="block min-h-(--size-target) w-full appearance-none rounded-md border border-border bg-bg py-0 pr-9 pl-3 text-base text-ink">
+              <option>Relevance</option>
+              <option>Price: low to high</option>
+              <option>Price: high to low</option>
+              <option>Customer rating</option>
+              <option>Newest</option>
+            </select>
+            {{ icon('chevron-down', 18, '', 'pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink') }}
+          </div>
+        </div>
+
+        <div role="group" aria-label="View" class="flex rounded-md border border-border">
+          <button type="button" class="inline-flex size-(--size-target) items-center justify-center rounded-l-md text-ink hover:bg-secondary aria-pressed:bg-ink aria-pressed:text-bg" data-view="grid" @click="choose" aria-pressed="true" :aria-pressed="isGrid">{{ icon('grid', 18) }}<span class="sr-only">Grid view</span></button>
+          <button type="button" class="inline-flex size-(--size-target) items-center justify-center rounded-r-md border-l border-border text-ink hover:bg-secondary aria-pressed:bg-ink aria-pressed:text-bg" data-view="list" @click="choose" aria-pressed="false" :aria-pressed="isList">{{ icon('list', 18) }}<span class="sr-only">List view</span></button>
+        </div>
+      </div>
+
+      <div class="py-3">{{ activeChips() }}</div>
+
+      <h2 class="sr-only">Products</h2>
+      <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4" x-show="isGrid" data-view-list="grid">
+        {% for t in listing.products %}<li>{{ productTile(t, mode, loc) }}</li>{% endfor %}
+      </ul>
+      <ul class="space-y-3" x-show="isList" x-cloak data-view-list="list">
+        {% for t in listing.products %}<li>{{ productRow(t, mode, loc) }}</li>{% endfor %}
+      </ul>
+
+      <section aria-labelledby="nr-title" class="mt-10 border-t border-divider pt-6">
+        <h2 id="nr-title" class="text-lg font-bold">Not sold at your branches</h2>
+        <p class="mt-1 max-w-prose text-sm text-ink-muted">{{ loc.collectionBranch }} and {{ loc.deliveryBranch }} don’t stock these. You can check other branches or change your location.</p>
+        <ul class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4" x-show="isGrid">
+          {% for t in listing.notRanged %}<li>{{ productTile(t, mode, loc) }}</li>{% endfor %}
+        </ul>
+        <ul class="mt-4 space-y-3" x-show="isList" x-cloak>
+          {% for t in listing.notRanged %}<li>{{ productRow(t, mode, loc) }}</li>{% endfor %}
+        </ul>
+      </section>
+
+      <div class="mt-10 flex flex-col items-center gap-3 text-center">
+        <p class="text-sm">Showing 12 of 312 products</p>
+        <div class="h-1.5 w-full max-w-xs rounded-full bg-divider" aria-hidden="true"><div class="h-1.5 w-[4%] rounded-full bg-ink"></div></div>
+        <a href="?page=2" class="{{ buttonClasses('secondary') | trim }}">Load more products</a>
+        <nav aria-label="Pagination">
+          <ul class="flex flex-wrap items-center justify-center gap-1 text-sm">
+            <li><a href="?page=1" aria-current="page" class="inline-flex size-(--size-target) items-center justify-center rounded-md bg-ink font-bold text-bg">1</a></li>
+            {% for n in [2, 3] %}<li><a href="?page={{ n }}" class="inline-flex size-(--size-target) items-center justify-center rounded-md text-ink hover:bg-secondary"><span class="sr-only">Page </span>{{ n }}</a></li>{% endfor %}
+            <li aria-hidden="true" class="px-1 text-ink-muted">…</li>
+            <li><a href="?page=26" class="inline-flex size-(--size-target) items-center justify-center rounded-md text-ink hover:bg-secondary"><span class="sr-only">Page </span>26</a></li>
+            <li><a href="?page=2" class="inline-flex min-h-(--size-target) items-center gap-1 rounded-md px-2 text-ink hover:bg-secondary">Next{{ icon('chevron-right', 16) }}</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <section aria-labelledby="about-title" class="mt-12 max-w-prose space-y-2 border-t border-divider pt-6">
+        <h2 id="about-title" class="text-lg font-bold">About cement</h2>
+        <p class="text-sm">Placeholder category copy, managed in the CMS. It sits below the products so it never pushes them down on a phone, and gives search engines and AI assistants a plain description of the range.</p>
+      </section>
+    </div>
+  </div>
+{% endblock %}

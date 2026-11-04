@@ -1,0 +1,175 @@
+{% extends "layouts/design.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/product-card.njk" import productCard %}
+{% from "partials/product-tile.njk" import productTile %}
+{% from "partials/product-row.njk" import productRow %}
+{% from "partials/icon.njk" import icon %}
+{% set title = "Product card" %}
+{% set wireframe = "listing" %}
+{% set loc = fixtures.location %}
+{% set P = listing.products %}
+
+{% macro frame(label) %}
+  <figure class="space-y-2">
+    <div class="w-[360px] max-w-full overflow-hidden rounded-xl border-2 border-ink bg-bg">
+      <div class="h-[640px] overflow-y-auto p-4" tabindex="0" role="region" aria-label="{{ label }} at 360 px">{{ caller() }}</div>
+    </div>
+    <figcaption class="text-sm text-ink-muted">{{ label }} – 360 × 640 px, scrolls</figcaption>
+  </figure>
+{% endmacro %}
+
+{% macro option(id, letter, name, verdict) %}
+  <section aria-labelledby="{{ id }}-title" class="space-y-4 rounded-lg border border-divider p-4 lg:p-6" data-option="{{ id }}">
+    <div class="flex flex-wrap items-baseline gap-x-3">
+      <h3 id="{{ id }}-title" class="text-xl font-bold">Option {{ letter }}: {{ name }}</h3>
+      <p class="rounded-full bg-secondary px-3 py-0.5 text-sm font-medium text-on-secondary">{{ verdict }}</p>
+    </div>
+    {{ caller() }}
+  </section>
+{% endmacro %}
+
+{% block content %}
+  <div class="max-w-3xl space-y-3">
+    <h1 class="text-3xl font-bold">Product card</h1>
+    <p>The PRD leaves one problem for us to propose (PR-NAV-02): a listing card has to carry two actions, Collect and Deliver, and sometimes two prices, because the two methods can come from different branches. On a phone that card also has to be quick to scan, with 44 px targets.</p>
+    <p>Three options below, all built from real components and the same fictional products, shown in a 360 px frame. The recommendation is <strong>option B</strong> for the grid, with <strong>option C</strong> as the list view.</p>
+  </div>
+
+  <section aria-labelledby="must-title" class="mt-8 max-w-3xl rounded-lg bg-surface p-4">
+    <h2 id="must-title" class="font-bold">What every option must show</h2>
+    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+      <li>The customer’s own price, on the VAT basis they chose, with the other basis smaller (PR-PRC-01, PS-GLB-10).</li>
+      <li>Availability for each method in words, not colour alone (PR-LOC-05, PR-LOC-14).</li>
+      <li>Separate Collect and Deliver actions, each only when that method can supply (PR-FUL-02).</li>
+      <li>Two prices when the branches price differently (PR-PRC-06).</li>
+      <li>Clear unavailable states that block adding (PR-XCT-10), and “not sold here” kept apart from “out of stock” (PR-LOC-06).</li>
+    </ul>
+  </section>
+
+  <h2 class="mt-12 text-2xl font-bold">Options</h2>
+  <div class="mt-4 space-y-8">
+    {% call option('opt-a', 'A', 'Everything on the card', 'Not recommended for listings') %}
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
+        {% call frame('Option A') %}
+          <ul class="space-y-3">
+            {% for t in P %}{% if loop.index <= 3 %}
+              <li>{{ productCard({ id: 'opt-a-' + loop.index, name: t.name, sku: t.sku, badge: t.badge, price: { status: t.price.status, mode: 'inc', exVat: t.price.exVat, standardExVat: t.price.standardExVat, uom: t.uom, reason: t.price.reason }, collection: { method: 'collection', status: t.collection.status, qty: t.collection.qty, place: 'Northgate' }, delivery: { method: 'delivery', status: t.delivery.status, qty: t.delivery.qty } }) }}</li>
+            {% endif %}{% endfor %}
+          </ul>
+        {% endcall %}
+        <div class="max-w-prose space-y-3 text-sm">
+          <p>Today’s gallery card: quantity, both buttons and both availability badges on every card, one per row on phones.</p>
+          <p class="font-bold text-ink">Works</p>
+          <ul class="list-disc space-y-1 pl-5"><li>Nothing hidden, so adding takes the fewest taps.</li><li>Matches the PRD wording most literally.</li></ul>
+          <p class="font-bold text-ink">Doesn’t</p>
+          <ul class="list-disc space-y-1 pl-5"><li>Only about one product fits on a phone screen, so a 312-product category becomes a very long scroll.</li><li>Two prices make it longer still, and the buttons can’t say which price they’re for.</li><li>A quantity box on every card is noise for DIY customers buying one item.</li></ul>
+          <p>Best reused as the <strong>product page buy box</strong>, where there’s room for both methods.</p>
+        </div>
+      </div>
+    {% endcall %}
+
+    {% call option('opt-b', 'B', 'Compact tile, one Add, then choose', 'Recommended – grid') %}
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
+        {% call frame('Option B') %}
+          <ul class="grid grid-cols-2 gap-3">
+            {% for t in P %}{% if loop.index <= 6 %}<li>{{ productTile(t, 'inc', loc, 'opt-b-') }}</li>{% endif %}{% endfor %}
+          </ul>
+        {% endcall %}
+        <div class="max-w-prose space-y-3 text-sm">
+          <p>Two tiles per row on phones. Each tile shows price and both availabilities in words; a single <strong>Add</strong> opens a sheet where Collect and Deliver are separate choices, each with its branch, stock and price, plus quantity. The pattern Walmart uses for fulfilment choice, applied at the moment of adding.</p>
+          <p class="font-bold text-ink">Works</p>
+          <ul class="list-disc space-y-1 pl-5"><li>Several products per screen, so the listing scans like a shop shelf.</li><li>Two prices fit: they stack on the tile, and the sheet puts each one next to its method.</li><li>The sheet is where the customer is told why a method isn’t possible, in full sentences.</li><li>Quantity is capped at the chosen method’s stock.</li></ul>
+          <p class="font-bold text-ink">Costs</p>
+          <ul class="list-disc space-y-1 pl-5"><li>One extra tap to add (Add, then confirm).</li><li>Collect and Deliver are separate actions inside the sheet, not on the tile. We read PR-NAV-02 as allowing that, but it needs Selco to agree.</li></ul>
+        </div>
+      </div>
+    {% endcall %}
+
+    {% call option('opt-c', 'C', 'List row with direct actions', 'Recommended – list view') %}
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
+        {% call frame('Option C') %}
+          <ul class="space-y-3">
+            {% for t in P %}{% if loop.index <= 3 %}<li>{{ productRow(t, 'inc', loc, 'opt-c-') }}</li>{% endif %}{% endfor %}
+          </ul>
+        {% endcall %}
+        <div class="max-w-prose space-y-3 text-sm">
+          <p>A row per product with quantity and direct Collect and Deliver buttons, branch names written out. Offered as a <strong>List</strong> view toggle on the listing and remembered, for trade customers who know what they want and buy in quantity.</p>
+          <p class="font-bold text-ink">Works</p>
+          <ul class="list-disc space-y-1 pl-5"><li>Fastest repeat buying: type a quantity, press Collect.</li><li>On desktop the row is short, so about as many products fit as in the grid.</li></ul>
+          <p class="font-bold text-ink">Doesn’t</p>
+          <ul class="list-disc space-y-1 pl-5"><li>On phones it’s nearly as tall as option A, which is why it isn’t the default.</li></ul>
+        </div>
+      </div>
+    {% endcall %}
+  </div>
+
+  <section aria-labelledby="cmp-title" class="mt-12 max-w-3xl">
+    <h2 id="cmp-title" class="text-xl font-bold">Side by side, on a 360 px phone</h2>
+    <p class="mt-1 text-sm text-ink-muted">Heights measured in the browser with the fixtures above, on a 640 px tall screen. Rerun after visual design; type and spacing will change them.</p>
+    <div class="mt-3 overflow-x-auto" tabindex="0" role="region" aria-labelledby="cmp-title">
+      <table class="w-full min-w-[34rem] text-left text-sm">
+        <thead><tr class="border-b-2 border-ink"><th scope="col" class="py-2 pr-4">Option</th><th scope="col" class="py-2 pr-4">Height per product</th><th scope="col" class="py-2 pr-4">Products per screen</th><th scope="col" class="py-2">Taps to add 10 for collection</th></tr></thead>
+        <tbody>
+          <tr class="border-b border-divider"><th scope="row" class="py-2 pr-4">A – everything on the card</th><td class="py-2 pr-4">about 620 px</td><td class="py-2 pr-4">about 1</td><td class="py-2">type 10, Collect (1 tap + typing)</td></tr>
+          <tr class="border-b border-divider"><th scope="row" class="py-2 pr-4">B – tile, Add, choose</th><td class="py-2 pr-4">about 390 px per row of 2</td><td class="py-2 pr-4">3 or more</td><td class="py-2">Add, type 10, Add (2 taps + typing)</td></tr>
+          <tr><th scope="row" class="py-2 pr-4">C – list row</th><td class="py-2 pr-4">about 390 px</td><td class="py-2 pr-4">about 1.5</td><td class="py-2">type 10, Collect (1 tap + typing)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="rec-title" class="mt-12 max-w-3xl space-y-2 rounded-lg border-2 border-ink p-4 lg:p-6">
+    <h2 id="rec-title" class="text-xl font-bold">Recommendation</h2>
+    <ol class="list-decimal space-y-1 pl-5">
+      <li><strong>Grid with option B</strong> as the default at every width: two columns on phones, three on tablets and small desktops, four from 1536 px.</li>
+      <li><strong>List view with option C</strong> as a toggle beside Sort, remembered per device; later per account for trade.</li>
+      <li><strong>Option A’s layout moves to the product page buy box</strong>, so Collect and Deliver sit side by side where there is room.</li>
+      <li>Test B against C with trade and DIY customers in discovery before the visual design is final. Measure taps to add and how far people scroll.</li>
+    </ol>
+    <p class="text-sm text-ink-muted">Recorded as ADR 0013 (proposed). Needs Selco’s agreement that one Add opening a choice of method meets PR-NAV-02.</p>
+  </section>
+
+  <h2 class="mt-12 text-2xl font-bold">Try it</h2>
+  <p class="mt-1 max-w-prose text-sm">Add opens the sheet. Choose a method and quantity, then add. Escape or the backdrop closes it.</p>
+  <div class="mt-3 flex items-start gap-3">
+    <input id="sim-add-error" type="checkbox" class="mt-0.5 size-6 shrink-0 accent-primary" data-simulate-add-error />
+    <label for="sim-add-error" class="min-h-(--size-target-min) text-ink">Simulate an add failure</label>
+  </div>
+  <ul class="mt-4 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+    {% for i in [1, 3, 4] %}<li>{{ productTile(P[i - 1], 'inc', loc, 'try-') }}</li>{% endfor %}
+  </ul>
+
+  <h2 class="mt-12 text-2xl font-bold">Tile states</h2>
+  <p class="mt-1 max-w-prose text-sm">Each tile at the width it gets in a two-column phone grid.</p>
+  {% set base = { price: { status: 'available', exVat: 5.95 }, uom: 'bag', collection: { status: 'in_stock', qty: 40 }, delivery: { status: 'in_stock', qty: 120 } } %}
+  {% set states = [
+    ['default', 'Default', '', P[5]],
+    ['saving', 'Offer and standard price', 'PR-PRC-09, PR-PRC-11', P[0]],
+    ['two-prices', 'Different price per method', 'PR-PRC-06', P[2]],
+    ['alt-uom', 'Alternative unit price', 'PS-CAT-10', P[7]],
+    ['collect-only', 'Collection only (delivery out of stock)', 'PR-LOC-05', P[1]],
+    ['deliver-only', 'Always available for delivery', 'PR-LOC-10', P[3]],
+    ['restricted', 'Age-restricted', 'PR-FUL-08', P[6]],
+    ['out-both', 'Out of stock for both', 'PR-LOC-11', P[8]],
+    ['not-ranged', 'Not sold at either branch', 'PR-LOC-06', listing.notRanged[0]],
+    ['price-unavailable', 'Price unavailable', 'PR-XCT-10', P[4]],
+    ['stock-unavailable', 'Stock unavailable', 'PR-XCT-10', { id: 'su', name: 'Sample cement 25 kg', sku: 'TST-10001', uom: 'bag', price: base.price, collection: { status: 'unavailable' }, delivery: { status: 'unavailable' } }],
+    ['loading', 'Loading price and stock', '', { id: 'ld', name: 'Sample cement 25 kg', sku: 'TST-10001', uom: 'bag', price: { status: 'loading' }, collection: { status: 'loading' }, delivery: { status: 'loading' } }],
+    ['company', 'No location set', 'PR-LOC-16', { id: 'cl', name: 'Sample cement 25 kg', sku: 'TST-10001', uom: 'bag', price: base.price, collection: { status: 'company_level' }, delivery: { status: 'company_level' } }],
+    ['ex-vat', 'Trade, ex. VAT basis', 'PS-GLB-10', P[0], 'ex'],
+    ['hover', 'Hover (name)', '', { id: 'hv', name: 'Sample brick trowel 11 in', sku: 'TST-10009', uom: 'each', price: { status: 'available', exVat: 14.5 }, collection: base.collection, delivery: base.delivery, force: 'hover' }],
+    ['focus', 'Focus (Add)', '', { id: 'fc', name: 'Sample brick trowel 11 in', sku: 'TST-10009', uom: 'each', price: { status: 'available', exVat: 14.5 }, collection: base.collection, delivery: base.delivery, force: 'focus' }]
+  ] %}
+  <div class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-6">
+    {% for s in states %}
+      {% call state('tile-' + s[0], s[1], s[2]) %}{{ productTile(s[3], s[4] or 'inc', loc, 'st-' + s[0] + '-') }}{% endcall %}
+    {% endfor %}
+  </div>
+
+  <h2 class="mt-12 text-2xl font-bold">List row states</h2>
+  <div class="mt-4 space-y-6">
+    {% for s in [['row-default', 'Both methods', P[0]], ['row-two-prices', 'Different price per method', P[2]], ['row-collect-only', 'Collection only', P[1]], ['row-price-unavailable', 'Price unavailable', P[4]], ['row-not-ranged', 'Not sold here', listing.notRanged[1]]] %}
+      {% call state(s[0], s[1]) %}{{ productRow(s[2], 'inc', loc, s[0] + '-') }}{% endcall %}
+    {% endfor %}
+  </div>
+{% endblock %}

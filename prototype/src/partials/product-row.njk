@@ -1,0 +1,69 @@
+{#
+  Product row – listing "List" view for quick, repeat buying (trade). Design
+  draft, option C in /design/product-card.html (ADR 0013, proposed). Hyvä
+  boundary: Magento_Catalog::product/list/item.phtml (list mode).
+
+  The row has room for what the tile defers to the sheet: quantity and two
+  direct actions, Collect and Deliver, each enabled only when that method can
+  supply (PR-FUL-02, PR-LOC-05). Adding confirms with a toast; in production it
+  opens the basket preview (PR-CHK-01).
+
+  Same data as product-tile.njk: t, mode, loc.
+#}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+{% from "partials/quantity.njk" import quantity %}
+{% from "partials/product-tile.njk" import tilePrice, availability %}
+
+{% macro productRow(t, mode = 'inc', loc = {}, prefix = 'row-') %}
+  {% set uid = prefix ~ t.id %}
+  {% set buyable = ['in_stock', 'low', 'always_available'] %}
+  {% set priceKnown = t.price.status == 'available' %}
+  {% set canC = t.collection.status in buyable and priceKnown %}
+  {% set canD = t.delivery.status in buyable and priceKnown %}
+  {% set notRanged = t.collection.status == 'not_ranged' and t.delivery.status == 'not_ranged' %}
+  {% set maxC = 99 if t.collection.status == 'always_available' else (t.collection.qty or 0) %}
+  {% set maxD = 99 if t.delivery.status == 'always_available' else (t.delivery.qty or 0) %}
+  {% set maxQ = maxC if maxC > maxD else maxD %}
+  {% set href = t.href or '/wireframes/product.html' %}
+  <article class="grid grid-cols-[72px_minmax(0,1fr)] gap-3 rounded-lg border border-divider bg-bg p-3 sm:grid-cols-[112px_minmax(0,1fr)_15rem] sm:gap-4" aria-labelledby="{{ uid }}-name" data-sku="{{ t.sku }}" data-row>
+    <div class="relative">
+      <a href="{{ href }}" tabindex="-1" aria-hidden="true" class="block overflow-hidden rounded-md bg-surface">
+        <svg viewBox="0 0 1 1" width="112" height="112" class="h-auto w-full text-divider"><rect width="1" height="1" fill="currentColor"/></svg>
+      </a>
+    </div>
+
+    <div class="min-w-0 space-y-2">
+      <div>
+        {% if t.badge %}<p class="mb-1 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-on-primary">{{ icon('tag', 12) }}{{ t.badge }}</p>{% endif %}
+        <h3 id="{{ uid }}-name" class="font-medium leading-snug">
+          <a href="{{ href }}" class="inline-flex min-h-(--size-target-min) items-center text-ink underline-offset-4 hover:underline">{{ t.name }}</a>
+        </h3>
+        <p class="font-mono text-xs text-ink-muted"><span class="sr-only">Item code </span>{{ t.sku }}</p>
+      </div>
+      {{ availability(t, true, loc) }}
+    </div>
+
+    <div class="col-span-2 space-y-3 sm:col-span-1">
+      {{ tilePrice(t, mode) }}
+      {% if notRanged or not (canC or canD or t.price.status == 'unavailable') %}
+        <a href="#stock-finder" class="{{ buttonClasses('secondary', true) | trim }} text-sm">Check other branches<span class="sr-only"> for {{ t.name }}</span></a>
+      {% else %}
+        {{ quantity(uid + '-qty', maxQ or 1, 1, not (canC or canD)) }}
+        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Add {{ t.name }} to basket">
+          {% for m in [{ key: 'collection', label: 'Collect', icon: 'store', can: canC, word: 'collection' }, { key: 'delivery', label: 'Deliver', icon: 'truck', can: canD, word: 'delivery' }] %}
+            {% if m.can or not priceKnown %}
+              <button type="button" class="{{ buttonClasses('primary' if loop.first else 'secondary', true) | trim }} px-2"
+                {% if not m.can %}disabled aria-describedby="{{ uid }}-reason"{% else %}x-data="initQuickAdd" @click="add" :aria-busy="busy" data-name="{{ t.name }}" data-method="{{ m.word }}" data-qty-input="{{ uid }}-qty"{% endif %}>
+                {{ icon(m.icon, 18) }}<span>{{ m.label }}<span class="sr-only"> {{ t.name }}</span></span>
+              </button>
+            {% else %}
+              <p class="flex min-h-(--size-target) items-center justify-center rounded-md border border-dashed border-divider px-2 text-center text-xs text-ink-muted">{{ m.label }} not available</p>
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% if not priceKnown %}<p id="{{ uid }}-reason" class="text-xs text-unavailable">Can’t be added until we can confirm the price.</p>{% endif %}
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}

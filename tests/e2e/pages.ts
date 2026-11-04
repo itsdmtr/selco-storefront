@@ -22,6 +22,9 @@ export const GALLERY_PAGES = [
   '/wireframes/checkout.html',
   '/wireframes/confirmation.html',
   '/wireframes/viewer.html',
+  '/design/index.html',
+  '/design/product-card.html',
+  '/design/listing.html',
 ] as const;
 
 /** Required test widths (CLAUDE.md). */

@@ -1,0 +1,148 @@
+{
+  "_note": "Fictional demo products for the design drafts. Prices are ex. VAT. Not Selco data.",
+  "products": [
+    {
+      "id": "sample-cement",
+      "name": "Sample cement 25 kg",
+      "sku": "TST-10001",
+      "uom": "bag",
+      "badge": "Offer",
+      "price": {
+        "status": "available",
+        "exVat": 5.95,
+        "standardExVat": 6.25,
+        "reason": "Branch offer"
+      },
+      "collection": { "status": "in_stock", "qty": 40 },
+      "delivery": { "status": "in_stock", "qty": 120 }
+    },
+    {
+      "id": "sample-sand",
+      "name": "Sample sharp sand 20 kg",
+      "sku": "TST-10002",
+      "uom": "bag",
+      "price": { "status": "available", "exVat": 3.4 },
+      "collection": { "status": "in_stock", "qty": 40 },
+      "delivery": { "status": "out_of_stock" }
+    },
+    {
+      "id": "sample-timber",
+      "name": "Sample C24 treated timber 47 × 100 mm × 4.8 m",
+      "sku": "TST-10005",
+      "uom": "length",
+      "price": {
+        "status": "available",
+        "exVat": 9.8,
+        "byMethod": { "collection": 9.8, "delivery": 10.4 }
+      },
+      "collection": { "status": "low", "qty": 3 },
+      "delivery": { "status": "in_stock", "qty": 40 }
+    },
+    {
+      "id": "sample-rapid",
+      "name": "Sample rapid-set cement 20 kg",
+      "sku": "TST-10007",
+      "uom": "bag",
+      "price": { "status": "available", "exVat": 11.2 },
+      "collection": { "status": "out_of_stock" },
+      "delivery": { "status": "always_available" }
+    },
+    {
+      "id": "sample-plaster",
+      "name": "Sample multi-purpose plaster 25 kg",
+      "sku": "TST-10010",
+      "uom": "bag",
+      "price": { "status": "unavailable" },
+      "collection": { "status": "in_stock", "qty": 22 },
+      "delivery": { "status": "in_stock", "qty": 60 }
+    },
+    {
+      "id": "sample-trowel",
+      "name": "Sample brick trowel 11 in",
+      "sku": "TST-10009",
+      "uom": "each",
+      "price": { "status": "available", "exVat": 14.5 },
+      "collection": { "status": "in_stock", "qty": 12 },
+      "delivery": { "status": "in_stock", "qty": 40 }
+    },
+    {
+      "id": "sample-cleaner",
+      "name": "Sample solvent cleaner 1 L",
+      "sku": "TST-10004",
+      "uom": "each",
+      "price": { "status": "available", "exVat": 8.99 },
+      "collection": { "status": "in_stock", "qty": 9 },
+      "delivery": { "status": "restricted" }
+    },
+    {
+      "id": "sample-line",
+      "name": "Sample brick line 76 m",
+      "sku": "TST-10006",
+      "uom": "roll",
+      "price": {
+        "status": "available",
+        "exVat": 6.5,
+        "altUom": { "label": "per m", "exVat": 0.0855 }
+      },
+      "collection": { "status": "in_stock", "qty": 25 },
+      "delivery": { "status": "in_stock", "qty": 60 }
+    },
+    {
+      "id": "sample-lime",
+      "name": "Sample hydrated lime 25 kg",
+      "sku": "TST-10011",
+      "uom": "bag",
+      "price": { "status": "available", "exVat": 9.1 },
+      "collection": { "status": "out_of_stock" },
+      "delivery": { "status": "out_of_stock" }
+    },
+    {
+      "id": "sample-osb",
+      "name": "Sample OSB3 board 2440 × 1220 × 18 mm",
+      "sku": "TST-10008",
+      "uom": "sheet",
+      "price": { "status": "available", "exVat": 24 },
+      "collection": { "status": "in_stock", "qty": 30 },
+      "delivery": { "status": "in_stock", "qty": 18 }
+    },
+    {
+      "id": "sample-plasticiser",
+      "name": "Sample mortar plasticiser 5 L",
+      "sku": "TST-10012",
+      "uom": "each",
+      "price": { "status": "available", "exVat": 7.25 },
+      "collection": { "status": "in_stock", "qty": 14 },
+      "delivery": { "status": "in_stock", "qty": 30 }
+    },
+    {
+      "id": "sample-ballast",
+      "name": "Sample ballast bulk bag",
+      "sku": "TST-10014",
+      "uom": "bag",
+      "badge": "New",
+      "price": { "status": "available", "exVat": 52 },
+      "collection": { "status": "low", "qty": 2 },
+      "delivery": { "status": "in_stock", "qty": 15 }
+    }
+  ],
+  "notRanged": [
+    {
+      "id": "sample-white-cement",
+      "name": "Sample white cement 25 kg",
+      "sku": "TST-10013",
+      "uom": "bag",
+      "price": { "status": "available", "exVat": 13.9 },
+      "collection": { "status": "not_ranged" },
+      "delivery": { "status": "not_ranged" }
+    },
+    {
+      "id": "sample-brick",
+      "name": "Sample facing brick",
+      "sku": "TST-10003",
+      "uom": "each",
+      "price": { "status": "available", "exVat": 0.62 },
+      "collection": { "status": "not_ranged" },
+      "delivery": { "status": "not_ranged" }
+    }
+  ]
+}

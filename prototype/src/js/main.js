@@ -11,6 +11,7 @@ import './components/quantity.js';
 import './components/postcode-field.js';
 import './components/retry.js';
 import './components/wireframe.js';
+import './components/add-sheet.js';
 
 window.Alpine = Alpine;
 Alpine.start();

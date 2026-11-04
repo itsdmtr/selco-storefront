@@ -1,0 +1,90 @@
+{#
+  Add-to-basket sheet – the method chooser opened by the product tile's "Add"
+  (ADR 0013, proposed). Bottom sheet on phones, centred dialog from 640 px.
+  Native <dialog>: Escape, focus containment and inert background come from
+  the platform. One instance per page, filled from the tile's data-product.
+
+  Collect and Deliver remain separate choices, each with its own branch,
+  availability and price (PR-FUL-02, PR-LOC-05, PR-PRC-06); a method that
+  can't supply is disabled with the reason in words (PR-LOC-06/07, PR-FUL-08).
+  Quantity is capped at the chosen method's stock (PR-LOC-08/09).
+  Confirmation stays in the sheet, so the customer never leaves the listing
+  (PR-CHK-01). Simulated add failure: ?simulate=add-error or the checkbox
+  with data-simulate-add-error.
+#}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+
+{% macro methodOption(key, label, iconName) %}
+  {% set k = 'c' if key == 'collection' else 'd' %}
+  <label class="flex cursor-pointer items-start gap-3 rounded-md border border-border p-3 has-checked:border-2 has-checked:border-ink has-disabled:cursor-not-allowed has-disabled:border-dashed has-disabled:bg-surface" data-option="{{ key }}">
+    <input type="radio" name="add-sheet-method" value="{{ key }}" data-method="{{ key }}" class="size-6 shrink-0 accent-primary" :checked="{{ 'isCollect' if key == 'collection' else 'isDeliver' }}" :disabled="{{ k }}Blocked" @change="pick" aria-describedby="add-sheet-{{ key }}-detail" />
+    <span class="min-w-0 flex-1">
+      <span class="flex items-center gap-1.5 font-bold text-ink">{{ icon(iconName, 18) }}{{ label }}</span>
+      <span id="add-sheet-{{ key }}-detail" class="block text-sm">
+        <span class="block text-ink-muted" x-text="{{ k }}Place"></span>
+        <span class="block text-ink" x-text="{{ k }}Text"></span>
+      </span>
+    </span>
+    <span class="text-lg font-bold text-ink" x-text="{{ k }}Price"></span>
+  </label>
+{% endmacro %}
+
+{% macro addSheet(id = 'add-sheet') %}
+  <div x-data="initAddSheet" @open-add-sheet.window="openFor">
+    <dialog id="{{ id }}" x-ref="dialog" aria-labelledby="{{ id }}-title" class="mx-0 mt-auto mb-0 max-h-[92dvh] w-full max-w-none rounded-t-lg bg-bg p-0 text-fg shadow-lg sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-lg sm:rounded-lg" @click="onBackdropClick" @close="onClose">
+      <div class="flex max-h-[92dvh] flex-col">
+        <div class="flex items-center justify-between gap-4 border-b border-divider px-4 py-2">
+          <h2 id="{{ id }}-title" class="text-lg font-bold" x-text="title">Add to basket</h2>
+          <button type="button" class="-mr-2 inline-flex size-(--size-target) items-center justify-center rounded-md text-ink hover:bg-secondary" @click="close">{{ icon('x', 20) }}<span class="sr-only">Close</span></button>
+        </div>
+
+        <div class="flex-1 space-y-4 overflow-y-auto p-4" x-show="choosing">
+          <div class="flex items-start gap-3">
+            <svg viewBox="0 0 1 1" width="56" height="56" class="shrink-0 rounded-md text-divider" aria-hidden="true"><rect width="1" height="1" fill="currentColor"/></svg>
+            <div class="min-w-0">
+              <p class="font-medium text-ink" x-text="name"></p>
+              <p class="font-mono text-xs text-ink-muted"><span class="sr-only">Item code </span><span x-text="sku"></span></p>
+            </div>
+          </div>
+
+          <fieldset class="space-y-2">
+            <legend class="mb-2 font-bold text-ink">How would you like it?</legend>
+            {{ methodOption('collection', 'Collect', 'store') }}
+            {{ methodOption('delivery', 'Deliver', 'truck') }}
+          </fieldset>
+
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <label for="{{ id }}-qty" class="mb-1 block text-sm font-medium text-ink">Quantity</label>
+              <div class="inline-flex items-stretch rounded-md border border-border">
+                <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="decrement" :disabled="atMin" aria-controls="{{ id }}-qty">{{ icon('minus', 18) }}<span class="sr-only">Decrease quantity</span></button>
+                <input id="{{ id }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" class="w-16 border-x border-border bg-bg text-center text-base text-ink" value="1" :value="qty" @input="onInput" @blur="clamp" aria-describedby="{{ id }}-limit" />
+                <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="increment" :disabled="atMax" aria-controls="{{ id }}-qty">{{ icon('plus', 18) }}<span class="sr-only">Increase quantity</span></button>
+              </div>
+              <p id="{{ id }}-limit" class="mt-1 text-sm text-ink-muted" x-show="atMax" x-cloak x-text="limitText"></p>
+            </div>
+            <p class="text-right"><span class="block text-sm text-ink-muted">Total</span><span class="text-xl font-bold text-ink" x-text="totalText"></span> <span class="text-sm" x-text="basis"></span></p>
+          </div>
+
+          <p class="flex items-start gap-1.5 rounded-md bg-error-subtle p-3 text-sm text-error" role="alert" x-show="failed" x-cloak>{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span><span class="font-bold">Error:</span> We couldn’t add this to your basket. Please try again.</span></p>
+        </div>
+
+        <div class="border-t border-divider p-4" x-show="choosing">
+          <button type="button" class="{{ buttonClasses('primary', true) | trim }}" @click="add" :aria-busy="adding" :aria-disabled="adding">
+            <span x-show="adding" x-cloak>{{ icon('loader', 18, '', 'animate-spin') }}</span><span x-text="addLabel">Add to basket</span>
+          </button>
+        </div>
+
+        <div class="space-y-4 p-4" x-show="added" x-cloak>
+          <p x-ref="addedHeading" tabindex="-1" class="flex items-start gap-2 text-lg font-bold text-ink">{{ icon('check', 22, '', 'mt-0.5 text-success') }}<span x-text="addedText"></span></p>
+          <p class="text-sm text-ink-muted" x-text="addedDetail"></p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="{{ buttonClasses('secondary', true) | trim }}" @click="close">Keep shopping</button>
+            <a href="/wireframes/basket.html" class="{{ buttonClasses('primary', true) | trim }}">View basket</a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </div>
+{% endmacro %}
