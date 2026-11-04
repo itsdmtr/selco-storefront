@@ -159,6 +159,23 @@ test.describe('header behaviour', () => {
   });
 });
 
+test('banner title highlight hugs its text, also when it wraps', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto('/site/index.html');
+  await page.evaluate(() => document.fonts.ready);
+  const fits = await page.locator('[data-banner] h2').evaluateAll((els) =>
+    els.map((h) => {
+      const range = document.createRange();
+      range.selectNodeContents(h);
+      const longest = Math.max(...Array.from(range.getClientRects()).map((r) => r.width));
+      const s = getComputedStyle(h);
+      const box = h.getBoundingClientRect().width;
+      return box - (longest + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight));
+    }),
+  );
+  for (const extra of fits) expect(extra).toBeLessThan(2);
+});
+
 test('no temporary Figma asset URLs in the build', () => {
   const dist = join(process.cwd(), 'prototype/dist');
   const files = readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((f) =>
