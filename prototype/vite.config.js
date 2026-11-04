@@ -33,6 +33,7 @@ export default defineConfig({
       context: {
         fixtures: JSON.parse(readFileSync(resolve(src, 'fixtures/gallery.json'), 'utf8')),
         listing: JSON.parse(readFileSync(resolve(src, 'fixtures/listing.json'), 'utf8')),
+        basketDesign: JSON.parse(readFileSync(resolve(src, 'fixtures/basket-design.json'), 'utf8')),
       },
       // Same helpers the JS uses, so templates never format prices by hand.
       filters: {

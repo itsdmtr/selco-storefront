@@ -188,3 +188,107 @@ test.describe('product page', () => {
     await expect(page.getByRole('dialog', { name: /Stock near/ })).toBeVisible();
   });
 });
+
+test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/design/basket.html');
+  });
+
+  const summary = (page: import('@playwright/test').Page) => page.locator('[data-summary]');
+  const group = (page: import('@playwright/test').Page, m: string) =>
+    page.locator(`[data-group="${m}"]`);
+
+  test('groups lines by method with consistent totals', async ({ page }) => {
+    await expect(group(page, 'collection').locator('[data-line-id]')).toHaveCount(3);
+    await expect(group(page, 'delivery').locator('[data-line-id]')).toHaveCount(2);
+    // Same product in both groups as separate lines (PR-FUL-04).
+    await expect(group(page, 'collection')).toContainText('Sample cement 25 kg');
+    await expect(group(page, 'delivery')).toContainText('Sample cement 25 kg');
+    await expect(summary(page)).toContainText('£241.31');
+    await expect(page.locator('[data-threshold]')).toContainText(
+      'more on delivery items for free delivery. Items you collect don’t count.',
+    );
+  });
+
+  test('changing quantity and delivery option updates the totals', async ({ page }) => {
+    const line = page.locator('[data-line-id="c-sand"]');
+    await line.getByRole('button', { name: 'Increase quantity' }).click();
+    await expect(line).toContainText('£28.56');
+    await expect(summary(page)).toContainText('£245.39');
+    await page.getByLabel(/Timed slot/).check();
+    await expect(summary(page)).toContainText('£30.00');
+  });
+
+  test('moving a line merges it into the same product in the other group', async ({ page }) => {
+    const line = page.locator('[data-line-id="d-cement"]');
+    await line.getByRole('button', { name: /Collect instead/ }).click();
+    await expect(page.locator('[data-line-id="d-cement"]')).toHaveCount(0);
+    const merged = page.locator('[data-line-id="c-cement"]');
+    await expect(merged.getByRole('textbox')).toHaveValue('14');
+    await expect(merged.locator('[data-line-name]')).toBeFocused();
+    await expect(page.getByRole('status').filter({ hasText: 'Moved 4' })).toBeAttached();
+  });
+
+  test('a line that can only be collected says why instead of offering a move', async ({
+    page,
+  }) => {
+    const line = page.locator('[data-line-id="c-cleaner"]');
+    await expect(line.getByRole('button', { name: /Deliver instead/ })).toBeHidden();
+    await expect(line).toContainText('Age-restricted, so it can only be collected');
+  });
+
+  test('remove offers undo and restores the line', async ({ page }) => {
+    await page
+      .locator('[data-line-id="c-sand"]')
+      .getByRole('button', { name: /^Remove/ })
+      .click();
+    await expect(page.locator('[data-line-id="c-sand"]')).toHaveCount(0);
+    const undo = page.getByRole('button', { name: 'Undo' });
+    await expect(undo).toBeFocused();
+    await undo.click();
+    await expect(page.locator('[data-line-id="c-sand"]')).toHaveCount(1);
+    await expect(summary(page)).toContainText('£241.31');
+  });
+
+  test('unknown price pauses checkout until it is back (PR-XCT-10)', async ({ page }) => {
+    await page.getByLabel('Price unavailable').check();
+    const line = page.locator('[data-line-id="d-timber"]');
+    await expect(line).toContainText('Price temporarily unavailable');
+    await expect(line.locator('[data-line-name]')).toBeVisible();
+    await expect(summary(page).getByRole('button', { name: 'Go to checkout' })).toBeDisabled();
+    await expect(summary(page)).toContainText('Checkout opens once we can confirm every price.');
+    await line.getByRole('button', { name: 'Try again' }).click();
+    await expect(summary(page).getByRole('link', { name: 'Go to checkout' })).toBeVisible();
+  });
+
+  test('over-stock blocks checkout and explains (PR-LOC-08)', async ({ page }) => {
+    await page.getByLabel('Stock changed').check();
+    await expect(page.locator('[data-line-id="c-sand"]')).toContainText(
+      'so we reduced this from 10',
+    );
+    const timber = page.locator('[data-line-id="d-timber"]');
+    await expect(timber).toContainText('Only 40 available for delivery');
+    await expect(summary(page).getByRole('button', { name: 'Go to checkout' })).toBeDisabled();
+    await timber.getByRole('textbox').fill('40');
+    await timber.getByRole('textbox').press('Tab');
+    await expect(summary(page).getByRole('link', { name: 'Go to checkout' })).toBeVisible();
+  });
+
+  test('trade shows ex. VAT, changed prices and free delivery (PR-PRC-12)', async ({ page }) => {
+    await page.getByLabel(/Trade, signed in/).check();
+    await expect(page.getByText('Signing in changed 2 prices')).toBeVisible();
+    await expect(page.locator('[data-line-id="c-cement"]')).toContainText(
+      'Price changed from £5.95',
+    );
+    await expect(summary(page)).toContainText('Subtotal ex. VAT');
+    await expect(summary(page)).toContainText('£405.79');
+    await expect(summary(page)).toContainText('£486.95');
+    await expect(summary(page)).toContainText('Free');
+  });
+
+  test('empty basket offers a way back', async ({ page }) => {
+    await page.getByLabel('Empty', { exact: true }).check();
+    await expect(page.getByRole('heading', { name: 'Your basket is empty' })).toBeVisible();
+    await expect(summary(page)).toBeHidden();
+  });
+});

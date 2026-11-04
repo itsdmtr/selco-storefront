@@ -1,0 +1,170 @@
+{% extends "layouts/design.njk" %}
+{% from "partials/product-tile.njk" import productTile %}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+{% set title = "Basket" %}
+{% set wireframe = "basket" %}
+{% set siteHeader = true %}
+{% set loc = fixtures.location %}
+{% set b = basketDesign %}
+{% set model = { thresholdExVat: b.thresholdExVat, options: b.options, lines: b.lines, scenarios: b.scenarios, location: loc } %}
+
+{# One line, rendered by x-for. Every binding is a plain property of `line` (CSP). #}
+{% macro lineTemplate(list) %}
+  <template x-for="line in {{ list }}" :key="line.id">
+    <li class="grid grid-cols-[64px_minmax(0,1fr)] gap-x-3 gap-y-3 p-4 sm:grid-cols-[80px_minmax(0,1fr)_auto]" :data-line-id="line.id">
+      <svg viewBox="0 0 1 1" width="80" height="80" class="h-auto w-full rounded-md text-divider" aria-hidden="true"><rect width="1" height="1" fill="currentColor"/></svg>
+      <div class="min-w-0 space-y-1">
+        <h3 class="font-medium leading-snug"><a :href="line.href" data-line-name class="inline-flex min-h-(--size-target-min) items-center text-ink underline-offset-4 hover:underline" x-text="line.name"></a></h3>
+        <p class="font-mono text-xs text-ink-muted"><span class="sr-only">Item code </span><span x-text="line.sku"></span></p>
+        <p class="text-sm" x-show="line.priceKnown" x-text="line.unitText"></p>
+        <p class="flex items-center gap-1 text-sm font-medium text-price-saving" x-show="line.hasPromo">{{ icon('tag', 14) }}<span x-text="line.promoText"></span></p>
+        <p class="flex items-start gap-1.5 text-sm text-warning" x-show="line.hasChanged">{{ icon('alert', 14, '', 'mt-0.5') }}<span x-text="line.changedText"></span></p>
+        <p class="flex items-start gap-1.5 text-sm text-warning" x-show="line.hasNotice">{{ icon('alert', 14, '', 'mt-0.5') }}<span x-text="line.notice"></span></p>
+        <p class="flex items-start gap-1.5 text-sm text-info" x-show="line.restricted">{{ icon('info', 14, '', 'mt-0.5') }}<span>Age-restricted: collection only. We check ID when you collect.</span></p>
+        <p class="flex flex-wrap items-center gap-x-2 text-sm text-unavailable" x-show="line.priceUnknown">{{ icon('cloud-off', 14) }}<span>Price temporarily unavailable.</span><button type="button" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4" @click="retry" :data-id="line.id">Try again</button></p>
+        <div class="flex flex-wrap items-center gap-x-4 text-sm">
+          <button type="button" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline" @click="remove" :data-id="line.id">Remove<span class="sr-only" x-text="line.name"></span></button>
+          <button type="button" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline" x-show="line.canMove" @click="move" :data-id="line.id"><span x-text="line.moveLabel"></span><span class="sr-only" x-text="line.name"></span></button>
+          <a href="#" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Save for later</a>
+        </div>
+        <p class="text-xs text-ink-muted" x-show="line.cannotMove" x-text="line.moveReason"></p>
+      </div>
+      <div class="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end">
+        <div>
+          <label :for="line.inputId" class="sr-only">Quantity of <span x-text="line.name"></span></label>
+          <div class="inline-flex items-stretch rounded-md border border-border">
+            <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="decrement" :data-id="line.id" :disabled="line.atMin">{{ icon('minus', 18) }}<span class="sr-only">Decrease quantity</span></button>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" class="w-14 border-x border-border bg-bg text-center text-base text-ink" :id="line.inputId" :value="line.qty" :data-id="line.id" @change="onQty" :aria-invalid="line.isOver" />
+            <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="increment" :data-id="line.id" :disabled="line.atMax">{{ icon('plus', 18) }}<span class="sr-only">Increase quantity</span></button>
+          </div>
+        </div>
+        <p class="text-right font-bold text-ink" x-text="line.totalText"></p>
+      </div>
+      <p class="col-span-full flex items-start gap-1.5 rounded-md bg-error-subtle p-3 text-sm text-error" x-show="line.isOver">{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span x-text="line.overText"></span></p>
+    </li>
+  </template>
+{% endmacro %}
+
+{% block content %}
+  <div x-data="initBasket" data-basket="{{ model | dump }}">
+    {# Review aid – not part of the design. #}
+    <fieldset class="mb-6 rounded-md border-2 border-dashed border-info bg-info-subtle p-3 text-sm text-info">
+      <legend class="px-1 font-bold">Scenario (review aid)</legend>
+      <div class="flex flex-wrap gap-x-4 gap-y-1">
+        {% for s in b.scenarios %}
+          <div class="flex items-center gap-2"><input type="radio" name="scenario" id="scn-{{ s.id }}" data-scenario="{{ s.id }}" class="size-6 accent-primary" @change="setScenario" {% if loop.first %}checked{% endif %} /><label for="scn-{{ s.id }}" class="min-h-(--size-target-min) py-0.5">{{ s.label }}</label></div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="text-3xl font-bold">Basket <span class="text-xl font-normal text-ink-muted" x-show="hasLines">(<span x-text="countText"></span>)</span></h1>
+      <a href="/design/listing.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4 hover:no-underline">Continue shopping</a>
+    </div>
+
+    <p class="sr-only" role="status" x-text="announceText"></p>
+
+    <div class="mt-4 space-y-3">
+      <p class="flex items-start gap-2 rounded-md bg-warning-subtle p-3 text-sm text-warning" x-show="hasNotice" x-cloak>{{ icon('alert', 16, '', 'mt-0.5') }}<span x-text="notice"></span></p>
+      <p class="flex flex-wrap items-center gap-2 rounded-md border border-border p-3 text-sm" x-show="guest">{{ icon('user', 16) }}<span>Trade customer? <strong class="text-ink">Sign in at checkout</strong> to see your account prices. Your basket is kept.</span></p>
+      <p class="flex flex-wrap items-center gap-x-3 rounded-md bg-surface p-3 text-sm" x-show="showUndo" x-cloak role="status"><span x-text="undoText"></span><button type="button" data-undo class="inline-flex min-h-(--size-target-min) items-center font-medium text-ink underline underline-offset-4" @click="undo">Undo</button></p>
+    </div>
+
+    {# Empty #}
+    <section class="mt-8 max-w-lg space-y-3 rounded-lg border border-divider p-6" x-show="isEmpty" x-cloak aria-labelledby="empty-title">
+      <h2 id="empty-title" class="text-xl font-bold">Your basket is empty</h2>
+      <p class="text-sm">Find what you need by category, or reorder from past purchases once you’ve signed in.</p>
+      <div class="flex flex-wrap gap-2"><a href="/design/listing.html" class="{{ buttonClasses('primary') | trim }}">Shop categories</a><a href="#" class="{{ buttonClasses('secondary') | trim }}">Buy it again</a></div>
+    </section>
+
+    <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" x-show="hasLines">
+      <div class="space-y-6">
+        <p class="flex items-start gap-2 rounded-md bg-unavailable-subtle p-3 text-sm text-unavailable" x-show="hasUnknown" x-cloak>{{ icon('cloud-off', 16, '', 'mt-0.5') }}<span><span x-text="unknownText"></span> You can keep shopping; checkout opens once prices are back.</span></p>
+
+        {# Collection group – PR-FUL-05, PR-LOC-13 #}
+        <section class="rounded-lg border border-border" aria-labelledby="grp-collect" x-show="hasCollect" data-group="collection">
+          <header class="flex flex-wrap items-start justify-between gap-2 border-b border-divider bg-surface p-4">
+            <div>
+              <h2 id="grp-collect" class="flex items-center gap-2 text-lg font-bold">{{ icon('store', 20) }}<span x-text="collectHeading">Collect from {{ loc.collectionBranch }}</span></h2>
+              <p class="text-sm">Usually ready within 1 hour of ordering (placeholder) · Open until 17:00</p>
+            </div>
+            <a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change branch</a>
+          </header>
+          <ul class="divide-y divide-divider">{{ lineTemplate('collectLines') }}</ul>
+          <p class="flex justify-between border-t border-divider p-4 text-sm"><span>Collection subtotal</span><strong class="text-ink" x-text="collectSubtotalText"></strong></p>
+        </section>
+
+        {# Delivery group – PR-FUL-04/05/07/10, PR-CHK-05 #}
+        <section class="rounded-lg border border-border" aria-labelledby="grp-deliver" x-show="hasDeliver" data-group="delivery">
+          <header class="space-y-4 border-b border-divider bg-surface p-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 id="grp-deliver" class="flex items-center gap-2 text-lg font-bold">{{ icon('truck', 20) }}<span x-text="deliverHeading">Delivery to {{ loc.deliveryPostcode }}</span></h2>
+                <p class="text-sm">From {{ loc.deliveryBranch }}. Dates are estimates until your order is dispatched.</p>
+              </div>
+              <a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change postcode</a>
+            </div>
+            <fieldset>
+              <legend class="mb-2 text-sm font-bold text-ink">Delivery option</legend>
+              <div class="grid gap-2 sm:grid-cols-2">
+                {% for o in b.options %}
+                  <label class="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-bg p-3 text-sm has-checked:border-2 has-checked:border-ink">
+                    <input type="radio" name="delivery-option" data-option="{{ o.id }}" class="size-6 shrink-0 accent-primary" @change="chooseOption" {% if loop.first %}checked{% endif %} />
+                    <span><span class="block font-bold text-ink">{{ o.label }} · {{ o.chargeExVat | incVat | gbp }} inc. VAT</span><span class="block text-ink-muted">{{ o.chargeExVat | gbp }} ex. VAT</span><span class="block text-ink-muted">{{ o.detail }}</span></span>
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+            <div class="space-y-1 text-sm" data-threshold>
+              <p x-text="thresholdText"></p>
+              <div class="h-2 rounded-full bg-divider" aria-hidden="true"><div class="h-2 rounded-full bg-ink" :style="thresholdBar"></div></div>
+            </div>
+          </header>
+          <ul class="divide-y divide-divider">{{ lineTemplate('deliverLines') }}</ul>
+          <p class="flex justify-between border-t border-divider p-4 text-sm"><span>Delivery items subtotal</span><strong class="text-ink" x-text="deliverSubtotalText"></strong></p>
+        </section>
+      </div>
+
+      {# Summary – sticky on desktop; on phones a fixed bar shows until the summary is reached. #}
+      <aside class="space-y-4 lg:sticky lg:top-4 lg:self-start" aria-labelledby="summary-title" data-summary>
+        <div class="space-y-3 rounded-lg border border-border p-4">
+          <h2 id="summary-title" class="text-lg font-bold">Order summary</h2>
+          <dl class="space-y-1.5 text-sm">
+            <div class="flex justify-between gap-4" x-show="hasCollect"><dt>Collection items</dt><dd x-text="collectSubtotalText"></dd></div>
+            <div class="flex justify-between gap-4" x-show="hasDeliver"><dt>Delivery items</dt><dd x-text="deliverSubtotalText"></dd></div>
+            <div class="flex justify-between gap-4" x-show="hasDeliver"><dt>Delivery charge</dt><dd x-text="chargeText"></dd></div>
+            <div class="flex justify-between gap-4 font-medium text-price-saving" x-show="hasSavings"><dt>Savings included</dt><dd x-text="savingsText"></dd></div>
+            <div class="flex justify-between gap-4 border-t border-divider pt-1.5" x-show="isEx"><dt>Subtotal ex. VAT</dt><dd x-text="subtotalText"></dd></div>
+            <div class="flex justify-between gap-4" x-show="isEx"><dt>VAT</dt><dd x-text="vatText"></dd></div>
+            <div class="flex justify-between gap-4 border-t border-divider pt-1.5 text-lg font-bold text-ink"><dt x-text="totalLabel">Total</dt><dd x-text="totalText"></dd></div>
+            <div class="flex justify-between gap-4 text-ink-muted" x-show="isInc"><dt>Includes VAT of</dt><dd x-text="vatText"></dd></div>
+          </dl>
+          <p class="text-sm text-unavailable" x-show="hasUnknown" x-cloak>Total excludes items we can’t price right now.</p>
+          <a href="/wireframes/checkout.html" class="{{ buttonClasses('primary', true) | trim }}" x-show="canCheckout">Go to checkout</a>
+          <button type="button" class="{{ buttonClasses('primary', true) | trim }}" disabled aria-describedby="checkout-reason" x-show="checkoutBlocked" x-cloak>Go to checkout</button>
+          <p id="checkout-reason" class="text-sm text-ink-muted" x-show="checkoutBlocked" x-text="checkoutReason"></p>
+          <p class="text-center text-xs text-ink-muted">Card payments, and pay on account for trade customers (placeholder).</p>
+        </div>
+        <div class="space-y-1 rounded-lg border border-border p-4 text-sm" x-show="hasLoyalty" x-cloak>
+          <p class="font-bold text-ink">Loyalty</p>
+          <p x-text="loyalty"></p>
+        </div>
+      </aside>
+    </div>
+
+    {# Phone sticky bar #}
+    <div class="fixed inset-x-0 bottom-0 z-(--z-sticky) flex items-center justify-between gap-3 border-t border-divider bg-bg p-3 shadow-lg lg:hidden" x-show="showBar" x-cloak data-basket-bar>
+      <p class="text-sm"><span x-text="totalLabel"></span> <strong class="text-lg text-ink" x-text="totalText"></strong></p>
+      <a href="/wireframes/checkout.html" class="{{ buttonClasses('primary') | trim }}" x-show="canCheckout">Checkout</a>
+      <a href="#summary-title" class="{{ buttonClasses('secondary') | trim }}" x-show="checkoutBlocked">See why</a>
+    </div>
+
+    <section aria-labelledby="reco-title" class="mt-12" x-show="hasLines">
+      <h2 id="reco-title" class="text-xl font-bold">You may also need</h2>
+      <ul class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4">
+        {% for i in [6, 8, 11, 12] %}<li>{{ productTile(listing.products[i - 1], 'inc', loc, 'reco-') }}</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+{% endblock %}

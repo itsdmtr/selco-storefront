@@ -13,6 +13,7 @@ import './components/retry.js';
 import './components/wireframe.js';
 import './components/add-sheet.js';
 import './components/buy-box.js';
+import './components/basket.js';
 
 window.Alpine = Alpine;
 Alpine.start();

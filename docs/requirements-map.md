@@ -42,6 +42,10 @@ paraphrased short labels, not copied text.
 | PR-PDP-02 | Calculator fills quantity                    | –           | `prototype/src/partials/buy-box.njk`                                                       | `tests/e2e/design.spec.ts`                         | placeholder |
 | PR-LOC-08 | Quantity above a method's stock              | –           | `prototype/src/js/components/buy-box.js`                                                   | `tests/e2e/design.spec.ts`                         | placeholder |
 | PR-LOC-11 | Stock finder from PDP                        | –           | `prototype/src/design/product.html`                                                        | `tests/e2e/design.spec.ts`                         | placeholder |
+| PR-FUL-04 | Same product as two lines                    | –           | `prototype/src/design/basket.html`, `prototype/src/lib/basket.ts` (ADR 0015)               | `basket.test.ts`, `tests/e2e/design.spec.ts`       | placeholder |
+| PR-FUL-06 | Move a line to the other method              | –           | `prototype/src/lib/basket.ts`, `prototype/src/js/components/basket.js`                     | `basket.test.ts`, `tests/e2e/design.spec.ts`       | placeholder |
+| PR-FUL-07 | Delivery options with charges                | –           | `prototype/src/design/basket.html`                                                         | `tests/e2e/design.spec.ts`                         | placeholder |
+| PR-PRC-10 | Promotion on its line                        | –           | `prototype/src/js/components/basket.js`                                                    | `basket.test.ts`                                   | placeholder |
 | PR-XCT-10 | Data unavailable state                       | –           | `price.njk`, `stock-badge.njk`, `product-card.njk`                                         | `tests/e2e/components.spec.ts`                     | placeholder |
 
 <!-- Template row:

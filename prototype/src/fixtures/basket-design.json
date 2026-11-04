@@ -1,0 +1,119 @@
+{
+  "_note": "Fictional basket for the basket design draft (ADR 0015). Prices are ex. VAT. Not Selco data.",
+  "thresholdExVat": 300,
+  "options": [
+    {
+      "id": "standard",
+      "label": "Standard delivery",
+      "detail": "From 2 working days. Choose a date at checkout.",
+      "chargeExVat": 15
+    },
+    {
+      "id": "timed",
+      "label": "Timed slot (placeholder)",
+      "detail": "Morning or afternoon slot, confirmed at checkout.",
+      "chargeExVat": 25
+    }
+  ],
+  "lines": [
+    {
+      "id": "c-cement",
+      "sku": "TST-10001",
+      "name": "Sample cement 25 kg",
+      "uom": "bag",
+      "method": "collection",
+      "qty": 10,
+      "exVat": 5.95,
+      "wasExVat": 6.25,
+      "promotion": "Branch offer",
+      "stock": 40,
+      "other": { "exVat": 6.1, "stock": 120 }
+    },
+    {
+      "id": "c-sand",
+      "sku": "TST-10002",
+      "name": "Sample sharp sand 20 kg",
+      "uom": "bag",
+      "method": "collection",
+      "qty": 6,
+      "exVat": 3.4,
+      "stock": 40,
+      "other": {
+        "exVat": null,
+        "stock": 0,
+        "blockedReason": "Out of stock for delivery from Riverside Depot."
+      }
+    },
+    {
+      "id": "c-cleaner",
+      "sku": "TST-10004",
+      "name": "Sample solvent cleaner 1 L",
+      "uom": "bottle",
+      "method": "collection",
+      "qty": 1,
+      "exVat": 8.99,
+      "stock": 9,
+      "restricted": true,
+      "other": {
+        "exVat": null,
+        "stock": 0,
+        "blockedReason": "Age-restricted, so it can only be collected. We check ID in branch."
+      }
+    },
+    {
+      "id": "d-cement",
+      "sku": "TST-10001",
+      "name": "Sample cement 25 kg",
+      "uom": "bag",
+      "method": "delivery",
+      "qty": 4,
+      "exVat": 6.1,
+      "stock": 120,
+      "other": { "exVat": 5.95, "stock": 40 }
+    },
+    {
+      "id": "d-timber",
+      "sku": "TST-10005",
+      "name": "Sample C24 treated timber 4.8 m",
+      "uom": "length",
+      "method": "delivery",
+      "qty": 7,
+      "exVat": 10.4,
+      "stock": 40,
+      "other": { "exVat": 9.8, "stock": 3 }
+    }
+  ],
+  "scenarios": [
+    { "id": "guest", "label": "Guest, DIY (inc. VAT)", "mode": "inc" },
+    {
+      "id": "trade",
+      "label": "Trade, signed in (ex. VAT)",
+      "mode": "ex",
+      "signedIn": true,
+      "notice": "Signing in changed 2 prices to your account prices. Your basket went down by £19.50 ex. VAT. Changed lines are marked.",
+      "loyalty": "Spend £420.00 more by 31/12/2026 to reach the next tier (placeholder).",
+      "patch": {
+        "c-cement": { "exVat": 5.5, "changedFromExVat": 5.95 },
+        "d-timber": { "exVat": 9.9, "changedFromExVat": 10.4, "qty": 30 }
+      }
+    },
+    {
+      "id": "price",
+      "label": "Price unavailable",
+      "mode": "inc",
+      "patch": { "d-timber": { "exVat": null } }
+    },
+    {
+      "id": "stock",
+      "label": "Stock changed",
+      "mode": "inc",
+      "patch": {
+        "c-sand": {
+          "notice": "Only 6 available to collect at Northgate Trade Centre, so we reduced this from 10."
+        },
+        "d-timber": { "qty": 45 }
+      }
+    },
+    { "id": "empty", "label": "Empty", "mode": "inc", "empty": true }
+  ]
+}
