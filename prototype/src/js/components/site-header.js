@@ -63,3 +63,8 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 });
+
+// Review aid: ?grid shows the 12-column layout grid overlay.
+if (new URLSearchParams(window.location.search).has('grid')) {
+  document.documentElement.classList.add('show-grid');
+}

@@ -91,8 +91,8 @@
   }
 }
 
-/* Real-prototype pages (src/site): Figma desktop frame is 1600 px with 40 px
-   gutters. Bars run full width; content sits in this container. */
+/* Real-prototype pages (src/site): full width with 40 px margins up to
+   1920 px, centred beyond. Bars run full width; content sits in here. */
 @utility container-site {
   margin-inline: auto;
   width: 100%;
@@ -102,6 +102,33 @@
   @variant lg {
     padding-inline: var(--ds-spacing-gutter-xl);
   }
+}
+
+/* Figma layout grid: 12 columns, 40 px margins (container-site) and 40 px
+   gutters from 1024 px. Below that there's no design yet – ASSUMPTION:
+   4 columns on phones, 8 on tablets, 16 px gutters. */
+@utility grid-site {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--ds-spacing-gutter);
+
+  @variant md {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  @variant lg {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--ds-spacing-gutter-xl);
+  }
+}
+
+/* Review aid: add ?grid to the URL to overlay the 12-column grid. */
+[data-grid-overlay] {
+  display: none;
+}
+
+.show-grid [data-grid-overlay] {
+  display: block;
 }
 
 /* Focus on blue and navy bars: switch the ring to yellow for descendants. */

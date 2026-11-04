@@ -29,6 +29,84 @@ test.describe('homepage matches the Figma desktop frame (1600 px)', () => {
   });
 });
 
+test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1920 px', () => {
+  // Figma ratios (w / h): wide 620×618, long 496×297, small 236×297, thin 356×618.
+  const RATIOS: Record<string, number> = {
+    wide: 620 / 618,
+    long: 496 / 297,
+    small: 236 / 297,
+    thin: 356 / 618,
+  };
+
+  for (const width of [1280, 1920, 2560]) {
+    test(`banners keep their ratios and scale padding at ${width}px`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
+      await page.setViewportSize({ width, height: 1000 });
+      await page.goto('/site/index.html');
+      const content = Math.min(width, 1920) - 80; // 40 px margins, 1920 max
+      const scale = content / 1520;
+      const offset = (width - Math.min(width, 1920)) / 2;
+      const banners = await page.locator('[data-banner]').evaluateAll((els) =>
+        els.map((b) => {
+          const r = b.getBoundingClientRect();
+          return {
+            kind: (b as HTMLElement).dataset.banner!,
+            left: r.left,
+            w: r.width,
+            h: r.height,
+            pad: parseFloat(getComputedStyle(b.lastElementChild!).paddingLeft),
+          };
+        }),
+      );
+      const wide = banners.find((b) => b.kind === 'wide')!;
+      expect(wide.left).toBeCloseTo(offset + 40, 0);
+      expect(wide.w).toBeCloseTo(620 * scale, 0);
+      for (const b of banners) {
+        expect(b.w / b.h).toBeCloseTo(RATIOS[b.kind]!, 2);
+        expect(b.pad).toBeCloseTo((b.kind === 'small' ? 24 : 40) * scale, 1);
+      }
+    });
+  }
+
+  test('bars stay full width while content centres above 1920 px', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
+    await page.setViewportSize({ width: 2560, height: 1000 });
+    await page.goto('/site/index.html');
+    const box = (sel: string) =>
+      page
+        .locator(sel)
+        .first()
+        .evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return [Math.round(r.left), Math.round(r.width)];
+        });
+    expect(await box('header .bg-accent')).toEqual([0, 2560]);
+    expect(await box('header .bg-accent > div')).toEqual([320, 1920]);
+  });
+
+  test('?grid overlays 12 columns with 40 px gutters', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/site/index.html?grid');
+    const cols = await page.locator('[data-grid-overlay] > div > div').evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return [Math.round(r.left), Math.round(r.width)];
+      }),
+    );
+    expect(cols).toHaveLength(12);
+    expect(cols[0]).toEqual([40, 90]);
+    expect(cols[1]).toEqual([170, 90]);
+    expect(cols[11]).toEqual([1470, 90]);
+  });
+});
+
 test.describe('header behaviour', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/site/index.html');

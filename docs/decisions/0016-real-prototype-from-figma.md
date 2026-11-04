@@ -29,7 +29,15 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
 4. **Desktop follows the Figma frame to the pixel** (a geometry test at
    1600 px guards it). Breakpoints without a design are adapted and marked
    ASSUMPTION in the partials until mobile and tablet designs arrive.
-5. Copy comes from the design; customer data (location, basket) stays
+5. **Full-width layout on the Figma grid:** 12 columns, 40 px margins and
+   40 px gutters (`container-site` + `grid-site`), fluid up to 1920 px and
+   centred beyond; bar backgrounds always run full width. `?grid` overlays
+   the columns. Below 1024 px the grid is an ASSUMPTION (4/8 columns, 16 px).
+6. **Hero banners scale as one block** from their 1520 px design width:
+   ratios, gaps, inner padding and text-box widths scale; type does not.
+   They use 24 px gaps and don't snap to the 12-column grid – as drawn; to
+   be confirmed with design.
+7. Copy comes from the design; customer data (location, basket) stays
    fictional fixtures.
 
 ## Consequences and open points

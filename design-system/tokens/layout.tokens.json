@@ -15,7 +15,7 @@
     },
     "gutter-xl": {
       "$value": "2.5rem",
-      "$description": "Figma homepage 11790:97: 40 px page gutter on desktop."
+      "$description": "Figma grid: 40 px margin and 40 px gutter from 1024 px."
     }
   },
   "radius": {
@@ -64,8 +64,8 @@
       "$description": "Max content width (1440 px). TODO: from Figma"
     },
     "container-site": {
-      "$value": "100rem",
-      "$description": "Figma desktop frame 1600 px incl. 40 px gutters (content 1520 px)."
+      "$value": "120rem",
+      "$description": "Full-width layout up to 1920 px (incl. 40 px margins); centred beyond. Figma grid: 12 columns, 40 px margin, 40 px gutter, stretch."
     }
   },
   "breakpoint": {

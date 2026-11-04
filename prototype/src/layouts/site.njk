@@ -13,4 +13,8 @@
   </main>
   {{ miniBasket(fixtures.basket) }}
   {{ toastRegion() }}
+  {# ?grid overlay (review aid): the Figma 12-column grid, from 1024 px. #}
+  <div data-grid-overlay aria-hidden="true" class="pointer-events-none fixed inset-0 z-(--z-toast)">
+    <div class="container-site grid-site h-full">{% for i in range(12) %}<div class="h-full bg-error/10 {{ 'hidden md:block' if i >= 4 }} {{ 'md:hidden lg:block' if i >= 8 }}"></div>{% endfor %}</div>
+  </div>
 {% endblock %}
