@@ -14,13 +14,16 @@
   (wide and thin at 16:9 from 640 px) – ASSUMPTION until the mobile design arrives.
 #}
 
+{% from "partials/button.njk" import buttonClasses %}
+
 {% macro bannerContent(b) %}
   {% set small = b.size == 'small' %}
   <div class="relative flex h-full flex-col items-start {{ 'p-6 xl:p-[calc(24*var(--s))]' if small else 'p-6 sm:p-10 xl:p-[calc(40*var(--s))]' }}">
     <h2 data-fit-text class="w-fit {{ b.titleMax }} px-3 py-2 font-display font-bold {{ 'text-display-sm' if small else 'text-display-lg' }} {{ 'bg-accent text-on-accent' if b.titleTone == 'accent' else 'bg-primary text-on-primary' }}">{{ b.title }}</h2>
     {# Small banners are ~190 px wide at 1280–1535 px: headline and button only there. #}
     <p class="w-full {{ b.bodyMax }} bg-bg p-2 text-sm leading-5 font-medium text-ink {{ 'xl:hidden 2xl:block' if small }}">{{ b.body }}</p>
-    <a href="{{ b.href }}" class="mt-auto inline-flex items-center justify-center rounded-full font-medium underline-offset-4 hover:underline {{ 'px-5 py-2.5 text-sm leading-5' if small else 'px-6 py-3 text-base leading-6' }} {{ 'bg-accent text-on-accent' if b.ctaTone == 'accent' else 'bg-primary text-on-primary' }}">{{ b.cta }}</a>
+    {# Library Button (Hyvä UI V2.8): XL on large banners, M on small; Secondary = yellow. #}
+    <a href="{{ b.href }}" class="mt-auto {{ buttonClasses('secondary' if b.ctaTone == 'accent' else 'primary', false, 'm' if small else 'xl') | trim }}">{{ b.cta }}</a>
   </div>
 {% endmacro %}
 

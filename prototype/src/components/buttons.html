@@ -1,16 +1,18 @@
 {% extends "layouts/gallery.njk" %}
 {% from "partials/state.njk" import state %}
-{% from "partials/button.njk" import button %}
+{% from "partials/button.njk" import button, buttonClasses %}
+{% from "partials/icon.njk" import icon %}
 {% set title = "Buttons" %}
-{% set prd = "PR-XCT-04, PR-XCT-10" %}
+{% set prd = "PR-XCT-04, PR-XCT-10 · Figma: Selco – Hyvä UI V2.8, Button 1286:12715" %}
 {% block content %}
-  {% for v in ['primary', 'secondary', 'ghost'] %}
+  {% for v in ['primary', 'secondary', 'tertiary', 'transparent'] %}
     <div class="space-y-6">
       <h2 class="text-xl font-bold capitalize">{{ v }}</h2>
       <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         {% call state(v + '-default', 'Default') %}{{ button('Add to basket', v, 'default', 'button', v + '-default-btn') }}{% endcall %}
         {% call state(v + '-hover', 'Hover') %}{{ button('Add to basket', v, 'hover', 'button', v + '-hover-btn') }}{% endcall %}
         {% call state(v + '-focus', 'Focus') %}{{ button('Add to basket', v, 'focus', 'button', v + '-focus-btn') }}{% endcall %}
+        {% call state(v + '-active', 'Active (pressed)') %}{{ button('Add to basket', v, 'active', 'button', v + '-active-btn') }}{% endcall %}
         {% call state(v + '-disabled', 'Disabled') %}{{ button('Add to basket', v, 'disabled', 'button', v + '-disabled-btn') }}{% endcall %}
         {% call state(v + '-loading', 'Loading') %}{{ button('Adding', v, 'loading', 'button', v + '-loading-btn') }}{% endcall %}
         {% call state(v + '-error', 'Error') %}{{ button('Add to basket', v, 'error', 'button', v + '-error-btn') }}{% endcall %}
@@ -18,4 +20,26 @@
       </div>
     </div>
   {% endfor %}
+
+  <div class="space-y-6">
+    <h2 class="text-xl font-bold">Sizes</h2>
+    {% call state('sizes', 'S 36 · M 40 · L 44 (default) · XL 48 · 2XL 60 px') %}
+      <div class="flex flex-wrap items-center gap-4">
+        {% for s in ['s', 'm', 'l', 'xl', '2xl'] %}<button type="button" class="{{ buttonClasses('primary', false, s) | trim }}" data-size="{{ s }}">Button {{ s | upper }}</button>{% endfor %}
+      </div>
+    {% endcall %}
+  </div>
+
+  <div class="space-y-6">
+    <h2 class="text-xl font-bold">Icons</h2>
+    {% call state('icons', 'Leading · Trailing · Icon only', 'Icon-only buttons need an accessible name. The library’s “Only” and “Only (Round)” variants are identical, so there is one icon-only button.') %}
+      <div class="flex flex-wrap items-center gap-4">
+        {% for v in ['primary', 'secondary', 'tertiary', 'transparent'] %}
+          <button type="button" class="{{ buttonClasses(v, false, 'm', 'leading') | trim }}">{{ icon('store', 20) }}<span>Collect</span></button>
+          <button type="button" class="{{ buttonClasses(v, false, 'm', 'trailing') | trim }}"><span>Deliver</span>{{ icon('truck', 20) }}</button>
+          <button type="button" class="{{ buttonClasses(v, false, 'm', 'only') | trim }}" data-icon-only>{{ icon('plus', 20) }}<span class="sr-only">Add</span></button>
+        {% endfor %}
+      </div>
+    {% endcall %}
+  </div>
 {% endblock %}

@@ -47,13 +47,13 @@
     <div class="col-span-2 space-y-3 sm:col-span-1">
       {{ tilePrice(t, mode) }}
       {% if notRanged or not (canC or canD or t.price.status == 'unavailable') %}
-        <a href="#stock-finder" class="{{ buttonClasses('secondary', true) | trim }} text-sm">Check other branches<span class="sr-only"> for {{ t.name }}</span></a>
+        <a href="#stock-finder" class="{{ buttonClasses('tertiary', true) | trim }} text-sm">Check other branches<span class="sr-only"> for {{ t.name }}</span></a>
       {% else %}
         {{ quantity(uid + '-qty', maxQ or 1, 1, not (canC or canD)) }}
         <div class="grid grid-cols-2 gap-2" role="group" aria-label="Add {{ t.name }} to basket">
           {% for m in [{ key: 'collection', label: 'Collect', icon: 'store', can: canC, word: 'collection' }, { key: 'delivery', label: 'Deliver', icon: 'truck', can: canD, word: 'delivery' }] %}
             {% if m.can or not priceKnown %}
-              <button type="button" class="{{ buttonClasses('primary' if loop.first else 'secondary', true) | trim }} px-2"
+              <button type="button" class="{{ buttonClasses('primary' if loop.first else 'tertiary', true) | trim }} px-2"
                 {% if not m.can %}disabled aria-describedby="{{ uid }}-reason"{% else %}x-data="initQuickAdd" @click="add" :aria-busy="busy" data-name="{{ t.name }}" data-method="{{ m.word }}" data-qty-input="{{ uid }}-qty"{% endif %}>
                 {{ icon(m.icon, 18) }}<span>{{ m.label }}<span class="sr-only"> {{ t.name }}</span></span>
               </button>

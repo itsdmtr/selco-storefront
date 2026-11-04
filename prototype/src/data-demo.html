@@ -24,7 +24,7 @@
           <button type="submit" class="{{ buttonClasses('primary') | trim }}">Set</button>
         </div>
         <p id="demo-postcode-hint" class="mt-1 text-sm text-ink-muted">Try ZY1 4AB, ZY3 1AA, ZY9 9ZZ (no delivery) or leave empty.</p>
-        <button type="button" class="{{ buttonClasses('ghost') | trim }} -ml-4 text-sm" @click="clearLocation">Browse without a location</button>
+        <button type="button" class="{{ buttonClasses('transparent') | trim }} -ml-4 text-sm" @click="clearLocation">Browse without a location</button>
       </div>
       <fieldset>
         <legend class="mb-1 font-medium text-ink">Simulate (PR-XCT-10)</legend>
@@ -72,7 +72,7 @@
             </div>
             <div class="mt-auto grid grid-cols-2 gap-2">
               <button type="button" class="{{ buttonClasses('primary', true) | trim }}" :disabled="item.cannotCollect">Collect</button>
-              <button type="button" class="{{ buttonClasses('secondary', true) | trim }}" :disabled="item.cannotDeliver">Deliver</button>
+              <button type="button" class="{{ buttonClasses('tertiary', true) | trim }}" :disabled="item.cannotDeliver">Deliver</button>
             </div>
             <p x-show="item.blocked" class="text-sm text-unavailable">We can’t confirm price or stock right now, so this can’t be added yet.</p>
           </article>

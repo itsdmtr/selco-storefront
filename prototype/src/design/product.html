@@ -100,7 +100,7 @@
         {% for b in [['Northgate Trade Centre', '2.1 miles', '40 in stock', 'current'], ['Riverside Depot', '3.4 miles', '12 in stock', 'switch'], ['Hillside Yard', '8.0 miles', 'Out of stock', ''], ['Eastfield Branch', '11.2 miles', 'Not sold here', '']] %}
           <li class="flex flex-wrap items-center justify-between gap-3 py-3">
             <div><p class="font-bold text-ink">{{ b[0] }}{% if b[3] == 'current' %} <span class="text-sm font-normal text-ink-muted">(your branch)</span>{% endif %}</p><p class="text-sm">{{ b[1] }} · {{ b[2] }}</p></div>
-            {% if b[3] == 'switch' %}<a href="/wireframes/location.html" class="{{ buttonClasses('secondary') | trim }} text-sm">Collect from here</a>{% endif %}
+            {% if b[3] == 'switch' %}<a href="/wireframes/location.html" class="{{ buttonClasses('tertiary') | trim }} text-sm">Collect from here</a>{% endif %}
           </li>
         {% endfor %}
       </ul>

@@ -75,7 +75,7 @@
     <section class="mt-8 max-w-lg space-y-3 rounded-lg border border-divider p-6" x-show="isEmpty" x-cloak aria-labelledby="empty-title">
       <h2 id="empty-title" class="text-xl font-bold">Your basket is empty</h2>
       <p class="text-sm">Find what you need by category, or reorder from past purchases once you’ve signed in.</p>
-      <div class="flex flex-wrap gap-2"><a href="/design/listing.html" class="{{ buttonClasses('primary') | trim }}">Shop categories</a><a href="#" class="{{ buttonClasses('secondary') | trim }}">Buy it again</a></div>
+      <div class="flex flex-wrap gap-2"><a href="/design/listing.html" class="{{ buttonClasses('primary') | trim }}">Shop categories</a><a href="#" class="{{ buttonClasses('tertiary') | trim }}">Buy it again</a></div>
     </section>
 
     <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" x-show="hasLines">
@@ -157,7 +157,7 @@
     <div class="fixed inset-x-0 bottom-0 z-(--z-sticky) flex items-center justify-between gap-3 border-t border-divider bg-bg p-3 shadow-lg lg:hidden" x-show="showBar" x-cloak data-basket-bar>
       <p class="text-sm"><span x-text="totalLabel"></span> <strong class="text-lg text-ink" x-text="totalText"></strong></p>
       <a href="/wireframes/checkout.html" class="{{ buttonClasses('primary') | trim }}" x-show="canCheckout">Checkout</a>
-      <a href="#summary-title" class="{{ buttonClasses('secondary') | trim }}" x-show="checkoutBlocked">See why</a>
+      <a href="#summary-title" class="{{ buttonClasses('tertiary') | trim }}" x-show="checkoutBlocked">See why</a>
     </div>
 
     <section aria-labelledby="reco-title" class="mt-12" x-show="hasLines">

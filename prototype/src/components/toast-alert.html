@@ -20,7 +20,7 @@
   {% call state('toasts', 'Live toasts') %}
     <div class="flex flex-wrap gap-2">
       {% for t in [['success', 'Added 10 × Sample cement 25 kg to your basket'], ['warning', 'Only 6 left for collection'], ['error', 'We couldn’t add that item. Please try again.'], ['unavailable', 'Prices are temporarily unavailable']] %}
-        <button type="button" class="{{ buttonClasses('secondary') | trim }}" x-data="initToastTrigger" data-type="{{ t[0] }}" data-message="{{ t[1] }}" @click="fire">Show {{ t[0] }} toast</button>
+        <button type="button" class="{{ buttonClasses('tertiary') | trim }}" x-data="initToastTrigger" data-type="{{ t[0] }}" data-message="{{ t[1] }}" @click="fire">Show {{ t[0] }} toast</button>
       {% endfor %}
     </div>
   {% endcall %}

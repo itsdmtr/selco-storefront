@@ -39,7 +39,7 @@
       <div class="rounded-md bg-unavailable-subtle p-3 text-unavailable" x-data="initRetry">
         <p class="flex items-start gap-2 font-medium" role="status">{{ icon('cloud-off', 20) }}<span>Price temporarily unavailable</span></p>
         <p class="mt-1 text-sm">We can’t confirm the current price, so this item can’t be added right now.</p>
-        <button type="button" class="{{ buttonClasses('ghost') | trim }} mt-1 -ml-4 text-sm" @click="retry" :aria-busy="busy">
+        <button type="button" class="{{ buttonClasses('transparent') | trim }} mt-1 -ml-4 text-sm" @click="retry" :aria-busy="busy">
           {{ icon('refresh', 16) }}<span x-text="label">Try again</span>
         </button>
       </div>

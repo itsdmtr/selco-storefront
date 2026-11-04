@@ -132,13 +132,13 @@
         <button type="button" class="{{ buttonClasses('primary', true) | trim }}" disabled aria-describedby="{{ uid }}-reason">{{ icon('plus', 18) }}<span>Add<span class="sr-only"> {{ t.name }}</span></span></button>
         <p id="{{ uid }}-reason" class="mt-1 text-xs text-unavailable">Can’t be added until we can confirm the price{{ '' if t.price.status == 'unavailable' else ' and stock' }}.</p>
       {% elif t.collection.status == 'company_level' %}
-        <a href="#set-location" class="{{ buttonClasses('secondary', true) | trim }} text-sm">Enter postcode to buy<span class="sr-only"> {{ t.name }}</span></a>
+        <a href="#set-location" class="{{ buttonClasses('tertiary', true) | trim }} text-sm">Enter postcode to buy<span class="sr-only"> {{ t.name }}</span></a>
       {% elif canC or canD %}
         <button type="button" class="{{ buttonClasses('primary', true) | trim }}" x-data="initTileAdd" @click="choose" data-product="{{ { t: t, mode: mode, loc: loc } | dump }}" aria-haspopup="dialog" aria-controls="add-sheet" {% if t.force == 'focus' %}data-force-state="focus"{% endif %}>
           {{ icon('plus', 18) }}<span>Add<span class="sr-only"> {{ t.name }} – choose collection or delivery</span></span>
         </button>
       {% else %}
-        <a href="#stock-finder" class="{{ buttonClasses('secondary', true) | trim }} text-sm">Check other branches<span class="sr-only"> for {{ t.name }}</span></a>
+        <a href="#stock-finder" class="{{ buttonClasses('tertiary', true) | trim }} text-sm">Check other branches<span class="sr-only"> for {{ t.name }}</span></a>
       {% endif %}
     </div>
   </article>

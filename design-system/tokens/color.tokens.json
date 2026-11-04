@@ -80,6 +80,50 @@
       "yellow-700": {
         "$value": "#ccaa00",
         "$description": "From Figma: Selco – E-com Platform (Web), homepage 11790:97; raw hex in Figma, not yet a variable"
+      },
+      "blue-400": {
+        "$value": "#589aec",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "blue-500": {
+        "$value": "#2371d1",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "blue-700": {
+        "$value": "#003678",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "blue-800": {
+        "$value": "#00285e",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "blue-tint-100": {
+        "$value": "#ddedfe",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "blue-tint-200": {
+        "$value": "#bfdbfe",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "yellow-300": {
+        "$value": "#fde249",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "yellow-500": {
+        "$value": "#eab604",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "slate-50": {
+        "$value": "#f8fafc",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "slate-200": {
+        "$value": "#e2e8f0",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "slate-600": {
+        "$value": "#475569",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
       }
     },
     "status": {
@@ -242,6 +286,82 @@
       "accent-line": {
         "$value": "{color.brand.yellow-700}",
         "$description": "Dividers on accent surfaces (decorative)."
+      },
+      "btn-primary": {
+        "$value": "{color.semantic.primary}",
+        "$description": "Button (Hyvä UI V2.8): Primary fill."
+      },
+      "btn-primary-hover": {
+        "$value": "{color.brand.blue-700}",
+        "$description": "Button (Hyvä UI V2.8): Primary fill on hover and press."
+      },
+      "on-btn-primary": {
+        "$value": "{color.neutral.0}",
+        "$description": "Button (Hyvä UI V2.8): Text on Primary."
+      },
+      "btn-secondary": {
+        "$value": "{color.brand.yellow-400}",
+        "$description": "Button (Hyvä UI V2.8): Secondary (yellow) fill."
+      },
+      "btn-secondary-hover": {
+        "$value": "{color.brand.yellow-300}",
+        "$description": "Button (Hyvä UI V2.8): Secondary fill on hover."
+      },
+      "btn-secondary-active": {
+        "$value": "{color.brand.yellow-500}",
+        "$description": "Button (Hyvä UI V2.8): Secondary fill on press."
+      },
+      "on-btn-secondary": {
+        "$value": "{color.brand.blue-600}",
+        "$description": "Button (Hyvä UI V2.8): Text on Secondary."
+      },
+      "btn-tertiary": {
+        "$value": "{color.neutral.0}",
+        "$description": "Button (Hyvä UI V2.8): Tertiary (outline) fill."
+      },
+      "btn-tertiary-border": {
+        "$value": "{color.brand.blue-400}",
+        "$description": "Button (Hyvä UI V2.8): Tertiary 1 px border. Decorative: the label identifies the button."
+      },
+      "on-btn-tertiary": {
+        "$value": "{color.brand.blue-700}",
+        "$description": "Button (Hyvä UI V2.8): Text on Tertiary and Transparent."
+      },
+      "on-btn-transparent-hover": {
+        "$value": "{color.brand.blue-800}",
+        "$description": "Button (Hyvä UI V2.8): Transparent text on hover and press."
+      },
+      "btn-transparent-hover-border": {
+        "$value": "{color.brand.blue-tint-100}",
+        "$description": "Button (Hyvä UI V2.8): Transparent 2 px border on hover."
+      },
+      "btn-transparent-active-border": {
+        "$value": "{color.brand.blue-500}",
+        "$description": "Button (Hyvä UI V2.8): Transparent 2 px border on press."
+      },
+      "btn-focus-halo": {
+        "$value": "{color.brand.blue-tint-200}",
+        "$description": "Button (Hyvä UI V2.8): 4 px focus halo. Under 3:1 on light surfaces, so the navy focus outline stays outside it."
+      },
+      "btn-disabled": {
+        "$value": "{color.brand.slate-600}",
+        "$description": "Button (Hyvä UI V2.8): Primary fill when disabled (70% opacity)."
+      },
+      "on-btn-disabled": {
+        "$value": "{color.brand.slate-50}",
+        "$description": "Button (Hyvä UI V2.8): Text on disabled Primary."
+      },
+      "btn-secondary-disabled": {
+        "$value": "{color.brand.yellow-100}",
+        "$description": "Button (Hyvä UI V2.8): Secondary fill when disabled."
+      },
+      "btn-disabled-border": {
+        "$value": "{color.brand.slate-200}",
+        "$description": "Button (Hyvä UI V2.8): Tertiary border when disabled."
+      },
+      "on-btn-disabled-light": {
+        "$value": "{color.brand.slate-600}",
+        "$description": "Button (Hyvä UI V2.8): Text on disabled Tertiary and Transparent."
       }
     }
   }

@@ -17,7 +17,7 @@
   <div class="space-y-4" data-basket-state="{{ state }}" {% if state == 'loading' %}aria-busy="true"{% endif %}>
     {% if state == 'empty' %}
       <p class="text-fg">Your basket is empty.</p>
-      <a href="#" class="{{ buttonClasses('secondary', true) | trim }}">Continue shopping</a>
+      <a href="#" class="{{ buttonClasses('tertiary', true) | trim }}">Continue shopping</a>
     {% else %}
       {% if state == 'error' %}
         <p class="flex items-start gap-2 rounded-md bg-warning-subtle p-3 text-sm text-warning" role="alert">{{ icon('alert', 18, '', 'mt-0.5') }}<span><span class="font-bold">Quantity changed:</span> only 6 Sample sharp sand 20 kg are available for collection at Northgate Trade Centre, so we’ve reduced your quantity from 10 to 6.</span></p>
@@ -74,7 +74,7 @@
       {% set ctaState = 'unavailable' if state == 'unavailable' else ('disabled' if state == 'disabled' else ('loading' if state == 'loading' else (state if state in ['hover', 'focus'] else 'default'))) %}
       {{ button('Go to checkout', 'primary', ctaState, 'button', id + '-checkout', true) }}
       {% if state == 'disabled' %}<p class="text-sm text-ink-muted">Checkout opens once every line has a valid quantity.</p>{% endif %}
-      <a href="#" class="{{ buttonClasses('ghost', true) | trim }}">View full basket</a>
+      <a href="#" class="{{ buttonClasses('transparent', true) | trim }}">View full basket</a>
     {% endif %}
   </div>
 {% endmacro %}

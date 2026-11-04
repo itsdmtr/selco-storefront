@@ -177,3 +177,194 @@
 [data-notes='off'] [data-wf-note] {
   display: none;
 }
+
+/* Button – Figma "Selco – Hyvä UI V2.8", component set Button (1286:12715).
+   Classes follow Hyvä's own `.btn` / `.btn-primary` naming:
+     style   btn-primary | btn-secondary | btn-tertiary | btn-transparent
+     size    btn-s 36 | btn-m 40 | btn-l 44 | btn-xl 48 | btn-2xl 60 px tall
+     icon    btn-icon-leading | btn-icon-trailing | btn-icon-only
+   States: hover (fill + shadow), active (press), focus (4 px halo),
+   disabled (70% opacity, muted colours). Utilities still win over these,
+   so callers can add w-full, text-sm, etc. The library's "Only" and
+   "Only (Round)" icon buttons are identical (both round), so there is one
+   icon-only class. Strokes are inset shadows so they never change size, as
+   in Figma. */
+@layer components {
+  .btn {
+    --btn-py: 10px;
+    --btn-px: 20px;
+    --btn-pi: 10px;
+    --btn-ring-rest: 0 0 transparent;
+    --btn-ring: var(--btn-ring-rest);
+    --btn-halo: 0 0 transparent;
+    --btn-shadow: 0 0 transparent;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: var(--btn-py) var(--btn-px);
+    border-radius: 9999px;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5rem; /* 16/24, from the library */
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+    text-decoration: none;
+    background-color: var(--btn-bg);
+    color: var(--btn-fg);
+    box-shadow: var(--btn-ring), var(--btn-halo), var(--btn-shadow);
+    cursor: pointer;
+    transition-property: background-color, color, box-shadow;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .btn-s {
+    --btn-py: 8px;
+    --btn-px: 16px;
+    --btn-pi: 8px;
+
+    font-size: var(--text-sm);
+    line-height: 1.25rem; /* 14/20 */
+  }
+
+  .btn-m {
+    --btn-py: 10px;
+    --btn-px: 20px;
+    --btn-pi: 10px;
+
+    font-size: var(--text-sm);
+    line-height: 1.25rem; /* 14/20 */
+  }
+
+  .btn-xl {
+    --btn-py: 12px;
+    --btn-px: 24px;
+    --btn-pi: 12px;
+  }
+
+  .btn-2xl {
+    --btn-py: 16px;
+    --btn-px: 32px;
+    --btn-pi: 14px;
+
+    font-size: var(--text-lg);
+    line-height: 1.75rem; /* 18/28 */
+  }
+
+  .btn-icon-leading {
+    padding-inline-start: calc(var(--btn-px) - 2px);
+  }
+
+  .btn-icon-trailing {
+    padding-inline-end: calc(var(--btn-px) - 2px);
+  }
+
+  .btn-icon-only {
+    padding: var(--btn-pi);
+  }
+
+  .btn-primary {
+    --btn-bg: var(--color-btn-primary);
+    --btn-fg: var(--color-on-btn-primary);
+    --btn-bg-hover: var(--color-btn-primary-hover);
+    --btn-bg-active: var(--color-btn-primary-hover);
+    --btn-bg-disabled: var(--color-btn-disabled);
+    --btn-fg-disabled: var(--color-on-btn-disabled);
+  }
+
+  .btn-secondary {
+    --btn-bg: var(--color-btn-secondary);
+    --btn-fg: var(--color-on-btn-secondary);
+    --btn-bg-hover: var(--color-btn-secondary-hover);
+    --btn-bg-active: var(--color-btn-secondary-active);
+    --btn-bg-disabled: var(--color-btn-secondary-disabled);
+    --btn-fg-disabled: var(--color-on-btn-secondary);
+  }
+
+  .btn-tertiary {
+    --btn-bg: var(--color-btn-tertiary);
+    --btn-fg: var(--color-on-btn-tertiary);
+    --btn-ring-rest: inset 0 0 0 1px var(--color-btn-tertiary-border);
+    --btn-ring-disabled: inset 0 0 0 1px var(--color-btn-disabled-border);
+    --btn-bg-disabled: var(--color-btn-tertiary);
+    --btn-fg-disabled: var(--color-on-btn-disabled-light);
+  }
+
+  .btn-transparent {
+    --btn-bg: transparent;
+    --btn-fg: var(--color-on-btn-tertiary);
+    --btn-fg-hover: var(--color-on-btn-transparent-hover);
+    --btn-ring-hover: inset 0 0 0 2px var(--color-btn-transparent-hover-border);
+    --btn-ring-active: inset 0 0 0 2px var(--color-btn-transparent-active-border);
+    --btn-bg-disabled: transparent;
+    --btn-fg-disabled: var(--color-on-btn-disabled-light);
+  }
+
+  /* Focus: the library's 4 px pale-blue halo. It is under 3:1 on white and
+     yellow, so the global navy outline (WCAG 2.4.7 / 1.4.11) stays on,
+     moved just outside the halo. */
+  .btn:focus-visible,
+  .btn[data-force-state~='focus'] {
+    --btn-halo: 0 0 0 4px var(--color-btn-focus-halo);
+
+    outline-offset: 4px;
+  }
+
+  .btn:disabled,
+  .btn[data-force-state~='disabled'] {
+    cursor: not-allowed;
+    opacity: 0.7;
+    background-color: var(--btn-bg-disabled);
+    color: var(--btn-fg-disabled);
+
+    --btn-ring: var(--btn-ring-disabled, 0 0 transparent);
+    --btn-shadow: 0 0 transparent;
+  }
+
+  .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* Hover: Primary, Secondary and Tertiary lift; Transparent gains a border. */
+  @media (hover: hover) {
+    .btn:hover:not(:disabled, [aria-disabled='true']) {
+      background-color: var(--btn-bg-hover, var(--btn-bg));
+      color: var(--btn-fg-hover, var(--btn-fg));
+
+      --btn-ring: var(--btn-ring-hover, var(--btn-ring-rest));
+      --btn-shadow: var(--shadow-btn-hover);
+    }
+
+    .btn-transparent:hover:not(:disabled, [aria-disabled='true']) {
+      --btn-shadow: 0 0 transparent;
+    }
+  }
+
+  .btn[data-force-state~='hover'] {
+    background-color: var(--btn-bg-hover, var(--btn-bg));
+    color: var(--btn-fg-hover, var(--btn-fg));
+
+    --btn-ring: var(--btn-ring-hover, var(--btn-ring-rest));
+    --btn-shadow: var(--shadow-btn-hover);
+  }
+
+  .btn-transparent[data-force-state~='hover'] {
+    --btn-shadow: 0 0 transparent;
+  }
+
+  .btn:active:not(:disabled, [aria-disabled='true']),
+  .btn[data-force-state~='active'] {
+    background-color: var(--btn-bg-active, var(--btn-bg));
+    color: var(--btn-fg-hover, var(--btn-fg));
+
+    --btn-ring: var(--btn-ring-active, var(--btn-ring-rest));
+    --btn-shadow: var(--shadow-btn-active);
+  }
+
+  .btn-transparent:active:not(:disabled, [aria-disabled='true']),
+  .btn-transparent[data-force-state~='active'] {
+    --btn-shadow: 0 0 transparent;
+  }
+}

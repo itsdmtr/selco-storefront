@@ -132,3 +132,67 @@ test.describe('interaction', () => {
     await expect(toast).toHaveCount(0);
   });
 });
+
+// Figma: Selco – Hyvä UI V2.8, Button 1286:12715 (size L, no icon).
+test.describe('buttons match the Hyvä UI library', () => {
+  const NONE = 'rgba(0, 0, 0, 0)';
+  const spec: Record<string, [bg: string, fg: string, opacity: string]> = {
+    'primary-default': ['rgb(0, 68, 149)', 'rgb(255, 255, 255)', '1'],
+    'primary-hover': ['rgb(0, 54, 120)', 'rgb(255, 255, 255)', '1'],
+    'primary-active': ['rgb(0, 54, 120)', 'rgb(255, 255, 255)', '1'],
+    'primary-disabled': ['rgb(71, 85, 105)', 'rgb(248, 250, 252)', '0.7'],
+    'secondary-default': ['rgb(253, 211, 0)', 'rgb(0, 68, 149)', '1'],
+    'secondary-hover': ['rgb(253, 226, 73)', 'rgb(0, 68, 149)', '1'],
+    'secondary-active': ['rgb(234, 182, 4)', 'rgb(0, 68, 149)', '1'],
+    'secondary-disabled': ['rgb(254, 249, 195)', 'rgb(0, 68, 149)', '0.7'],
+    'tertiary-default': ['rgb(255, 255, 255)', 'rgb(0, 54, 120)', '1'],
+    'tertiary-disabled': ['rgb(255, 255, 255)', 'rgb(71, 85, 105)', '0.7'],
+    'transparent-default': [NONE, 'rgb(0, 54, 120)', '1'],
+    'transparent-hover': [NONE, 'rgb(0, 40, 94)', '1'],
+    'transparent-disabled': [NONE, 'rgb(71, 85, 105)', '0.7'],
+  };
+
+  test('style and state colours', async ({ page }) => {
+    await page.goto('/components/buttons.html');
+    for (const [id, [bg, fg, opacity]] of Object.entries(spec)) {
+      const btn = page.locator(`#${id}-btn`);
+      await expect(btn, id).toHaveCSS('background-color', bg);
+      await expect(btn, id).toHaveCSS('color', fg);
+      await expect(btn, id).toHaveCSS('opacity', opacity);
+      await expect(btn, id).toHaveCSS('border-radius', '9999px');
+    }
+    // Strokes, shadows and the focus halo.
+    await expect(page.locator('#tertiary-default-btn')).toHaveCSS(
+      'box-shadow',
+      /rgb\(88, 154, 236\) 0px 0px 0px 1px inset/,
+    );
+    await expect(page.locator('#transparent-hover-btn')).toHaveCSS(
+      'box-shadow',
+      /rgb\(221, 237, 254\) 0px 0px 0px 2px inset/,
+    );
+    await expect(page.locator('#primary-hover-btn')).toHaveCSS('box-shadow', /0px 10px 15px -3px/);
+    await expect(page.locator('#primary-active-btn')).toHaveCSS('box-shadow', /0px 1px 3px 0px/);
+    const focus = page.locator('#secondary-focus-btn');
+    await expect(focus).toHaveCSS('box-shadow', /rgb\(191, 219, 254\) 0px 0px 0px 4px/);
+    // Navy outline kept outside the halo (the halo alone is under 3:1).
+    await expect(focus).toHaveCSS('outline-style', 'solid');
+    await expect(focus).toHaveCSS('outline-offset', '4px');
+  });
+
+  test('sizes and icon-only buttons', async ({ page }) => {
+    await page.goto('/components/buttons.html');
+    const heights = await page
+      .locator('[data-size]')
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(heights).toEqual([36, 40, 44, 48, 60]);
+    for (const box of await page
+      .locator('[data-icon-only]')
+      .evaluateAll((els) =>
+        els.map((e) => [
+          Math.round(e.getBoundingClientRect().width),
+          Math.round(e.getBoundingClientRect().height),
+        ]),
+      ))
+      expect(box).toEqual([40, 40]);
+  });
+});

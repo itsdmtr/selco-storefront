@@ -55,6 +55,16 @@ const pairs = [
   [S('focus-inverse'), S('primary'), UI],
   [S('focus-inverse'), S('brand-deep'), UI],
   [S('primary'), S('brand-muted'), UI],
+  // Buttons (Figma Hyvä UI V2.8)
+  [S('on-btn-primary'), S('btn-primary'), TEXT],
+  [S('on-btn-primary'), S('btn-primary-hover'), TEXT],
+  [S('on-btn-secondary'), S('btn-secondary'), TEXT],
+  [S('on-btn-secondary'), S('btn-secondary-hover'), TEXT],
+  [S('on-btn-secondary'), S('btn-secondary-active'), TEXT],
+  [S('on-btn-tertiary'), S('btn-tertiary'), TEXT],
+  [S('on-btn-transparent-hover'), S('bg'), TEXT],
+  [S('on-btn-tertiary'), S('accent'), TEXT],
+  [S('focus'), S('btn-focus-halo'), UI],
 ];
 
 const toRgb = (hex) => {

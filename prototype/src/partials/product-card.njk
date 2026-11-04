@@ -46,14 +46,14 @@
     </div>
     <div class="mt-auto space-y-3">
       {% if notRanged %}
-        <a href="#stock-finder" class="{{ buttonClasses('secondary', true) | trim }}">Check stock at other branches</a>
+        <a href="#stock-finder" class="{{ buttonClasses('tertiary', true) | trim }}">Check stock at other branches</a>
       {% else %}
         {{ quantity(c.id + '-qty', maxQty, 1, c.state == 'disabled' or dataUnknown or not (canCollect or canDeliver)) }}
         <div class="grid grid-cols-2 gap-2" role="group" aria-label="Add {{ c.name }} to basket">
           {% for m in [{ key: 'collection', label: 'Collect', can: canCollect }, { key: 'delivery', label: 'Deliver', can: canDeliver }] %}
             {% if m.can or dataUnknown or c.state == 'disabled' %}
               {% set btnState = 'unavailable' if dataUnknown else ('disabled' if c.state == 'disabled' else ('loading' if (c.state == 'loading' and loop.first) else 'default')) %}
-              <button type="button" class="{{ buttonClasses('primary' if loop.first else 'secondary', true) | trim }}"
+              <button type="button" class="{{ buttonClasses('primary' if loop.first else 'tertiary', true) | trim }}"
                 {% if btnState in ['unavailable', 'disabled'] %}disabled{% endif %}
                 {% if btnState == 'unavailable' %}aria-describedby="{{ c.id }}-reason"{% endif %}
                 {% if btnState == 'loading' %}aria-disabled="true" aria-busy="true"{% endif %}

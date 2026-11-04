@@ -30,6 +30,44 @@
         "spread": "0px"
       },
       "$description": "Modals, drawers. TODO: from Figma"
+    },
+    "btn-hover": {
+      "$value": [
+        {
+          "color": "#0000000d",
+          "offsetX": "0px",
+          "offsetY": "4px",
+          "blur": "6px",
+          "spread": "-2px"
+        },
+        {
+          "color": "#0000001a",
+          "offsetX": "0px",
+          "offsetY": "10px",
+          "blur": "15px",
+          "spread": "-3px"
+        }
+      ],
+      "$description": "From Figma: Hyvä UI V2.8 Button, Hover"
+    },
+    "btn-active": {
+      "$value": [
+        {
+          "color": "#0000000f",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#0000001a",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "3px",
+          "spread": "0px"
+        }
+      ],
+      "$description": "From Figma: Hyvä UI V2.8 Button, Active"
     }
   },
   "motion": {

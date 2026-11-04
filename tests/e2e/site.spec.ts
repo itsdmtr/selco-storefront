@@ -176,6 +176,31 @@ test('banner title highlight hugs its text, also when it wraps', async ({ page }
   for (const extra of fits) expect(extra).toBeLessThan(2);
 });
 
+test('banner CTAs use the library Button sizes and styles', async ({ page }) => {
+  await page.setViewportSize({ width: 1520, height: 1000 });
+  await page.goto('/site/index.html');
+  const ctas = await page
+    .locator('[data-banner] a.btn')
+    .evaluateAll((els) =>
+      els.map((a) => [
+        a.className.match(/btn-(primary|secondary)/)![1],
+        Math.round(a.getBoundingClientRect().height),
+      ]),
+    );
+  // Figma 11790:97: XL Secondary ×2, M Primary, M Secondary, XL Secondary.
+  expect(ctas).toEqual([
+    ['secondary', 48],
+    ['secondary', 48],
+    ['primary', 40],
+    ['secondary', 40],
+    ['secondary', 48],
+  ]);
+  await expect(page.getByRole('button', { name: 'Search', exact: true })).toHaveCSS(
+    'height',
+    '36px',
+  );
+});
+
 test('no temporary Figma asset URLs in the build', () => {
   const dist = join(process.cwd(), 'prototype/dist');
   const files = readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((f) =>

@@ -139,7 +139,7 @@
               <div><label for="{{ uid }}-wid" class="mb-1 block text-sm font-medium text-ink">Width (m)</label><input id="{{ uid }}-wid" type="text" inputmode="decimal" class="block min-h-(--size-target) w-full rounded-md border border-border bg-bg px-3 text-base text-ink" data-dim="width" @input="onDimension" /></div>
             </div>
             <p class="text-sm" role="status" x-text="calcText">Enter the area to cover.</p>
-            <button type="button" class="{{ buttonClasses('secondary', true) | trim }}" @click="useCalc" :disabled="calcEmpty" x-text="calcButton">Use this quantity</button>
+            <button type="button" class="{{ buttonClasses('tertiary', true) | trim }}" @click="useCalc" :disabled="calcEmpty" x-text="calcButton">Use this quantity</button>
             <p class="text-xs text-ink-muted">Covers {{ p.calculator.coverage }} m² per {{ p.uom }}, plus 10% for cuts and waste (assumption – calculator rules come from product data, PR-PDP-02).</p>
           </div>
         </details>

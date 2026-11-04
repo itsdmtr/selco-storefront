@@ -80,7 +80,7 @@
           <p x-ref="addedHeading" tabindex="-1" class="flex items-start gap-2 text-lg font-bold text-ink">{{ icon('check', 22, '', 'mt-0.5 text-success') }}<span x-text="addedText"></span></p>
           <p class="text-sm text-ink-muted" x-text="addedDetail"></p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" class="{{ buttonClasses('secondary', true) | trim }}" @click="close">Keep shopping</button>
+            <button type="button" class="{{ buttonClasses('tertiary', true) | trim }}" @click="close">Keep shopping</button>
             <a href="/wireframes/basket.html" class="{{ buttonClasses('primary', true) | trim }}">View basket</a>
           </div>
         </div>

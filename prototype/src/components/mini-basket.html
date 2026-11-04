@@ -7,7 +7,7 @@
 {% set intro = "Lines are grouped by how they reach the customer. The free-delivery message says it counts delivery items only. Panels are shown inline here; the live version opens as a right-hand drawer." %}
 {% set b = fixtures.basket %}
 {% block content %}
-  <div x-data="initBasketButton">{{ button('Open live mini-basket', 'secondary', 'default', 'button', 'open-live', false, '', '@click="open"') }}</div>
+  <div x-data="initBasketButton">{{ button('Open live mini-basket', 'tertiary', 'default', 'button', 'open-live', false, '', '@click="open"') }}</div>
   <div class="grid gap-6 lg:grid-cols-2">
     {% call state('default', 'Default') %}{{ basketPanel(b, 'default', 'inc', 'mb-default') }}{% endcall %}
     {% call state('trade', 'Trade – ex. VAT lines') %}{{ basketPanel(b, 'default', 'ex', 'mb-trade') }}{% endcall %}

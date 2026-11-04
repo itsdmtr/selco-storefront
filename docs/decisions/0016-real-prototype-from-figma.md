@@ -39,6 +39,14 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
    (confirmed by design, 04/11/2026).
 7. Copy comes from the design; customer data (location, basket) stays
    fictional fixtures.
+8. **Buttons come from the component library** "Selco – Hyvä UI V2.8"
+   (Button 1286:12715): Primary (blue), Secondary (yellow), Tertiary
+   (outline), Transparent; sizes S–2XL; leading, trailing and icon-only;
+   default, hover, focus, active and disabled. One `.btn` component in
+   `css/main.css` (Hyvä naming), with colours and shadows as tokens. The
+   earlier drafts' outline `secondary` became `tertiary` and `ghost` became
+   `transparent`. Deviation: the library's pale focus halo is under 3:1, so
+   the navy focus outline stays on, just outside the halo (WCAG 1.4.11).
 
 ## Consequences and open points
 
@@ -50,3 +58,5 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
   production Hyvä/Commerce generate responsive images.
 - **Deployment** to GitHub/Vercel needs ADR 0012 revised first (private repo,
   protected preview, no indexing).
+- **Library notes for design:** "Only" and "Only (Round)" icon buttons are
+  identical (both round); button colours are raw hex, not Figma variables.
