@@ -55,7 +55,7 @@ function focusWhenVisible(el, then, tries = 10) {
   setTimeout(() => focusWhenVisible(el, then, tries - 1), 16);
 }
 
-function simulateAddError() {
+export function simulateAddError() {
   const box = document.querySelector('[data-simulate-add-error]');
   if (box?.checked) return true;
   return new URLSearchParams(window.location.search).getAll('simulate').includes('add-error');

@@ -104,3 +104,87 @@ test.describe('list view (trade quick buy)', () => {
     await expect(page.locator('[data-row]').first()).toBeVisible();
   });
 });
+
+test.describe('PDP buy box (PR-PDP-01, PR-FUL-02)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/design/buy-box.html');
+  });
+
+  test('one quantity drives both methods, each with its own price and total', async ({ page }) => {
+    const box = page.locator('[data-buy-box="timber"]');
+    const collect = box.locator('[data-panel="collection"]');
+    const deliver = box.locator('[data-panel="delivery"]');
+    await expect(collect.getByRole('button', { name: 'Collect 2' })).toBeEnabled();
+    await expect(collect).toContainText('2 × £11.76 = £23.52');
+    await expect(deliver).toContainText('2 × £12.48 = £24.96');
+
+    // PR-LOC-08: above collection stock only Collect is disabled, with the reason.
+    await box.getByLabel(/Quantity/).fill('5');
+    await expect(collect.getByRole('button', { name: 'Collect 5' })).toBeDisabled();
+    await expect(collect).toContainText('Only 3 available at Northgate Trade Centre');
+    await expect(deliver.getByRole('button', { name: 'Deliver 5' })).toBeEnabled();
+  });
+
+  test('adding confirms in the panel without moving focus', async ({ page }) => {
+    const box = page.locator('[data-buy-box="default"]');
+    const button = box.getByRole('button', { name: 'Collect 1' });
+    // Keyboard, because Safari doesn't focus buttons on click.
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(box.locator('[data-panel="collection"] [role="status"]')).toContainText(
+      'Added 1 for collection.',
+    );
+    await expect(button).toBeFocused();
+    await box.getByRole('button', { name: 'View basket' }).click();
+    await expect(page.getByRole('dialog', { name: 'Your basket' })).toBeVisible();
+  });
+
+  test('calculator fills the quantity, not the basket (PR-PDP-02)', async ({ page }) => {
+    const box = page.locator('[data-buy-box="calc"]');
+    await box.getByText('How many do I need?').click();
+    await box.getByLabel('Length (m)').fill('5');
+    await box.getByLabel('Width (m)').fill('4');
+    // 20 m² × 1.1 / 2.98 = 7.38 → 8 sheets
+    await expect(box.getByText('20 m² needs 8 sheets.')).toBeVisible();
+    await box.getByRole('button', { name: 'Use 8' }).click();
+    await expect(box.getByLabel(/Quantity/)).toHaveValue('8');
+    await expect(box.getByRole('button', { name: 'Collect 8' })).toBeVisible();
+  });
+
+  test('edge states explain themselves (PR-FUL-08, PR-XCT-10, PR-LOC-06, PR-LOC-16)', async ({
+    page,
+  }) => {
+    const restricted = page.locator('[data-buy-box="restricted"] [data-panel="delivery"]');
+    await expect(restricted).toContainText('age-restricted');
+    await expect(restricted.getByRole('button')).toHaveCount(0);
+
+    const priceNa = page.locator('[data-buy-box="price-na"]');
+    for (const name of [/^Collect/, /^Deliver/]) {
+      await expect(priceNa.getByRole('button', { name })).toBeDisabled();
+    }
+    await expect(priceNa.locator('[data-panel]').first()).not.toContainText('£');
+
+    await expect(
+      page.locator('[data-buy-box="nr"]').getByRole('link', { name: /Find a branch/ }),
+    ).toBeVisible();
+    await expect(page.locator('[data-buy-box="noloc"]').getByLabel('Your postcode')).toBeVisible();
+  });
+});
+
+test.describe('product page', () => {
+  test('sticky bar appears on phones after the panels scroll away', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'sticky bar is phone only');
+    await page.goto('/design/product.html');
+    const bar = page.locator('[data-sticky-bar]');
+    await expect(bar).toBeHidden();
+    await page.locator('#reviews').scrollIntoViewIfNeeded();
+    await expect(bar).toBeVisible();
+    await expect(bar.getByRole('button', { name: /Collect 10/ })).toBeEnabled();
+  });
+
+  test('check stock opens the stock finder', async ({ page }) => {
+    await page.goto('/design/product.html');
+    await page.getByRole('link', { name: 'Check stock at other branches' }).click();
+    await expect(page.getByRole('dialog', { name: /Stock near/ })).toBeVisible();
+  });
+});

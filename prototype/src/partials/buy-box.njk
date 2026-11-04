@@ -1,0 +1,169 @@
+{#
+  PDP buy box – design draft (ADR 0014, proposed). Hyvä boundary:
+  Magento_Catalog::product/view/addtocart.phtml + a Selco fulfilment block.
+
+  One shared quantity, then two equal panels – Collect and Deliver – each with
+  its own branch, availability, unit price, line total and action
+  (PR-PDP-01, PR-FUL-02, PR-LOC-05, PR-PRC-06). The action says exactly what
+  happens ("Collect 10"). A quantity above one method's stock disables only
+  that method, says why and offers the stock finder (PR-LOC-08/09).
+  Restricted, not ranged, no location and unknown data replace the action with
+  an explanation (PR-FUL-08, PR-LOC-06, PR-LOC-16, PR-XCT-10).
+
+  p = { id, name, uom, unitPlural, mode: 'inc'|'ex',
+        price: { status, exVat, standardExVat?, reason?, tier?, altUom?,
+                 byMethod?: { collection, delivery } },
+        collection: { status, qty?, note? }, delivery: { status, qty?, note? },
+        qty?: initial quantity, calculator?: { coverage: m² per unit } }
+  loc = fixtures.location, or {} for no location (company level)
+  sticky = true adds the mobile sticky action bar (one per page)
+#}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+{% from "partials/price.njk" import price %}
+{% from "partials/product-tile.njk" import availShort %}
+{% from "partials/form-field.njk" import postcodeField %}
+
+{% macro unitAmount(exVat, mode) %}{% if mode == 'ex' %}{{ exVat | gbp }}{% else %}{{ exVat | incVat | gbp }}{% endif %}{% endmacro %}
+
+{% macro methodPanel(p, uid, key, loc) %}
+  {% set buyable = ['in_stock', 'low', 'always_available'] %}
+  {% set s = p[key] %}
+  {% set k = 'c' if key == 'collection' else 'd' %}
+  {% set isC = key == 'collection' %}
+  {% set priceKnown = p.price.status == 'available' %}
+  {% set can = s.status in buyable and priceKnown %}
+  {% set ex = (p.price.byMethod[key] if p.price.byMethod else p.price.exVat) %}
+  {% set basis = 'ex. VAT' if p.mode == 'ex' else 'inc. VAT' %}
+  <section class="flex flex-col gap-3 rounded-lg border border-border p-4" aria-labelledby="{{ uid }}-{{ k }}-title" data-panel="{{ key }}" data-panel-status="{{ s.status }}">
+    <div class="flex items-start justify-between gap-3">
+      <h3 id="{{ uid }}-{{ k }}-title" class="flex items-center gap-2 text-lg font-bold">{{ icon('store' if isC else 'truck', 22) }}{{ 'Collect' if isC else 'Deliver' }}</h3>
+      {% if priceKnown %}
+        <p class="text-right leading-tight"><span class="text-xl font-bold text-ink">{{ unitAmount(ex, p.mode) }}</span><span class="block text-xs text-ink-muted">{{ basis }} / {{ p.uom }}</span></p>
+      {% endif %}
+    </div>
+    <p class="text-sm">
+      {% if isC %}From <strong class="text-ink">{{ loc.collectionBranch }}</strong>{% else %}To <strong class="text-ink">{{ loc.deliveryPostcode }}</strong> from {{ loc.deliveryBranch }}{% endif %}
+      <a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Change<span class="sr-only"> {{ 'collection branch' if isC else 'delivery postcode' }}</span></a>
+    </p>
+    {% set tone = { 'in_stock': 'text-success', 'always_available': 'text-success', 'low': 'text-warning', 'out_of_stock': 'text-error', 'not_ranged': 'text-ink-muted', 'restricted': 'text-info', 'unavailable': 'text-unavailable' } %}
+    {% set stateIcon = { 'in_stock': 'check', 'always_available': 'check', 'low': 'alert', 'out_of_stock': 'ban', 'not_ranged': 'ban', 'restricted': 'info', 'unavailable': 'cloud-off' } %}
+    <p class="flex items-center gap-1.5 font-medium text-ink" data-stock-status="{{ s.status }}" {% if s.status == 'unavailable' %}role="status"{% endif %}>{{ icon(stateIcon[s.status], 18, '', tone[s.status]) }}<span>{{ 'Delivery not available' if s.status == 'restricted' else availShort(s) }}</span></p>
+
+    {% if s.status == 'restricted' %}
+      <p class="rounded-md bg-info-subtle p-3 text-sm text-info"><strong>Collection only.</strong> This item is age-restricted, so we check ID when you collect it and can’t deliver it.</p>
+    {% else %}
+      <p class="text-sm text-ink-muted">{{ s.note or ('Usually ready within 1 hour of ordering (placeholder).' if isC else 'Choose a delivery date at checkout. Dates are estimates until your order is dispatched.') }}</p>
+      {% if can %}
+        <p class="flex items-start gap-1.5 rounded-md bg-warning-subtle p-3 text-sm text-warning" x-show="{{ k }}Over" x-cloak>{{ icon('alert', 16, '', 'mt-0.5') }}<span><span x-text="{{ k }}OverText"></span> <a href="#stock-finder" class="underline underline-offset-4">Check other branches</a></span></p>
+        <p class="text-sm text-ink" x-text="{{ k }}Total">{{ p.qty or 1 }} × {{ unitAmount(ex, p.mode) }}</p>
+        <button type="button" class="{{ buttonClasses('primary', true) | trim }}" data-method="{{ key }}" @click="add" :disabled="{{ k }}Disabled" :aria-busy="{{ k }}Busy" aria-describedby="{{ uid }}-{{ k }}-status">
+          <span x-show="{{ k }}Busy" x-cloak>{{ icon('loader', 18, '', 'animate-spin') }}</span>
+          {{ icon('store' if isC else 'truck', 18) }}<span x-text="{{ k }}Label">{{ 'Collect' if isC else 'Deliver' }} {{ p.qty or 1 }}</span>
+        </button>
+        <div id="{{ uid }}-{{ k }}-status" role="status" class="text-sm">
+          <p class="flex flex-wrap items-center gap-x-2 text-success" x-show="{{ k }}Added" x-cloak>{{ icon('check', 16) }}<span x-text="{{ k }}AddedText"></span><button type="button" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4" @click="openBasket">View basket</button></p>
+          <p class="flex items-start gap-1.5 text-error" x-show="{{ k }}Error" x-cloak>{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span><span class="font-bold">Error:</span> We couldn’t add this to your basket. Please try again.</span></p>
+        </div>
+      {% else %}
+        <button type="button" class="{{ buttonClasses('primary', true) | trim }}" disabled aria-describedby="{{ uid }}-{{ k }}-reason">{{ icon('store' if isC else 'truck', 18) }}<span>{{ 'Collect' if isC else 'Deliver' }}</span></button>
+        <p id="{{ uid }}-{{ k }}-reason" class="text-sm text-ink-muted">
+          {%- if not priceKnown -%}Can’t be added until we can confirm the price.
+          {%- elif s.status == 'unavailable' -%}Can’t be added until we can confirm stock.
+          {%- elif s.status == 'not_ranged' -%}Not sold at this branch.
+          {%- else -%}Out of stock here. Try the other method or another branch.
+          {%- endif -%}
+        </p>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endmacro %}
+
+{% macro buyBox(p, loc = {}, sticky = false, prefix = 'bb-') %}
+  {% set uid = prefix ~ p.id %}
+  {% set buyable = ['in_stock', 'low', 'always_available'] %}
+  {% set priceKnown = p.price.status == 'available' %}
+  {% set noLocation = not loc.collectionBranch %}
+  {% set notRanged = p.collection.status == 'not_ranged' and p.delivery.status == 'not_ranged' %}
+  {% set config = {
+    name: p.name, uom: p.uom, unitPlural: p.unitPlural or p.uom ~ 's', mode: p.mode, qty: p.qty or 1,
+    exVat: p.price.exVat, byMethod: p.price.byMethod,
+    collection: { can: p.collection.status in buyable and priceKnown, status: p.collection.status, qty: p.collection.qty, place: loc.collectionBranch },
+    delivery: { can: p.delivery.status in buyable and priceKnown, status: p.delivery.status, qty: p.delivery.qty, place: loc.deliveryPostcode },
+    coverage: p.calculator.coverage if p.calculator else 0
+  } %}
+  <div class="space-y-5" x-data="initBuyBox" data-config="{{ config | dump }}" {% if sticky %}data-sticky{% endif %} data-buy-box="{{ p.id }}">
+    {# Price #}
+    {% if p.price.byMethod and priceKnown %}
+      <div>
+        <p class="flex flex-wrap items-baseline gap-x-2"><span class="text-sm text-ink-muted">From</span><span class="text-2xl font-bold text-ink">{{ unitAmount(p.price.byMethod.collection if p.price.byMethod.collection < p.price.byMethod.delivery else p.price.byMethod.delivery, p.mode) }}</span><span class="text-sm">{{ 'ex. VAT' if p.mode == 'ex' else 'inc. VAT' }} / {{ p.uom }}</span></p>
+        <p class="mt-1 text-sm text-ink-muted">Collection and delivery come from different branches, so the price depends on which you choose.</p>
+      </div>
+    {% else %}
+      {{ price({ status: p.price.status, mode: p.mode, exVat: p.price.exVat, standardExVat: p.price.standardExVat, uom: p.uom, reason: p.price.reason, tier: p.price.tier, altUom: p.price.altUom }, uid + '-price') }}
+      {% if noLocation and priceKnown %}<p class="text-sm text-ink-muted">Standard price. Your branch may differ.</p>{% endif %}
+    {% endif %}
+
+    {% if noLocation %}
+      <section class="space-y-3 rounded-lg border border-border p-4" aria-labelledby="{{ uid }}-loc-title" data-panel-status="company_level">
+        <h3 id="{{ uid }}-loc-title" class="text-lg font-bold">Where do you want it?</h3>
+        <p class="text-sm">Enter your postcode to see the price and stock at your nearest branch, for collection and for delivery.</p>
+        {{ postcodeField(uid + '-postcode', 'Your postcode') }}
+        <a href="/wireframes/location.html" class="{{ buttonClasses('primary', true) | trim }}">Check price and stock</a>
+        <p class="text-sm text-ink-muted">In stock across our branches.</p>
+      </section>
+    {% elif notRanged %}
+      <section class="space-y-3 rounded-lg border border-border p-4" aria-labelledby="{{ uid }}-nr-title" data-panel-status="not_ranged">
+        <h3 id="{{ uid }}-nr-title" class="text-lg font-bold">Not sold at your branches</h3>
+        <p class="text-sm">{{ loc.collectionBranch }} and {{ loc.deliveryBranch }} don’t stock this item. Another branch may.</p>
+        <a href="#stock-finder" class="{{ buttonClasses('primary', true) | trim }}">{{ icon('map-pin', 18) }}Find a branch that sells it</a>
+        <a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change your location</a>
+      </section>
+    {% else %}
+      {# Shared quantity #}
+      <div>
+        <label for="{{ uid }}-qty" class="mb-1 block font-medium text-ink">Quantity <span class="font-normal text-ink-muted">({{ p.unitPlural or p.uom ~ 's' }})</span></label>
+        <div class="inline-flex items-stretch rounded-md border border-border">
+          <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="decrement" :disabled="atMin" aria-controls="{{ uid }}-qty">{{ icon('minus', 18) }}<span class="sr-only">Decrease quantity</span></button>
+          <input id="{{ uid }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" class="w-16 border-x border-border bg-bg text-center text-base text-ink" value="{{ p.qty or 1 }}" :value="qty" @input="onInput" @blur="clamp" />
+          <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="increment" :disabled="atMax" aria-controls="{{ uid }}-qty">{{ icon('plus', 18) }}<span class="sr-only">Increase quantity</span></button>
+        </div>
+      </div>
+
+      {% if p.calculator %}
+        <details class="group rounded-lg border border-border">
+          <summary class="flex min-h-(--size-target) cursor-pointer list-none items-center justify-between gap-2 px-4 py-2 font-medium text-ink [&::-webkit-details-marker]:hidden">How many do I need?{{ icon('chevron-down', 18, '', 'transition-transform duration-(--duration-fast) ease-out group-open:rotate-180') }}</summary>
+          <div class="space-y-3 border-t border-divider p-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label for="{{ uid }}-len" class="mb-1 block text-sm font-medium text-ink">Length (m)</label><input id="{{ uid }}-len" type="text" inputmode="decimal" class="block min-h-(--size-target) w-full rounded-md border border-border bg-bg px-3 text-base text-ink" data-dim="length" @input="onDimension" /></div>
+              <div><label for="{{ uid }}-wid" class="mb-1 block text-sm font-medium text-ink">Width (m)</label><input id="{{ uid }}-wid" type="text" inputmode="decimal" class="block min-h-(--size-target) w-full rounded-md border border-border bg-bg px-3 text-base text-ink" data-dim="width" @input="onDimension" /></div>
+            </div>
+            <p class="text-sm" role="status" x-text="calcText">Enter the area to cover.</p>
+            <button type="button" class="{{ buttonClasses('secondary', true) | trim }}" @click="useCalc" :disabled="calcEmpty" x-text="calcButton">Use this quantity</button>
+            <p class="text-xs text-ink-muted">Covers {{ p.calculator.coverage }} m² per {{ p.uom }}, plus 10% for cuts and waste (assumption – calculator rules come from product data, PR-PDP-02).</p>
+          </div>
+        </details>
+      {% endif %}
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-actions>
+        {{ methodPanel(p, uid, 'collection', loc) }}
+        {{ methodPanel(p, uid, 'delivery', loc) }}
+      </div>
+      {% if not priceKnown %}<p class="flex items-start gap-1.5 text-sm text-unavailable">{{ icon('cloud-off', 16, '', 'mt-0.5') }}<span>We can’t confirm the price right now, so this can’t be added yet. Stock is shown so you can plan.</span></p>{% endif %}
+
+      <a href="#stock-finder" class="inline-flex min-h-(--size-target-min) items-center gap-1.5 text-sm text-ink underline underline-offset-4 hover:no-underline">{{ icon('map-pin', 16) }}Check stock at other branches</a>
+
+      {% if sticky %}
+        {# Mobile sticky action bar: appears once the panels scroll out of view. #}
+        <div class="fixed inset-x-0 bottom-0 z-(--z-sticky) border-t border-divider bg-bg p-3 shadow-lg sm:hidden" x-show="stuck" x-cloak data-sticky-bar>
+          <p class="mb-2 flex items-baseline justify-between gap-2 text-sm"><span class="truncate font-medium text-ink">{{ p.name }}</span><span class="shrink-0 text-ink-muted" x-text="stickyQty">Qty {{ p.qty or 1 }}</span></p>
+          <div class="grid grid-cols-2 gap-2">
+            {% for m in [['collection', 'c', 'store'], ['delivery', 'd', 'truck']] %}
+              <button type="button" class="{{ buttonClasses('primary', true) | trim }} px-2" data-method="{{ m[0] }}" @click="add" :disabled="{{ m[1] }}Disabled" :aria-busy="{{ m[1] }}Busy">{{ icon(m[2], 18) }}<span x-text="{{ m[1] }}Label"></span></button>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endmacro %}

@@ -2,6 +2,7 @@
 {% from "partials/header.njk" import header %}
 {% from "partials/alert.njk" import toastRegion %}
 {% from "partials/add-sheet.njk" import addSheet %}
+{% from "partials/mini-basket.njk" import miniBasket %}
 {% block body %}
   {# Review bar – not part of the design. #}
   <div class="border-b-2 border-dashed border-info bg-info-subtle">
@@ -17,5 +18,6 @@
     {% block content %}{% endblock %}
   </main>
   {{ addSheet() }}
+  {{ miniBasket(fixtures.basket) }}
   {{ toastRegion() }}
 {% endblock %}

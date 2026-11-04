@@ -5,7 +5,7 @@
     <h1 class="text-3xl font-bold">Design drafts</h1>
     <p>Working designs built from the real components, so every state and width can be checked in the browser. Layout, hierarchy and behaviour are being designed here; colour, type and brand stay neutral until they arrive from Figma.</p>
     <ul class="grid gap-4 sm:grid-cols-2">
-      {% for p in [['product-card', 'Product card', 'Three options for fitting two actions and two prices on a phone, the recommendation, and every tile state.'], ['listing', 'Product listing', 'The listing page built around the recommended tile: filters, sort, grid and list views, add flow.']] %}
+      {% for p in [['product-card', 'Product card', 'Three options for fitting two actions and two prices on a phone, the recommendation, and every tile state.'], ['listing', 'Product listing', 'The listing page built around the recommended tile: filters, sort, grid and list views, add flow.'], ['buy-box', 'Product page buy box', 'Quantity, Collect and Deliver panels, decisions and every state.'], ['product', 'Product details', 'The product page with the buy box in place, sticky mobile actions and the stock finder.']] %}
         <li class="rounded-lg border border-divider p-4">
           <h2 class="font-bold"><a href="/design/{{ p[0] }}.html" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4">{{ p[1] }}</a></h2>
           <p class="mt-1 text-sm text-ink-muted">{{ p[2] }}</p>

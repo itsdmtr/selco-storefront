@@ -1,0 +1,66 @@
+{% extends "layouts/design.njk" %}
+{% from "partials/state.njk" import state %}
+{% from "partials/buy-box.njk" import buyBox %}
+{% set title = "Product page buy box" %}
+{% set wireframe = "product" %}
+{% set loc = fixtures.location %}
+{% set inC = { status: 'in_stock', qty: 40 } %}
+{% set inD = { status: 'in_stock', qty: 120 } %}
+{% set p0 = { status: 'available', exVat: 5.95 } %}
+
+{% block content %}
+  <div class="max-w-3xl space-y-3">
+    <h1 class="text-3xl font-bold">Product page buy box</h1>
+    <p>Where the customer decides how many and how they get it. This is the PDP home for option A from the <a href="/design/product-card.html" class="text-ink underline underline-offset-4">product card</a> work: on the product page there is room to show Collect and Deliver side by side. See it in place on the <a href="/design/product.html" class="text-ink underline underline-offset-4">product page</a>.</p>
+  </div>
+
+  <section aria-labelledby="dec-title" class="mt-8 max-w-3xl space-y-3 rounded-lg border-2 border-ink p-4 lg:p-6">
+    <h2 id="dec-title" class="text-xl font-bold">Design decisions (ADR 0014, proposed)</h2>
+    <ol class="list-decimal space-y-2 pl-5 text-sm">
+      <li><strong>Quantity first, then method.</strong> One shared quantity above two panels. Customers usually know how many they need for the job before they decide how to get it, and one box means the two options can be compared like for like (PR-PDP-01).</li>
+      <li><strong>Two equal panels.</strong> Collect and Deliver get the same weight, so the page doesn’t steer customers to one. Each shows its branch (changeable), availability in words, unit price, line total and its own button (PR-FUL-02, PR-LOC-05, PR-PRC-06).</li>
+      <li><strong>The button says what will happen:</strong> “Collect 10”, “Deliver 10”.</li>
+      <li><strong>Too many for one method disables only that method</strong>, says how many there are and points to the stock finder; the other stays usable (PR-LOC-08/09).</li>
+      <li><strong>One headline price when both methods cost the same.</strong> When the branches differ, the headline says “From” and explains why; each panel shows its own price.</li>
+      <li><strong>Confirmation stays in the panel</strong> (announced, focus not moved), with “View basket” opening the preview on demand (PR-CHK-01).</li>
+      <li><strong>Never a dead button without a reason.</strong> Age-restricted, not sold here, no location and unknown data each explain themselves (PR-FUL-08, PR-LOC-06, PR-LOC-16, PR-XCT-10).</li>
+      <li><strong>Phones get a sticky bar</strong> with both actions once the panels scroll away; the page adds scroll padding so it never hides the focused control (WCAG 2.4.11).</li>
+      <li><strong>Calculator results fill the quantity</strong>, never the basket directly (PR-PDP-02).</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="oq-title" class="mt-6 max-w-3xl rounded-lg bg-surface p-4">
+    <h2 id="oq-title" class="font-bold">Open questions</h2>
+    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+      <li>Collection lead time and delivery wording – copy and data source (PR-CHK-05, PR-CHK-06).</li>
+      <li>Should we remember a customer’s usual method and order it first? Equal weight is the safer start.</li>
+      <li>Pack versus unit quantities (bags or pallets) and how stock is expressed for each.</li>
+      <li>Calculator waste allowance – the 10% is an assumption.</li>
+    </ul>
+  </section>
+
+  <h2 class="mt-12 text-2xl font-bold">States</h2>
+  <p class="mt-1 max-w-prose text-sm">Every buy box below is live: change the quantity and add.</p>
+  {% set states = [
+    ['default', 'Both methods, offer price', 'PR-PRC-04, PR-PRC-11', { id: 'default', name: 'Sample cement 25 kg', uom: 'bag', mode: 'inc', qty: 1, price: { status: 'available', exVat: 5.95, standardExVat: 6.25, reason: 'Branch offer' }, collection: inC, delivery: inD }],
+    ['two-prices', 'Different price per method, low collection stock', 'PR-PRC-06, PR-LOC-08 – try 4 or more', { id: 'timber', name: 'Sample C24 treated timber 4.8 m', uom: 'length', unitPlural: 'lengths', mode: 'inc', qty: 2, price: { status: 'available', exVat: 9.8, byMethod: { collection: 9.8, delivery: 10.4 } }, collection: { status: 'low', qty: 3 }, delivery: { status: 'in_stock', qty: 40 } }],
+    ['over-stock', 'Quantity above collection stock', 'PR-LOC-08', { id: 'over', name: 'Sample sharp sand 20 kg', uom: 'bag', mode: 'inc', qty: 50, price: { status: 'available', exVat: 3.4 }, collection: inC, delivery: inD }],
+    ['collect-only', 'Delivery out of stock', 'PR-LOC-05', { id: 'collect-only', name: 'Sample sharp sand 20 kg', uom: 'bag', mode: 'inc', price: { status: 'available', exVat: 3.4 }, collection: inC, delivery: { status: 'out_of_stock' } }],
+    ['deliver-only', 'Collection out of stock, always available for delivery', 'PR-LOC-10', { id: 'deliver-only', name: 'Sample rapid-set cement 20 kg', uom: 'bag', mode: 'inc', price: { status: 'available', exVat: 11.2 }, collection: { status: 'out_of_stock' }, delivery: { status: 'always_available', note: 'Ordered in for you – usually 3 to 5 working days (placeholder).' } }],
+    ['restricted', 'Age-restricted', 'PR-FUL-08', { id: 'restricted', name: 'Sample solvent cleaner 1 L', uom: 'bottle', mode: 'inc', price: { status: 'available', exVat: 8.99 }, collection: { status: 'in_stock', qty: 9 }, delivery: { status: 'restricted' } }],
+    ['trade', 'Trade account, ex. VAT', 'PR-PRC-01, PR-PRC-05, PS-GLB-10', { id: 'trade', name: 'Sample cement 25 kg', uom: 'bag', mode: 'ex', qty: 56, price: { status: 'available', exVat: 5.5, standardExVat: 6.25, reason: 'Your trade account price', tier: 'Silver (placeholder)' }, collection: { status: 'in_stock', qty: 400 }, delivery: { status: 'in_stock', qty: 1200 } }],
+    ['calculator', 'With a calculator', 'PR-PDP-02', { id: 'calc', name: 'Sample OSB3 board 2440 × 1220 × 18 mm', uom: 'sheet', mode: 'inc', price: { status: 'available', exVat: 24 }, collection: { status: 'in_stock', qty: 30 }, delivery: { status: 'in_stock', qty: 18 }, calculator: { coverage: 2.98 } }],
+    ['price-unavailable', 'Price unavailable', 'PR-XCT-10', { id: 'price-na', name: 'Sample multi-purpose plaster 25 kg', uom: 'bag', mode: 'inc', price: { status: 'unavailable' }, collection: { status: 'in_stock', qty: 22 }, delivery: inD }],
+    ['stock-unavailable', 'Stock unavailable', 'PR-XCT-10', { id: 'stock-na', name: 'Sample cement 25 kg', uom: 'bag', mode: 'inc', price: p0, collection: { status: 'unavailable' }, delivery: { status: 'unavailable' } }],
+    ['not-ranged', 'Not sold at either branch', 'PR-LOC-06, PR-LOC-11', { id: 'nr', name: 'Sample white cement 25 kg', uom: 'bag', mode: 'inc', price: { status: 'available', exVat: 13.9 }, collection: { status: 'not_ranged' }, delivery: { status: 'not_ranged' } }],
+    ['no-location', 'No location set', 'PR-LOC-16', { id: 'noloc', name: 'Sample cement 25 kg', uom: 'bag', mode: 'inc', price: { status: 'available', exVat: 6.25 }, collection: { status: 'company_level' }, delivery: { status: 'company_level' } }, {}]
+  ] %}
+  <div class="mt-6 grid grid-cols-1 gap-8 xl:grid-cols-2">
+    {% for s in states %}
+      {% call state('bb-' + s[0], s[1], s[2]) %}
+        <p class="mb-3 font-medium text-ink">{{ s[3].name }}</p>
+        {{ buyBox(s[3], s[4] if s[4] is defined else loc, false, 'st-') }}
+      {% endcall %}
+    {% endfor %}
+  </div>
+{% endblock %}

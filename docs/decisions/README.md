@@ -18,3 +18,4 @@ One file per decision, numbered, never renumbered. Status is one of
 | [0011](0011-quality-gates.md)               | Quality gates from day one                                       | Accepted |
 | [0012](0012-confidentiality-and-hosting.md) | Confidentiality and repo hosting                                 | Accepted |
 | [0013](0013-listing-card-and-add-flow.md)   | Listing card and add flow                                        | Proposed |
+| [0014](0014-pdp-buy-box.md)                 | Product page buy box                                             | Proposed |
