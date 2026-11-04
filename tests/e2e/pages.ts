@@ -28,6 +28,7 @@ export const GALLERY_PAGES = [
   '/design/buy-box.html',
   '/design/product.html',
   '/design/basket.html',
+  '/site/index.html',
 ] as const;
 
 /** Required test widths (CLAUDE.md). */

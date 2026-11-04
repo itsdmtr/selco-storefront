@@ -1,0 +1,58 @@
+{#
+  Homepage hero banners – Figma homepage 11790:187 (desktop, 1520 px):
+  wide 620 × 618 | long 496 × 297 over two small 236 × 297 | thin 356 × 618,
+  24 px gaps. Business-managed content in production (PR-CMS-01): each banner
+  is a CMS block; images, copy and links are data.
+
+  Image crops copy the Figma frame (percentages of the banner), so the art
+  sits where the designer put it at any width. Below 1280 px the banners stack
+  (wide and thin at 16:9 from 640 px) – ASSUMPTION until the mobile design arrives.
+#}
+
+{% macro bannerContent(b) %}
+  {% set small = b.size == 'small' %}
+  <div class="relative flex h-full flex-col items-start {{ 'p-6' if small else 'p-6 sm:p-10' }}">
+    <h2 class="w-full {{ b.titleMax }} px-3 py-2 font-display font-bold {{ 'text-display-sm' if small else 'text-display-lg' }} {{ 'bg-accent text-on-accent' if b.titleTone == 'accent' else 'bg-primary text-on-primary' }}">{{ b.title }}</h2>
+    {# Small banners are ~190 px wide at 1280–1535 px: headline and button only there. #}
+    <p class="w-full {{ b.bodyMax }} bg-bg p-2 text-sm leading-5 font-medium text-ink {{ 'xl:hidden 2xl:block' if small }}">{{ b.body }}</p>
+    <a href="{{ b.href }}" class="mt-auto inline-flex items-center justify-center rounded-full font-medium underline-offset-4 hover:underline {{ 'px-5 py-2.5 text-sm leading-5' if small else 'px-6 py-3 text-base leading-6' }} {{ 'bg-accent text-on-accent' if b.ctaTone == 'accent' else 'bg-primary text-on-primary' }}">{{ b.cta }}</a>
+  </div>
+{% endmacro %}
+
+{% macro heroBanners() %}
+  <section aria-label="Featured ranges" class="container-site pt-6 pb-10 lg:pt-9.5">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-[620fr_496fr_356fr]">
+
+      {# Wide – the LCP image: eager, high priority. #}
+      <div class="relative aspect-[620/618] overflow-hidden rounded-lg sm:aspect-[16/9] xl:aspect-auto" data-banner="wide">
+        <img src="/site/img/banner-wide-base.png" width="1024" height="1024" alt="" fetchpriority="high" class="absolute inset-0 size-full rounded-lg object-cover" />
+        <div class="absolute inset-0 overflow-hidden rounded-lg">
+          <img src="/site/img/banner-wide.png" width="1287" height="1931" alt="" fetchpriority="high" class="absolute top-[-17.02%] left-0 h-[150.04%] w-full max-w-none object-cover" />
+        </div>
+        {{ bannerContent({ title: 'Give your space a fresh finish', titleTone: 'accent', titleMax: 'max-w-[455px]', body: 'From timber to finishing touches, find everything for your next project.', bodyMax: 'max-w-[486px]', cta: 'Shop Timber & Joinery', ctaTone: 'accent', href: '/design/listing.html' }) }}
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <div class="relative aspect-[496/297] overflow-hidden rounded-lg bg-brand-pale" data-banner="long">
+          <img src="/site/img/banner-workwear.png" width="1402" height="1122" alt="" loading="lazy" class="absolute top-[2.02%] left-[20.77%] h-[95.96%] w-[71.98%] max-w-none object-cover" />
+          {{ bannerContent({ title: 'Gear up for the job', titleTone: 'primary', titleMax: 'max-w-[310px]', body: 'Hard-wearing workwear and safety essentials for every working day.', bodyMax: 'max-w-[416px]', cta: 'Shop Workwear', ctaTone: 'accent', href: '/design/listing.html' }) }}
+        </div>
+        <div class="grid grid-cols-1 gap-6 min-[480px]:grid-cols-2">
+          <div class="relative aspect-[236/297] overflow-hidden rounded-lg bg-accent" data-banner="small">
+            <img src="/site/img/banner-plastering.png" width="1024" height="1536" alt="" loading="lazy" class="absolute top-[17.51%] left-0 h-[119.19%] w-full max-w-none object-cover" />
+            {{ bannerContent({ size: 'small', title: 'A great finish starts here', titleTone: 'primary', titleMax: 'max-w-[188px]', body: 'Get the plastering essentials you need for a job well done.', bodyMax: 'max-w-[188px]', cta: 'Shop Plastering', ctaTone: 'primary', href: '/design/listing.html' }) }}
+          </div>
+          <div class="relative aspect-[236/297] overflow-hidden rounded-lg" data-banner="small">
+            <img src="/site/img/banner-landscaping.png" width="1287" height="1931" alt="" loading="lazy" class="absolute inset-0 size-full rounded-lg object-cover" />
+            {{ bannerContent({ size: 'small', title: 'Make more of the outdoors', titleTone: 'accent', titleMax: 'max-w-[188px]', body: 'Everything you need to transform gardens and outdoor spaces.', bodyMax: 'max-w-[188px]', cta: 'Shop Landscaping', ctaTone: 'accent', href: '/design/listing.html' }) }}
+          </div>
+        </div>
+      </div>
+
+      <div class="relative aspect-[356/618] overflow-hidden rounded-lg bg-brand-muted sm:aspect-[16/9] xl:aspect-auto" data-banner="thin">
+        <img src="/site/img/banner-trade.png" width="1122" height="1402" alt="" loading="lazy" class="absolute top-[-6.15%] left-[-27.81%] h-[112.3%] w-[155.9%] max-w-none object-cover" />
+        {{ bannerContent({ title: 'Big jobs. Better value', titleTone: 'accent', titleMax: 'max-w-[276px]', body: 'Stock up on the tools, materials and everyday essentials that keep you moving.', bodyMax: 'max-w-[276px]', cta: 'Shop Trade Essentials', ctaTone: 'accent', href: '/design/listing.html' }) }}
+      </div>
+    </div>
+  </section>
+{% endmacro %}

@@ -1,0 +1,16 @@
+{#
+  Real-prototype layout (src/site). Built from the Figma designs; no review
+  bars or annotations. Hyvä boundary: Magento_Theme::root.phtml / 1column.
+#}
+{% extends "layouts/base.njk" %}
+{% from "partials/site/header.njk" import siteHeader %}
+{% from "partials/mini-basket.njk" import miniBasket %}
+{% from "partials/alert.njk" import toastRegion %}
+{% block body %}
+  {{ siteHeader(site, fixtures.location) }}
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {{ miniBasket(fixtures.basket) }}
+  {{ toastRegion() }}
+{% endblock %}

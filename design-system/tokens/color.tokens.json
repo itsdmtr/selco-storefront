@@ -47,6 +47,41 @@
       },
       "$type": "color"
     },
+    "brand": {
+      "$type": "color",
+      "blue-100": {
+        "$value": "#e3ecf5",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11790:97; raw hex in Figma, not yet a variable"
+      },
+      "blue-200": {
+        "$value": "#c9dbed",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11790:97; raw hex in Figma, not yet a variable"
+      },
+      "blue-300": {
+        "$value": "#bdd5ec",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11790:97; raw hex in Figma, not yet a variable"
+      },
+      "blue-600": {
+        "$value": "#004495",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11790:97; Figma variable Tailwind/blue/600"
+      },
+      "blue-900": {
+        "$value": "#00214e",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11790:97; raw hex in Figma, not yet a variable"
+      },
+      "yellow-100": {
+        "$value": "#fef9c3",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11790:97; raw hex in Figma, not yet a variable"
+      },
+      "yellow-400": {
+        "$value": "#fdd300",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11790:97; Figma variable Tailwind/yellow/400"
+      },
+      "yellow-700": {
+        "$value": "#ccaa00",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11790:97; raw hex in Figma, not yet a variable"
+      }
+    },
     "status": {
       "$type": "color",
       "$description": "Generic, accessible status hues – not brand. TODO: from Figma",
@@ -86,12 +121,12 @@
     "semantic": {
       "$type": "color",
       "primary": {
-        "$value": "{color.neutral.900}",
-        "$description": "Primary action background. TODO: from Figma"
+        "$value": "{color.brand.blue-600}",
+        "$description": "Selco blue. Buttons, links on light, key UI."
       },
       "primary-hover": {
-        "$value": "{color.neutral.700}",
-        "$description": "TODO: from Figma"
+        "$value": "{color.brand.blue-900}",
+        "$description": "Navy."
       },
       "on-primary": {
         "$value": "{color.neutral.0}",
@@ -142,8 +177,8 @@
         "$description": "Decorative separators only. TODO: from Figma"
       },
       "focus": {
-        "$value": "{color.status.info}",
-        "$description": "Focus indicator – must meet 3:1 against bg and surface. TODO: from Figma"
+        "$value": "{color.brand.blue-900}",
+        "$description": "Focus ring on light backgrounds (navy)."
       },
       "disabled": {
         "$value": "{color.neutral.100}",
@@ -168,6 +203,45 @@
       "price-saving": {
         "$value": "{color.status.success}",
         "$description": "Saving vs standard price (PR-PRC-11). Never colour alone. TODO: from Figma"
+      },
+      "focus-inverse": {
+        "$value": "{color.brand.yellow-400}",
+        "$description": "Focus ring on blue and navy bars."
+      },
+      "accent": {
+        "$value": "{color.brand.yellow-400}",
+        "$description": "Selco yellow: header, primary CTA on imagery."
+      },
+      "on-accent": {
+        "$value": "{color.brand.blue-600}",
+        "$description": "Text and icons on accent."
+      },
+      "brand-deep": {
+        "$value": "{color.brand.blue-900}",
+        "$description": "Announcement bar (navy)."
+      },
+      "on-brand-deep": {
+        "$value": "{color.neutral.0}"
+      },
+      "brand-subtle": {
+        "$value": "{color.brand.blue-100}",
+        "$description": "Pale blue surfaces."
+      },
+      "brand-muted": {
+        "$value": "{color.brand.blue-200}",
+        "$description": "Toggle track, banner surfaces."
+      },
+      "brand-pale": {
+        "$value": "{color.brand.blue-300}",
+        "$description": "Banner surface."
+      },
+      "accent-subtle": {
+        "$value": "{color.brand.yellow-100}",
+        "$description": "USP strip."
+      },
+      "accent-line": {
+        "$value": "{color.brand.yellow-700}",
+        "$description": "Dividers on accent surfaces (decorative)."
       }
     }
   }

@@ -4,6 +4,7 @@
       "$type": "fontFamily",
       "sans": {
         "$value": [
+          "Inter",
           "system-ui",
           "-apple-system",
           "Segoe UI",
@@ -12,7 +13,21 @@
           "Arial",
           "sans-serif"
         ],
-        "$description": "TODO: from Figma"
+        "$description": "Figma: Inter. Not self-hosted yet – falls back to system fonts until added."
+      },
+      "display": {
+        "$value": [
+          "Gibson",
+          "Inter",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ],
+        "$description": "Figma: Gibson Bold for banner headlines. Licensed font – not included; needs Selco’s font files."
       },
       "mono": {
         "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
@@ -29,6 +44,10 @@
         "$value": 500,
         "$description": "TODO: from Figma"
       },
+      "semibold": {
+        "$value": 600,
+        "$description": "Figma homepage 11790:97: NEW badge."
+      },
       "bold": {
         "$value": 700,
         "$description": "TODO: from Figma"
@@ -36,6 +55,10 @@
     },
     "size": {
       "$type": "dimension",
+      "2xs": {
+        "$value": "0.625rem",
+        "$description": "Figma homepage 11790:97: 10 px badges."
+      },
       "xs": {
         "$value": "0.75rem",
         "$description": "TODO: from Figma"
@@ -67,10 +90,21 @@
       "4xl": {
         "$value": "2.25rem",
         "$description": "TODO: from Figma"
+      },
+      "display-sm": {
+        "$value": "1.125rem",
+        "$description": "Figma homepage 11790:97: small banner headline (Gibson 18/21)."
+      },
+      "display-lg": {
+        "$value": "2rem",
+        "$description": "Figma homepage 11790:97: banner headline (Gibson 32/36)."
       }
     },
     "line-height": {
       "$type": "number",
+      "2xs": {
+        "$value": 1.6
+      },
       "xs": {
         "$value": 1.5,
         "$description": "TODO: from Figma"
@@ -102,6 +136,12 @@
       "4xl": {
         "$value": 1.2,
         "$description": "TODO: from Figma"
+      },
+      "display-sm": {
+        "$value": 1.1667
+      },
+      "display-lg": {
+        "$value": 1.125
       }
     }
   }

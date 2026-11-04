@@ -12,6 +12,10 @@
     "gutter-lg": {
       "$value": "2rem",
       "$description": "Page side gutter from lg. TODO: from Figma"
+    },
+    "gutter-xl": {
+      "$value": "2.5rem",
+      "$description": "Figma homepage 11790:97: 40 px page gutter on desktop."
     }
   },
   "radius": {
@@ -58,6 +62,10 @@
     "container": {
       "$value": "90rem",
       "$description": "Max content width (1440 px). TODO: from Figma"
+    },
+    "container-site": {
+      "$value": "100rem",
+      "$description": "Figma desktop frame 1600 px incl. 40 px gutters (content 1520 px)."
     }
   },
   "breakpoint": {

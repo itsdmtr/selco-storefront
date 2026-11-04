@@ -61,10 +61,16 @@ for (const path of GALLERY_PAGES) {
           if (!el || el === document.body) return null;
           // Focus inside an iframe is indicated by the framed document itself.
           if (el.tagName === 'IFRAME') return { visible: true, label: 'iframe' };
-          const s = getComputedStyle(el);
-          const visible =
-            (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2) ||
-            s.boxShadow !== 'none';
+          const ring = (n: Element) => {
+            const s = getComputedStyle(n);
+            return (
+              (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2) ||
+              s.boxShadow !== 'none'
+            );
+          };
+          // Pill fields draw the ring on the pill (.focus-ring-within), not the bare input.
+          const pill = el.closest('.focus-ring-within');
+          const visible = ring(el) || (pill !== null && ring(pill));
           return {
             visible,
             label: `${el.tagName.toLowerCase()} "${(el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 40)}"`,

@@ -44,6 +44,17 @@ const pairs = [
   [S('border'), S('surface'), UI],
   [S('focus'), S('bg'), UI],
   [S('focus'), S('surface'), UI],
+  // Brand (Figma homepage)
+  [S('on-accent'), S('accent'), TEXT],
+  [S('primary'), S('accent-subtle'), TEXT],
+  [S('ink'), S('accent-subtle'), TEXT],
+  [S('accent'), S('brand-deep'), TEXT],
+  [S('on-brand-deep'), S('brand-deep'), TEXT],
+  [S('primary'), S('brand-subtle'), TEXT],
+  [S('focus'), S('accent'), UI],
+  [S('focus-inverse'), S('primary'), UI],
+  [S('focus-inverse'), S('brand-deep'), UI],
+  [S('primary'), S('brand-muted'), UI],
 ];
 
 const toRgb = (hex) => {

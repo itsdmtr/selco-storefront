@@ -1,0 +1,51 @@
+{
+  "_note": "Homepage content from Figma (Selco – E-com Platform (Web), node 11790:97). Copy is the design's; location values come from fixtures/gallery.json (fictional), not the design.",
+  "announcement": {
+    "badge": "NEW",
+    "lead": { "link": "tradeREWARDS", "text": " is now live!", "href": "#trade-rewards" },
+    "items": ["Silver members save 6%", "Gold members save 10%", "Discounts applied at checkout"],
+    "more": { "label": "Learn more", "href": "#trade-rewards" }
+  },
+  "utility": {
+    "left": [
+      { "label": "Materials", "current": true },
+      { "label": "Careers", "href": "#careers" },
+      { "label": "Blog", "href": "#blog" }
+    ],
+    "right": [
+      { "label": "Activate Offline Account", "href": "#activate-account" },
+      { "label": "Get Trade Card", "href": "#trade-card" }
+    ]
+  },
+  "categories": [
+    ["Building", "Materials"],
+    ["Timber &", "Joinery"],
+    ["Kitchens &", "Bathrooms"],
+    ["Flooring &", "Tiling"],
+    ["Plumbing &", "Heating"],
+    ["Tools, Equipment &", "Workwear"],
+    ["Painting &", "Decorating"],
+    ["Electrical, Lighting &", "Ventilation"],
+    ["Security &", "Ironmongery"],
+    ["Fixings &", "Adhesives"]
+  ],
+  "usps": [
+    {
+      "icon": "headset",
+      "title": "Dial & Deliver",
+      "before": "Call us on ",
+      "phone": "03331 886 388",
+      "after": " to place an order"
+    },
+    {
+      "icon": "package",
+      "title": "Click & Collect",
+      "text": "Buy online and collect from your nearest branch"
+    },
+    {
+      "icon": "truck-delivery",
+      "title": "Click & Deliver",
+      "text": "Free delivery on orders over £150 Ex. VAT"
+    }
+  ]
+}

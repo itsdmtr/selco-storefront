@@ -20,3 +20,4 @@ One file per decision, numbered, never renumbered. Status is one of
 | [0013](0013-listing-card-and-add-flow.md)   | Listing card and add flow                                        | Proposed |
 | [0014](0014-pdp-buy-box.md)                 | Product page buy box                                             | Proposed |
 | [0015](0015-basket.md)                      | Basket                                                           | Proposed |
+| [0016](0016-real-prototype-from-figma.md)   | Real prototype from Figma                                        | Accepted |

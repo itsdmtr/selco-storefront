@@ -1,0 +1,163 @@
+{#
+  Site header – real prototype, from Figma "Selco – E-com Platform (Web)",
+  homepage 11790:97 (desktop). Hyvä boundary: Magento_Theme::html/header.phtml
+  plus header/notification, header/links, header/menu.
+
+  Desktop follows the Figma frame. Below 1280 px there is no design yet: search moves to its
+  own row (and below 1024 px the location pill too), and the category row
+  scrolls – ASSUMPTION until the mobile design arrives.
+
+  PRD / parity: PS-GLB-01/02/04 (header, search, account), PS-GLB-10 (VAT
+  toggle), PR-LOC-02/03 (both contexts named, changeable), PR-CHK-01 (basket
+  preview), PR-NAV-01 (categories).
+#}
+{% macro siteIcon(name, size, class = '') %}<img src="/site/icons/{{ name }}.svg" width="{{ size }}" height="{{ size }}" alt="" class="shrink-0 {{ class }}" />{% endmacro %}
+
+{% macro announcement(a) %}
+  <div role="region" aria-label="Announcement" class="focus-inverse relative bg-brand-deep text-on-brand-deep" x-data="initAnnouncement" data-announcement-id="trade-rewards-2026" x-show="open">
+    <div class="container-site flex justify-center py-3 pr-12 lg:py-4.5">
+      <p class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-sm font-medium">
+        <span class="flex items-center gap-1.5">
+          <span class="rounded-full bg-accent px-1 py-0.5 text-2xs font-semibold tracking-[0.2px] text-brand-deep">{{ a.badge }}</span>
+          <span class="font-bold text-accent"><a href="{{ a.lead.href }}" class="underline hover:no-underline">{{ a.lead.link }}</a>{{ a.lead.text }}</span>
+        </span>
+        {% for item in a.items %}
+          <img src="/site/icons/point-filled.svg" width="12" height="12" alt="" class="hidden shrink-0 lg:block" />
+          <span class="hidden lg:inline">{{ item }}</span>
+        {% endfor %}
+        <img src="/site/icons/point-filled.svg" width="12" height="12" alt="" class="shrink-0" />
+        <a href="{{ a.more.href }}" class="inline-flex min-h-(--size-target-min) items-center underline hover:no-underline">{{ a.more.label }}<span class="sr-only"> about tradeREWARDS</span></a>
+      </p>
+    </div>
+    <button type="button" class="absolute top-1/2 right-3 inline-flex size-(--size-target-min) -translate-y-1/2 items-center justify-center rounded-sm lg:right-5" @click="dismiss">
+      {{ siteIcon('x-white', 20) }}<span class="sr-only">Dismiss announcement</span>
+    </button>
+  </div>
+{% endmacro %}
+
+{% macro utilityBar(u) %}
+  <div class="focus-inverse bg-primary text-xs text-on-primary">
+    <div class="container-site flex items-center justify-between gap-4 py-2">
+      <ul class="hidden items-center gap-2 lg:flex" aria-label="Selco sites">
+        {% for l in u.left %}
+          {% if not loop.first %}<li aria-hidden="true" class="h-4 w-px bg-on-primary/20"></li>{% endif %}
+          <li>
+            {% if l.current %}<a href="/site/index.html" aria-current="page" class="inline-flex min-h-(--size-target-min) items-center font-medium">{{ l.label }}</a>
+            {% else %}<a href="{{ l.href }}" class="inline-flex min-h-(--size-target-min) items-center underline hover:no-underline">{{ l.label }}</a>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="ml-auto flex items-center gap-2">
+        <ul class="hidden items-center gap-2 md:flex" aria-label="Trade account">
+          {% for l in u.right %}
+            <li><a href="{{ l.href }}" class="inline-flex min-h-(--size-target-min) items-center underline hover:no-underline">{{ l.label }}</a></li>
+            <li aria-hidden="true" class="h-4 w-px bg-on-primary/20"></li>
+          {% endfor %}
+        </ul>
+        {# VAT basis switch (parity PS-GLB-10). Name = "VAT Setting: INC", state on/off. #}
+        <div class="flex items-center gap-1.5 font-medium" x-data="initVatToggle">
+          <span id="vat-label">VAT Setting:</span>
+          <button type="button" role="switch" aria-checked="false" :aria-checked="incVat" aria-labelledby="vat-label vat-inc" class="inline-flex min-h-(--size-target-min) items-center gap-1 rounded-sm" @click="toggle" data-vat-toggle>
+            <span aria-hidden="true">EX</span>
+            <span class="relative h-4 w-8 overflow-hidden rounded-full bg-brand-muted" aria-hidden="true"><span class="absolute top-0.5 left-0.5 size-3 rounded-full bg-primary transition-transform duration-(--duration-fast) ease-out" :class="knobClass"></span></span>
+            <span id="vat-inc">INC</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro mainBar(loc, basketCount = 0, basketTotal = '£0.00') %}
+  <div class="bg-accent">
+    <div class="container-site flex flex-wrap items-center gap-x-4 gap-y-3 py-3 lg:gap-x-6 lg:py-4 xl:flex-nowrap">
+      {# Logo PNG has built-in padding; the crop reproduces the Figma frame (193 × 56). #}
+      <a href="/site/index.html" class="relative block h-10 w-[138px] shrink-0 overflow-hidden lg:h-14 lg:w-[193px]">
+        <img src="/site/img/logo.png" width="1498" height="519" alt="Selco Builders Warehouse – home" class="absolute top-[-17.42%] left-[-4.61%] h-[131.06%] w-[109.66%] max-w-none" />
+      </a>
+
+      {# Location (PR-LOC-02/03). Opens the location chooser – not designed yet, so it links to the wireframe. #}
+      <a href="/wireframes/location.html" class="focus-inverse order-last flex h-14 w-full min-w-0 items-center gap-3 rounded-full bg-primary py-2.5 pr-3.5 pl-2.5 text-on-primary hover:bg-primary-hover lg:order-none lg:w-auto lg:shrink-0" data-location>
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-subtle">{{ siteIcon('package-on-light', 24) }}</span>
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="text-sm font-bold">Where do you want your items?</span>
+          <span class="flex min-w-0 items-center gap-1.5 text-xs font-medium">
+            <span class="flex shrink-0 items-center gap-1">{{ siteIcon('truck-delivery-white', 16) }}<span class="sr-only">Delivery to </span>{{ loc.deliveryPostcode }}</span>
+            {{ siteIcon('point-filled', 12) }}
+            <span class="flex min-w-0 items-center gap-1">{{ siteIcon('building-warehouse-white', 16) }}<span class="sr-only">Collect from </span><span class="truncate">{{ loc.collectionBranch }}</span></span>
+          </span>
+        </span>
+        {{ siteIcon('chevron-down-white', 24) }}
+      </a>
+
+      <form role="search" action="#" class="order-last w-full xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
+        <label for="site-search" class="sr-only">Search everything at Selco online and in store</label>
+        <div class="focus-ring-within flex h-14 items-center gap-2 rounded-full bg-bg py-2.5 pr-2.5 pl-6">
+          <input id="site-search" name="q" type="search" autocomplete="off" placeholder="Search everything at Selco online and in store..." class="min-w-0 flex-1 self-stretch bg-transparent text-base text-primary placeholder:text-primary lg:text-sm" />
+          <button type="submit" class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary hover:bg-primary-hover">{{ siteIcon('search-white', 20) }}<span class="sr-only">Search</span></button>
+        </div>
+      </form>
+
+      <nav aria-label="Account and basket" class="ml-auto flex items-center gap-3 sm:gap-6 xl:ml-0">
+        <a href="#branches" class="hidden w-16 flex-col items-center text-sm font-medium text-primary underline-offset-4 hover:underline sm:flex">{{ siteIcon('map-search', 32) }}<span>Branches</span></a>
+        <a href="#account" class="flex w-16 flex-col items-center text-sm font-medium text-primary underline-offset-4 hover:underline">{{ siteIcon('user-circle', 32) }}<span>Log In</span></a>
+        <span aria-hidden="true" class="h-10 w-px bg-accent-line"></span>
+        <button type="button" class="relative flex w-16 flex-col items-center text-sm font-medium text-primary underline-offset-4 hover:underline" x-data="initBasketButton" @click="open" aria-haspopup="dialog" data-basket-button>
+          {{ siteIcon('shopping-cart', 32) }}
+          <span><span class="sr-only">Basket, {{ basketCount }} items, </span>{{ basketTotal }}</span>
+          <span aria-hidden="true" class="absolute -top-1 left-9 flex size-4 items-center justify-center rounded-full border-2 border-accent bg-primary text-2xs leading-none font-medium text-on-primary">{{ basketCount }}</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro categoryMenu(categories) %}
+  <nav aria-label="Categories" class="relative border-b border-accent-line/25 bg-bg">
+    <div class="container-site flex items-center gap-6 py-3 lg:h-[71px] lg:py-0">
+      <div x-data="initDisclosure" @keydown.escape.window="close" class="shrink-0">
+        <button type="button" class="flex min-h-(--size-target) items-center gap-2 text-sm font-medium text-primary" aria-expanded="false" :aria-expanded="open" aria-controls="all-categories" @click="toggle">
+          {{ siteIcon('layout-grid', 24) }}<span class="flex items-center gap-1">All Categories{{ siteIcon('chevron-down', 16) }}</span>
+        </button>
+        {# Placeholder panel until the mega menu design arrives. #}
+        <div id="all-categories" class="absolute inset-x-0 top-full z-(--z-dropdown) border-b border-accent-line/25 bg-bg shadow-md" x-show="open" x-cloak>
+          <ul class="container-site grid gap-x-6 gap-y-1 py-4 sm:grid-cols-2 lg:grid-cols-5">
+            {% for c in categories %}<li><a href="/design/listing.html" class="inline-flex min-h-(--size-target) items-center text-sm font-medium text-primary underline-offset-4 hover:underline">{{ c | join(' ') }}</a></li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      <span aria-hidden="true" class="hidden h-10 w-px shrink-0 bg-primary/20 lg:block"></span>
+      <ul class="hidden min-w-0 flex-1 items-center justify-between gap-6 overflow-x-auto lg:flex">
+        {% for c in categories %}
+          <li class="shrink-0"><a href="/design/listing.html" class="block text-center text-sm leading-5 font-medium text-primary underline hover:no-underline">{{ c[0] }}<br />{{ c[1] }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </nav>
+{% endmacro %}
+
+{% macro uspStrip(usps) %}
+  <section aria-label="Ways to shop" class="border-y border-accent-line/25 bg-accent-subtle">
+    <ul class="container-site grid gap-3 py-4 md:grid-cols-3 md:gap-6 xl:flex xl:items-center xl:justify-center xl:gap-10">
+      {% for u in usps %}
+        <li class="flex items-center gap-4 {{ 'xl:border-l xl:border-accent-line/50 xl:pl-10' if not loop.first }}">
+          {{ siteIcon(u.icon, 32) }}
+          <div class="text-sm leading-5 text-ink">
+            <p class="font-bold">{{ u.title }}</p>
+            <p class="font-medium">{% if u.phone %}{{ u.before }}<a href="tel:{{ u.phone | replace(' ', '') }}" class="underline hover:no-underline">{{ u.phone }}</a>{{ u.after }}{% else %}{{ u.text }}{% endif %}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endmacro %}
+
+{% macro siteHeader(site, loc) %}
+  {{ announcement(site.announcement) }}
+  <header id="site-header" tabindex="-1">
+    {{ utilityBar(site.utility) }}
+    {{ mainBar(loc) }}
+    {{ categoryMenu(site.categories) }}
+  </header>
+  {{ uspStrip(site.usps) }}
+{% endmacro %}

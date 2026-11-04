@@ -10,16 +10,21 @@ import { nunjucks } from './vite-plugin-nunjucks.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const src = resolve(here, 'src');
 
-// Every .html file in src/, src/components/, src/wireframes/ and src/design/ is a page.
+// Every .html file in src/, src/components/, src/wireframes/, src/design/ and src/site/ is a page.
 const pages = Object.fromEntries(
-  [src, resolve(src, 'components'), resolve(src, 'wireframes'), resolve(src, 'design')].flatMap(
-    (dir) =>
-      readdirSync(dir)
-        .filter((f) => f.endsWith('.html'))
-        .map((f) => {
-          const file = resolve(dir, f);
-          return [relative(src, file).replace(/\.html$/, ''), file];
-        }),
+  [
+    src,
+    resolve(src, 'components'),
+    resolve(src, 'wireframes'),
+    resolve(src, 'design'),
+    resolve(src, 'site'),
+  ].flatMap((dir) =>
+    readdirSync(dir)
+      .filter((f) => f.endsWith('.html'))
+      .map((f) => {
+        const file = resolve(dir, f);
+        return [relative(src, file).replace(/\.html$/, ''), file];
+      }),
   ),
 );
 
@@ -33,6 +38,7 @@ export default defineConfig({
       context: {
         fixtures: JSON.parse(readFileSync(resolve(src, 'fixtures/gallery.json'), 'utf8')),
         listing: JSON.parse(readFileSync(resolve(src, 'fixtures/listing.json'), 'utf8')),
+        site: JSON.parse(readFileSync(resolve(src, 'fixtures/site.json'), 'utf8')),
         basketDesign: JSON.parse(readFileSync(resolve(src, 'fixtures/basket-design.json'), 'utf8')),
       },
       // Same helpers the JS uses, so templates never format prices by hand.

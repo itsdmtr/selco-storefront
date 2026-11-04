@@ -91,6 +91,36 @@
   }
 }
 
+/* Real-prototype pages (src/site): Figma desktop frame is 1600 px with 40 px
+   gutters. Bars run full width; content sits in this container. */
+@utility container-site {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--ds-size-container-site);
+  padding-inline: var(--ds-spacing-gutter);
+
+  @variant lg {
+    padding-inline: var(--ds-spacing-gutter-xl);
+  }
+}
+
+/* Focus on blue and navy bars: switch the ring to yellow for descendants. */
+@utility focus-inverse {
+  --color-focus: var(--color-focus-inverse);
+}
+
+/* Pill fields (search): the ring goes on the pill, not the bare input. */
+@utility focus-ring-within {
+  &:focus-within {
+    outline: var(--ds-size-focus-width) solid var(--color-focus);
+    outline-offset: var(--ds-size-focus-offset);
+  }
+
+  & input:focus-visible {
+    outline: none;
+  }
+}
+
 @utility container-page {
   margin-inline: auto;
   width: 100%;
