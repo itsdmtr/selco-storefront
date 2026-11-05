@@ -28,8 +28,7 @@
   {% set small = b.size == 'small' %}
   <div class="relative flex h-full flex-col items-start text-on-primary {{ 'p-6 xl:p-[calc(24*var(--s))]' if small else 'p-6 sm:p-10 xl:p-[calc(40*var(--s))]' }}">
     <h2 class="w-full font-display font-bold text-on-primary {{ 'text-display-sm' if small else 'text-display-lg' }}">{{ b.title }}</h2>
-    {# Small banners are ~190 px wide at 1280–1535 px: headline and button only there. #}
-    <p class="mt-4 w-full text-sm leading-5 font-medium {{ 'xl:hidden 2xl:block' if small }}">{{ b.body }}</p>
+    <p class="mt-4 w-full text-sm leading-5 font-medium" data-banner-body>{{ b.body }}</p>
     {# One-line labels. Small banners are ~186 px wide from 1280 px, so below 1536 px their button padding drops to 12 px to fit "Shop Landscaping" (20 px as designed from 1536 px). #}
     <a href="{{ b.href }}" class="mt-auto whitespace-nowrap {{ buttonClasses('secondary', false, 'm' if small else 'xl') | trim }} {{ 'xl:[--btn-px:12px] 2xl:[--btn-px:20px]' if small }}">{{ b.cta }}</a>
   </div>

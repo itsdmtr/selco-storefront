@@ -303,6 +303,22 @@ test('banners: white titles over a navy gradient, no highlight box (Figma 11811:
   for (const o of overlays) expect(o).toContain('linear-gradient');
 });
 
+test('every banner shows its copy above the button, down to 1280 px', async ({ page }) => {
+  for (const width of [1280, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/site/index.html');
+    const gaps = await page.locator('[data-banner]').evaluateAll((els) =>
+      els.map((b) => {
+        const body = b.querySelector('[data-banner-body]')!.getBoundingClientRect();
+        const btn = b.querySelector('a.btn')!.getBoundingClientRect();
+        return body.height > 0 ? btn.top - body.bottom : -1;
+      }),
+    );
+    expect(gaps).toHaveLength(5);
+    for (const g of gaps) expect(g, `at ${width}px`).toBeGreaterThanOrEqual(8);
+  }
+});
+
 test('banner CTAs use the library Button sizes and styles', async ({ page }) => {
   await page.setViewportSize({ width: 1520, height: 1000 });
   await page.goto('/site/index.html');
