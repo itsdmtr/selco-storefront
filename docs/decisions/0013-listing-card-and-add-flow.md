@@ -1,6 +1,6 @@
 # 0013 – Listing card and add flow
 
-- **Status:** Proposed
+- **Status:** Superseded in part by the final design (05/11/2026) – see below
 - **Date:** 04/11/2026
 - **PRD / BRD:** PR-NAV-02, PR-FUL-02, PR-PRC-06, PR-LOC-05/06/14, PR-CHK-01, PR-XCT-10; BR-03, BR-05
 
@@ -45,3 +45,16 @@ the real components and measured them at 360 px
   the same template in list mode; the sheet is one `<dialog>` per page filled
   from the tile's data, so it adds no per-product markup.
 - Measurements are layout-only (neutral tokens); rerun after visual design.
+
+## Update – final design (05/11/2026)
+
+The final design (Figma "Selco – E-com Platform (Web)", 1.1_Homepage,
+"Product Item") puts the quantity and both Deliver and Collect buttons on the
+card, in the Selco visual design – option A's approach. It replaces option B
+(tile + Add + method sheet) wherever products appear as cards: homepage, the
+listing grid, related products on the PDP and recommendations in the basket
+(`partials/site/product-item.njk`). Deliver and Collect add straight to the
+basket with the card's quantity. The list view keeps option C. The method
+sheet (`add-sheet.njk`) is no longer opened from any card. Open point: the
+phone layout of the final card (one product per screen, as measured for
+option A) needs the mobile design.

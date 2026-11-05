@@ -107,6 +107,18 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
     (slate-300) and the warning and success borders are under 3:1
     (WCAG 1.4.11), and the halo is under 3:1.
 
+13. **Homepage components are shared with the draft pages** (05/11/2026):
+    the final product card (`partials/site/product-item.njk`, with the PRD
+    states added in its look), the section title (`section-title.njk`), and
+    the site header, footer and postcode modal (the modal doesn't open by
+    itself on draft pages). Used on the listing grid, the PDP's and basket's
+    product rails and the component gallery. Not changed, as they are
+    different components: basket lines, the listing's list view, the PDP
+    buy box and checkout. Prices lead with ex. VAT and swap with the
+    header's VAT switch. ADR 0013 is superseded in part. The draft header
+    stays only in the component gallery, for the mega menu, until the
+    mega menu is designed.
+
 ## Consequences and open points
 
 - **Fonts:** Inter isn't self-hosted yet (needs a dependency or font files);
@@ -117,6 +129,10 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
   production Hyvä/Commerce generate responsive images.
 - **Deployment** to GitHub/Vercel needs ADR 0012 revised first (private repo,
   protected preview, no indexing).
+- **Location in drafts:** the header shows the postcode chosen in the
+  modal (e.g. GU1 1LA, Selco Guildford), while the draft pages' own data
+  (buy box, basket, listing filters) still names the fictional ZY1 4AB and
+  Northgate Trade Centre – to be joined up when those pages are designed.
 - **Design questions:** "Available for collection" is orange on the Fence
   Wicket Gate card although Collect is enabled (shown neutral here); a few
   inc. VAT figures in the design don't match ex. VAT + 20%; the plastering

@@ -1,87 +1,67 @@
 // Behaviour of the listing design drafts (ADR 0013): tile → method sheet,
 // list view quick add, view toggle.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test.describe('product tile and add sheet (PR-NAV-02, PR-FUL-02)', () => {
+test.describe('listing grid uses the final product card (PR-NAV-02, PR-FUL-02)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/design/listing.html');
   });
 
-  test('Add opens the sheet with both methods, each with its own branch, stock and price', async ({
-    page,
-  }) => {
-    const tile = page.locator('[data-tile]').filter({ hasText: 'Sample C24 treated timber' });
-    await tile.getByRole('button', { name: /^Add Sample C24/ }).click();
-    const sheet = page.getByRole('dialog', { name: 'Add to basket' });
-    await expect(sheet).toBeVisible();
-    const collect = sheet.getByRole('radio', { name: /Collect/ });
-    const deliver = sheet.getByRole('radio', { name: /Deliver/ });
-    await expect(collect).toBeChecked();
-    await expect(sheet.locator('[data-option="collection"]')).toContainText(
-      'Northgate Trade Centre',
-    );
-    await expect(sheet.locator('[data-option="collection"]')).toContainText('Only 3 left');
-    await expect(sheet.locator('[data-option="delivery"]')).toContainText('ZY1 4AB');
-    // PR-PRC-06: different price per method (9.80 / 10.40 ex. VAT → inc. VAT).
-    await expect(sheet.locator('[data-option="collection"]')).toContainText('£11.76');
-    await expect(sheet.locator('[data-option="delivery"]')).toContainText('£12.48');
+  const card = (page: Page, name: string) =>
+    page.locator('[data-product-item]').filter({ hasText: name }).first();
 
-    // Quantity is capped at the chosen method's stock (PR-LOC-08/09).
-    const plus = sheet.getByRole('button', { name: 'Increase quantity' });
-    for (let i = 0; i < 3; i++) await plus.click({ force: i > 1 });
-    await expect(sheet.getByLabel('Quantity')).toHaveValue('3');
-    await expect(plus).toBeDisabled();
-    await expect(sheet.getByText('Maximum available is 3')).toBeVisible();
-
-    await deliver.check();
-    await expect(plus).toBeEnabled();
-    await expect(sheet.getByRole('button', { name: 'Add 3 for delivery' })).toBeVisible();
+  test('each card shows availability per method and its own price per method', async ({ page }) => {
+    const timber = card(page, 'Sample C24 treated timber');
+    await expect(timber).toContainText('£9.80');
+    await expect(timber).toContainText('Delivery £10.40 ex. VAT');
+    await expect(timber).toContainText('Only 3 left for collection');
+    await expect(timber).toContainText('Available for delivery');
   });
 
-  test('adding confirms in the sheet and moves focus to the confirmation', async ({ page }) => {
-    await page.locator('[data-tile]').first().getByRole('button', { name: /^Add/ }).click();
-    const sheet = page.getByRole('dialog');
-    await sheet.getByRole('button', { name: 'Add 1 for collection' }).click();
-    await expect(sheet.getByRole('heading', { name: 'Added to basket' })).toBeVisible();
-    const confirmation = sheet.locator('p[tabindex="-1"]');
-    await expect(confirmation).toContainText('1 × Sample cement 25 kg');
-    await expect(confirmation).toBeFocused();
-    await sheet.getByRole('button', { name: 'Keep shopping' }).click();
-    await expect(sheet).toBeHidden();
+  test('Collect and Deliver add straight to the basket with the chosen quantity', async ({
+    page,
+  }) => {
+    const cement = card(page, 'Sample cement 25 kg');
+    await cement.getByRole('button', { name: 'Increase quantity' }).click();
+    await cement.getByRole('button', { name: /^Deliver/ }).click();
+    await expect(page.getByText('Added 2 × Sample cement 25 kg for delivery.')).toBeVisible();
   });
 
   test('a method that cannot supply is disabled with the reason', async ({ page }) => {
-    const tile = page.locator('[data-tile]').filter({ hasText: 'Sample solvent cleaner' });
-    await tile.getByRole('button', { name: /^Add/ }).click();
-    const sheet = page.getByRole('dialog');
-    await expect(sheet.getByRole('radio', { name: /Deliver/ })).toBeDisabled();
-    await expect(sheet.locator('[data-option="delivery"]')).toContainText(
-      'Age-restricted – collection only',
-    );
-    await page.keyboard.press('Escape');
-    await expect(sheet).toBeHidden();
+    const cleaner = card(page, 'Sample solvent cleaner');
+    const deliver = cleaner.getByRole('button', { name: /^Deliver/ });
+    await expect(deliver).toBeDisabled();
+    await expect(deliver).toHaveAccessibleDescription('Collection only');
+    await expect(cleaner.getByRole('button', { name: /^Collect/ })).toBeEnabled();
   });
 
-  test('simulated add failure shows an error and keeps the sheet open', async ({ page }) => {
+  test('simulated add failure shows an error', async ({ page }) => {
     await page.goto('/design/listing.html?simulate=add-error');
-    await page.locator('[data-tile]').first().getByRole('button', { name: /^Add/ }).click();
-    const sheet = page.getByRole('dialog');
-    await sheet.getByRole('button', { name: 'Add 1 for collection' }).click();
-    await expect(sheet.getByRole('alert')).toContainText('couldn’t add this');
-    await expect(sheet.getByRole('heading', { name: 'Add to basket' })).toBeVisible();
+    await card(page, 'Sample cement 25 kg')
+      .getByRole('button', { name: /^Collect/ })
+      .click();
+    await expect(page.getByText(/couldn’t add Sample cement 25 kg/)).toBeVisible();
   });
 
   test('PR-XCT-10: unknown price blocks adding and never shows a price', async ({ page }) => {
-    const tile = page.locator('[data-tile]').filter({ hasText: 'Sample multi-purpose plaster' });
-    await expect(tile.getByRole('button', { name: /^Add/ })).toBeDisabled();
-    await expect(tile.getByText('Price unavailable')).toBeVisible();
-    await expect(tile.locator('[data-price-status]')).not.toContainText('£');
+    const plaster = card(page, 'Sample multi-purpose plaster');
+    await expect(plaster.getByRole('button', { name: /^Collect/ })).toBeDisabled();
+    await expect(plaster.getByText('Price unavailable')).toBeVisible();
+    await expect(plaster.locator('[data-price-status]')).not.toContainText('£');
   });
 
-  test('PR-LOC-06: not ranged routes to the stock finder instead of Add', async ({ page }) => {
-    const tile = page.locator('[data-tile]').filter({ hasText: 'Sample white cement' }).first();
-    await expect(tile.getByRole('button', { name: /^Add/ })).toHaveCount(0);
-    await expect(tile.getByRole('link', { name: /Check other branches/ })).toBeVisible();
+  test('PR-LOC-06: not ranged routes to the stock finder instead of adding', async ({ page }) => {
+    const brick = card(page, 'Sample white cement');
+    await expect(brick.getByRole('button', { name: /^Collect|^Deliver/ })).toHaveCount(0);
+    await expect(brick.getByRole('link', { name: /Check other branches/ })).toBeVisible();
+  });
+
+  test('the VAT switch in the header swaps which price leads (PS-GLB-10)', async ({ page }) => {
+    const cement = card(page, 'Sample cement 25 kg');
+    const lead = cement.locator('[data-price-status] .text-xl').filter({ visible: true });
+    await expect(lead).toHaveText('£5.95');
+    await page.getByRole('switch', { name: 'VAT Setting: INC' }).click();
+    await expect(lead).toHaveText('£7.14');
   });
 });
 
@@ -93,7 +73,7 @@ test.describe('list view (trade quick buy)', () => {
       'aria-pressed',
       'true',
     );
-    await expect(page.locator('[data-tile]').first()).toBeHidden();
+    await expect(page.locator('[data-view-list="grid"]')).toBeHidden();
     const row = page.locator('[data-row]').first();
     await expect(row).toBeVisible();
     await row.getByRole('button', { name: /^Collect Sample cement/ }).click();

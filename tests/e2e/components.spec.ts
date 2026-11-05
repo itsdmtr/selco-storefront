@@ -22,13 +22,16 @@ test.describe('PR-XCT-10 data unavailable', () => {
   test('product card blocks purchase and explains why', async ({ page }) => {
     await page.goto('/components/product-card.html');
     const card = page.locator('[data-state="unavailable"] article');
-    await expect(card.getByText('Price temporarily unavailable')).toBeVisible();
-    for (const name of [/Collect/, /Deliver/]) {
-      await expect(card.getByRole('button', { name })).toBeDisabled();
+    await expect(card.getByText('Price unavailable')).toBeVisible();
+    for (const name of [/^Collect/, /^Deliver/]) {
+      const button = card.getByRole('button', { name });
+      await expect(button).toBeDisabled();
+      await expect(button).toHaveAccessibleDescription(
+        'Can’t be added until we can confirm the price.',
+      );
     }
-    await expect(card.getByText(/can’t be added yet/)).toBeVisible();
     // Never a fallback price.
-    await expect(card.locator('.price')).not.toContainText('£');
+    await expect(card.locator('[data-price-status]')).not.toContainText('£');
   });
 
   test('stock badge says unavailable, not zero', async ({ page }) => {
@@ -56,19 +59,38 @@ test.describe('pricing', () => {
   });
 });
 
-test.describe('fulfilment actions (PR-FUL-02, PR-LOC-06)', () => {
-  test('collection-only item offers Collect but not Deliver', async ({ page }) => {
+test.describe('fulfilment actions (PR-FUL-02, PR-LOC-06, PR-LOC-16)', () => {
+  test('collection-only item: Collect works, Deliver is disabled and says why', async ({
+    page,
+  }) => {
     await page.goto('/components/product-card.html');
     const card = page.locator('[data-state="collect-only"] article');
-    await expect(card.getByRole('button', { name: /Collect/ })).toBeEnabled();
-    await expect(card.getByRole('button', { name: /Deliver/ })).toHaveCount(0);
+    await expect(card.getByRole('button', { name: /^Collect/ })).toBeEnabled();
+    const deliver = card.getByRole('button', { name: /^Deliver/ });
+    await expect(deliver).toBeDisabled();
+    await expect(deliver).toHaveAccessibleDescription('Not available for delivery');
+  });
+
+  test('Deliver and Collect add straight to the basket with the quantity', async ({ page }) => {
+    await page.goto('/components/product-card.html');
+    const card = page.locator('[data-state="default"] article');
+    await card.getByRole('button', { name: 'Increase quantity' }).click();
+    await card.getByRole('button', { name: /^Collect/ }).click();
+    await expect(page.getByText('Added 2 × Sample cement 25 kg for collection.')).toBeVisible();
   });
 
   test('not-ranged item routes to the stock finder instead of add', async ({ page }) => {
     await page.goto('/components/product-card.html');
     const card = page.locator('[data-state="not-ranged"] article');
-    await expect(card.getByRole('link', { name: 'Check stock at other branches' })).toBeVisible();
+    await expect(card.getByRole('link', { name: /Check other branches/ })).toBeVisible();
     await expect(card.getByRole('button')).toHaveCount(0);
+  });
+
+  test('without a location the card asks for a postcode', async ({ page }) => {
+    await page.goto('/components/product-card.html');
+    const card = page.locator('[data-state="company"] article');
+    await expect(card.getByRole('button', { name: /Enter your postcode/ })).toBeVisible();
+    await expect(card.getByRole('button', { name: /^Collect|^Deliver/ })).toHaveCount(0);
   });
 });
 

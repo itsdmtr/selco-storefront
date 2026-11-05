@@ -1,0 +1,215 @@
+{#
+  Product item – the final product card, Figma "Selco – E-com Platform (Web)",
+  1.1_Homepage "Product Item" (272 × 634 at 1600 px). Used wherever products
+  are shown as cards: homepage rails, the listing grid, related and
+  recommended products. Basket lines and the listing's list view are
+  different components and don't use it. Hyvä boundary:
+  Magento_Catalog::product/list/item.phtml.
+
+  Deliver and Collect are separate actions (PR-NAV-02, PR-FUL-02) that add
+  straight to the basket with the card's quantity. A method that can't
+  supply disables its button and says why (PR-LOC-14, PR-FUL-08).
+  The design shows the in-stock states only; the others below keep the
+  card's look and are ASSUMPTIONS until designed:
+    price loading / unavailable (PR-XCT-10), price per method (PR-PRC-06),
+    standard price and saving (PR-PRC-09), alternative unit (PS-CAT-10),
+    low stock, out of stock, collection only, not sold at this branch
+    (PR-LOC-06 – "Check other branches"), stock varies by branch until a
+    postcode is given (PR-LOC-16 – "Enter your postcode").
+  Price shows ex. VAT first; with the header's VAT switch on INC, inc. VAT
+  leads instead (PS-GLB-10).
+
+  p = { id, name, sku, img?, href?, badge?, badgeKind?: deal|sharp|favourite,
+        rating?, reviews?,
+        price: { status: available|loading|unavailable, exVat,
+                 standardExVat?, byMethod?: { collection, delivery },
+                 altUom?: { label, exVat } },
+        delivery:   { status, qty?, free?, promise?, good? },
+        collection: { status, qty? } }
+  status: in_stock | low | always_available | out_of_stock | restricted |
+          not_ranged | company_level | loading | unavailable
+#}
+{% from "partials/button.njk" import buttonClasses %}
+{% from "partials/field.njk" import fieldIcon %}
+
+{% macro siteIcon(name, size, class = '') %}<img src="/site/icons/{{ name }}.svg" width="{{ size }}" height="{{ size }}" alt="" class="shrink-0 {{ class }}" />{% endmacro %}
+
+{# Badges: deal (red), sharp (navy, yellow text), favourite (green). #}
+{% macro badge(kind, label, size = 'md') %}
+  {% set tone = {
+    deal: 'bg-badge-deal text-on-badge-deal',
+    sharp: 'bg-primary text-accent',
+    favourite: 'bg-badge-favourite text-on-badge-favourite'
+  } %}
+  <span class="inline-flex items-center rounded-md px-2 py-0.5 {{ 'text-sm leading-5 font-bold' if size == 'md' else 'text-xs leading-4' }} {{ tone[kind] or tone.deal }}">{{ label }}</span>
+{% endmacro %}
+
+{# Star rating (Hyvä UI "Reviews summary"): 5 × 20 px stars, overlapping 2 px. #}
+{% macro rating(p) %}
+  {% if p.rating %}
+    <p class="flex flex-wrap items-center gap-x-2 text-sm leading-5">
+      <span class="relative flex shrink-0" role="img" aria-label="Rated {{ p.rating }} out of 5">
+        {% for i in range(5) %}{{ siteIcon('star-empty', 20, '-mr-0.5 last:mr-0') }}{% endfor %}
+        <span class="absolute inset-y-0 left-0 flex overflow-hidden" style="width: {{ (p.rating / 5 * 100) | round(1) }}%">
+          {% for i in range(5) %}{{ siteIcon('star', 20, '-mr-0.5 last:mr-0') }}{% endfor %}
+        </span>
+      </span>
+      <span class="whitespace-nowrap"><span class="font-medium text-ink-strong" aria-hidden="true">{{ p.rating | string if p.rating % 1 else p.rating ~ '.0' }}</span> <span class="text-ink-subtle">({{ p.reviews }} reviews)</span></span>
+    </p>
+  {% else %}
+    <p class="text-sm leading-5 text-ink-subtle">No reviews yet</p>
+  {% endif %}
+{% endmacro %}
+
+{# One price line pair; `lead` is the basis shown large. #}
+{% macro priceLines(exVat, lead) %}
+  {% if lead == 'ex' %}
+    <p class="flex items-baseline gap-1.5"><span class="text-xl leading-7 font-bold text-primary">{{ exVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">ex. VAT</span></p>
+    <p class="text-sm leading-5 text-ink-subtle">{{ exVat | incVat | gbp }} inc. VAT</p>
+  {% else %}
+    <p class="flex items-baseline gap-1.5"><span class="text-xl leading-7 font-bold text-primary">{{ exVat | incVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">inc. VAT</span></p>
+    <p class="text-sm leading-5 text-ink-subtle">{{ exVat | gbp }} ex. VAT</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro itemPrice(p) %}
+  {% set pr = p.price %}
+  <div class="flex flex-col gap-0.5" data-price-status="{{ pr.status }}">
+    {% if pr.status == 'loading' %}
+      <div aria-busy="true">
+        <span class="sr-only">Loading price</span>
+        <span class="block h-7 w-24 animate-pulse rounded-md bg-unavailable-subtle" aria-hidden="true"></span>
+        <span class="mt-0.5 block h-5 w-28 animate-pulse rounded-md bg-unavailable-subtle" aria-hidden="true"></span>
+      </div>
+    {% elif pr.status == 'unavailable' %}
+      <p class="text-xl leading-7 font-bold text-unavailable">Price unavailable</p>
+      <p class="text-sm leading-5 text-ink-subtle">We can’t confirm the price right now.</p>
+    {% else %}
+      {% set lead = pr.byMethod.collection if pr.byMethod else pr.exVat %}
+      {% for basis in ['ex', 'inc'] %}
+        <div class="vat-{{ basis }} flex flex-col gap-0.5">
+          {% if pr.byMethod %}<p class="sr-only">Collection price:</p>{% endif %}
+          {% if pr.standardExVat and pr.standardExVat > pr.exVat %}<p class="sr-only">Your price:</p>{% endif %}
+          {{ priceLines(lead, basis) }}
+          {% if pr.byMethod %}
+            <p class="text-sm leading-5 text-ink-subtle">Delivery {{ (pr.byMethod.delivery if basis == 'ex' else pr.byMethod.delivery | incVat) | gbp }} {{ basis }}. VAT</p>
+          {% endif %}
+          {% if pr.altUom %}
+            <p class="text-sm leading-5 text-ink-subtle">{{ (pr.altUom.exVat if basis == 'ex' else pr.altUom.exVat | incVat) | gbp }} {{ pr.altUom.label }}</p>
+          {% endif %}
+          {% if pr.standardExVat and pr.standardExVat > pr.exVat %}
+            <p class="text-sm leading-5"><span class="text-ink-subtle">Was <s>{{ (pr.standardExVat if basis == 'ex' else pr.standardExVat | incVat) | gbp }}</s></span> <span class="font-bold text-price-saving">Save {{ ((pr.standardExVat - pr.exVat) if basis == 'ex' else (pr.standardExVat | incVat) - (pr.exVat | incVat)) | gbp }}</span></p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{# Availability lines, delivery first (as designed). #}
+{% macro deliveryLine(d) %}
+  {% if d.status in ['in_stock', 'always_available'] and d.free %}
+    <p class="flex items-center gap-1">{{ badge('favourite', 'Free', 'sm') }}<span class="text-availability-good">{{ d.promise }}</span></p>
+  {% elif d.status in ['in_stock', 'always_available'] %}
+    <p class="{{ 'text-availability-good' if d.good else 'text-ink-subtle' }}">{{ d.promise or 'Available for delivery' }}</p>
+  {% elif d.status == 'low' %}
+    <p class="text-ink-subtle">Only {{ d.qty }} left for delivery</p>
+  {% elif d.status == 'restricted' %}
+    <p class="text-availability-none">Collection only</p>
+  {% elif d.status == 'company_level' %}
+    <p class="text-ink-subtle">Enter your postcode to check delivery</p>
+  {% elif d.status == 'loading' %}
+    <p class="text-ink-subtle" aria-busy="true">Checking delivery…</p>
+  {% elif d.status == 'unavailable' %}
+    <p class="text-unavailable">Can’t check delivery right now</p>
+  {% else %}
+    <p class="text-availability-none">Not available for delivery</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro collectionLine(c) %}
+  {% if c.status == 'in_stock' and c.qty %}
+    <p class="text-ink-subtle">{{ c.qty }} available for collection</p>
+  {% elif c.status in ['in_stock', 'always_available'] %}
+    <p class="text-ink-subtle">Available for collection</p>
+  {% elif c.status == 'low' %}
+    <p class="text-ink-subtle">Only {{ c.qty }} left for collection</p>
+  {% elif c.status == 'company_level' %}
+    <p class="text-ink-subtle">Stock varies by branch</p>
+  {% elif c.status == 'loading' %}
+    <p class="text-ink-subtle" aria-busy="true">Checking collection…</p>
+  {% elif c.status == 'unavailable' %}
+    <p class="text-unavailable">Can’t check collection right now</p>
+  {% else %}
+    <p class="text-availability-none">Not available for collection</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro productItem(p, prefix = '') %}
+  {% set uid = prefix ~ p.id %}
+  {% set href = p.href or '/design/product.html' %}
+  {% set buyable = ['in_stock', 'low', 'always_available'] %}
+  {% set priceOk = p.price.status == 'available' %}
+  {% set canD = priceOk and p.delivery.status in buyable %}
+  {% set canC = priceOk and p.collection.status in buyable %}
+  {% set notRanged = p.collection.status == 'not_ranged' and p.delivery.status == 'not_ranged' %}
+  {% set needsPostcode = p.collection.status == 'company_level' %}
+  {% set checking = p.price.status == 'loading' or p.collection.status == 'loading' or p.delivery.status == 'loading' %}
+  {% set reason = 'Checking price and stock…' if checking else ('Can’t be added until we can confirm the price.' if p.price.status == 'unavailable' else '') %}
+  <article class="flex h-full flex-col justify-between gap-4" aria-labelledby="{{ uid }}-name" data-product-item data-sku="{{ p.sku }}">
+    <div class="flex flex-col gap-4">
+      <div class="relative aspect-square overflow-hidden bg-surface">
+        {% if p.img %}
+          <img src="/site/img/products/{{ p.img }}.jpg" width="544" height="544" alt="" loading="lazy" class="size-full object-cover" />
+        {% else %}
+          {# No product photo in the demo data – neutral placeholder. #}
+          <svg viewBox="0 0 1 1" width="544" height="544" class="size-full text-divider" aria-hidden="true"><rect width="1" height="1" fill="currentColor"/></svg>
+        {% endif %}
+        {% if p.badge %}<span class="absolute top-3 left-3">{{ badge(p.badgeKind or 'deal', p.badge) }}</span>{% endif %}
+      </div>
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-2">
+          {{ rating(p) }}
+          <div class="flex flex-col gap-1">
+            <h3 id="{{ uid }}-name" class="text-base leading-6 font-medium text-ink-strong"><a href="{{ href }}" class="line-clamp-2 underline-offset-4 hover:underline">{{ p.name }}</a></h3>
+            <p class="text-sm leading-5 text-ink-subtle"><span class="sr-only">Item code </span>{{ p.sku }}</p>
+          </div>
+        </div>
+        {{ itemPrice(p) }}
+      </div>
+    </div>
+    <div class="flex flex-col gap-4">
+      {% if notRanged %}
+        {# PR-LOC-06: not sold at this branch – no quantity or add. #}
+        <a href="#stock-finder" class="{{ buttonClasses('tertiary', true, 'xl') | trim }}">Check other branches<span class="sr-only"> for {{ p.name }}</span></a>
+        <p class="text-sm leading-5 text-availability-none">Not sold at this branch</p>
+      {% elif needsPostcode %}
+        {# PR-LOC-16: stock is company-level until a postcode is given. #}
+        <button type="button" class="{{ buttonClasses('tertiary', true, 'xl') | trim }}" x-data="initLocation" @click="openChooser" aria-haspopup="dialog" aria-controls="postcode-modal">Enter your postcode<span class="sr-only"> to buy {{ p.name }}</span></button>
+        <div class="flex flex-col gap-1 text-sm leading-5">{{ deliveryLine(p.delivery) }}{{ collectionLine(p.collection) }}</div>
+      {% else %}
+        {# Quantity – library Input field (44 px) with − / + icons. #}
+        <div x-data="initQuantity" data-min="1" data-max="99" data-value="1">
+          <label for="{{ uid }}-qty" class="sr-only">Quantity for {{ p.name }}</label>
+          <div class="field">
+            <button type="button" class="field-step field-icon" @click="decrement" :disabled="atMin" aria-controls="{{ uid }}-qty">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
+            <input id="{{ uid }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" value="1" :value="qty" @input="onInput" @blur="clamp" class="text-center" {% if not (canD or canC) %}disabled{% endif %} />
+            <button type="button" class="field-step field-action" @click="increment" :disabled="atMax" aria-controls="{{ uid }}-qty">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity</span></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3" role="group" aria-label="Add {{ p.name }} to basket">
+          {% for m in [{ word: 'delivery', label: 'Deliver', can: canD }, { word: 'collection', label: 'Collect', can: canC }] %}
+            <button type="button" class="{{ buttonClasses('primary', true, 'xl') | trim }}"
+              {% if m.can %}x-data="initQuickAdd" @click="add" :aria-busy="busy" data-name="{{ p.name }}" data-method="{{ m.word }}" data-qty-input="{{ uid }}-qty"
+              {% else %}disabled aria-describedby="{{ uid }}-{{ 'reason' if reason else m.word }}"{% endif %}>{{ m.label }}<span class="sr-only"> {{ p.name }}</span></button>
+          {% endfor %}
+        </div>
+        <div class="flex flex-col gap-1 text-sm leading-5">
+          <div id="{{ uid }}-delivery">{{ deliveryLine(p.delivery) }}</div>
+          <div id="{{ uid }}-collection">{{ collectionLine(p.collection) }}</div>
+          {% if reason %}<p id="{{ uid }}-reason" class="{{ 'text-ink-subtle' if checking else 'text-unavailable' }}">{{ reason }}</p>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </article>
+{% endmacro %}

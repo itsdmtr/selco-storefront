@@ -1,6 +1,7 @@
 {% extends "layouts/design.njk" %}
 {% from "partials/buy-box.njk" import buyBox %}
-{% from "partials/product-tile.njk" import productTile %}
+{% from "partials/site/product-item.njk" import productItem %}
+{% from "partials/site/section-title.njk" import sectionTitle %}
 {% from "partials/icon.njk" import icon %}
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/dialog.njk" import dialog %}
@@ -86,10 +87,11 @@
     <p class="mt-2 rounded-lg border border-dashed border-border p-6 text-sm text-ink-muted">Reviews widget (third party) – must meet WCAG 2.2 AA (PR-XCT-04).</p>
   </section>
 
-  <section aria-labelledby="related-title" class="mt-12">
-    <h2 id="related-title" class="text-xl font-bold">You may also need</h2>
-    <ul class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4">
-      {% for i in [2, 6, 8, 11] %}<li>{{ productTile(listing.products[i - 1], 'inc', loc, 'rel-') }}</li>{% endfor %}
+  {# Product rail as on the homepage (Figma 1.1_Homepage "Discover Real Deals"). #}
+  <section aria-labelledby="related-title" class="mt-12 flex flex-col gap-6 border-t border-rule pt-10">
+    {{ sectionTitle('related-title', 'You may also need', '/design/listing.html') }}
+    <ul class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3 xl:grid-cols-5 xl:gap-10">
+      {% for i in [2, 6, 8, 11, 12] %}<li>{{ productItem(listing.products[i - 1], 'rel-') }}</li>{% endfor %}
     </ul>
   </section>
 

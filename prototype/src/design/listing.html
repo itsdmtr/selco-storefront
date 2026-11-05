@@ -1,5 +1,5 @@
 {% extends "layouts/design.njk" %}
-{% from "partials/product-tile.njk" import productTile %}
+{% from "partials/site/product-item.njk" import productItem %}
 {% from "partials/product-row.njk" import productRow %}
 {% from "partials/icon.njk" import icon %}
 {% from "partials/field.njk" import fieldIcon %}
@@ -118,8 +118,9 @@
       <div class="py-3">{{ activeChips() }}</div>
 
       <h2 class="sr-only">Products</h2>
-      <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4" x-show="isGrid" data-view-list="grid">
-        {% for t in listing.products %}<li>{{ productTile(t, mode, loc) }}</li>{% endfor %}
+      {# Grid view: the final product card (Figma 1.1_Homepage). #}
+      <ul class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:gap-x-10 2xl:grid-cols-4" x-show="isGrid" data-view-list="grid">
+        {% for t in listing.products %}<li>{{ productItem(t) }}</li>{% endfor %}
       </ul>
       <ul class="space-y-3" x-show="isList" x-cloak data-view-list="list">
         {% for t in listing.products %}<li>{{ productRow(t, mode, loc) }}</li>{% endfor %}
@@ -128,8 +129,8 @@
       <section aria-labelledby="nr-title" class="mt-10 border-t border-divider pt-6">
         <h2 id="nr-title" class="text-lg font-bold">Not sold at your branches</h2>
         <p class="mt-1 max-w-prose text-sm text-ink-muted">{{ loc.collectionBranch }} and {{ loc.deliveryBranch }} don’t stock these. You can check other branches or change your location.</p>
-        <ul class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4" x-show="isGrid">
-          {% for t in listing.notRanged %}<li>{{ productTile(t, mode, loc) }}</li>{% endfor %}
+        <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:gap-x-10 2xl:grid-cols-4" x-show="isGrid">
+          {% for t in listing.notRanged %}<li>{{ productItem(t) }}</li>{% endfor %}
         </ul>
         <ul class="mt-4 space-y-3" x-show="isList" x-cloak>
           {% for t in listing.notRanged %}<li>{{ productRow(t, mode, loc) }}</li>{% endfor %}

@@ -3,7 +3,7 @@
   Location 11811:7548 (library "Modal A-simple", 592 px). PRD PR-LOC-01/02:
   ask for a postcode first so prices and stock are for the customer's area.
 
-  Opens by itself on the first visit; "Continue without postcode", Escape or
+  Opens by itself on the first visit to the site (not on draft pages); "Continue without postcode", Escape or
   a click outside skip it (remembered on this device), and the header's
   "Where do you want your items?" opens it again.
 
@@ -15,9 +15,9 @@
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/field.njk" import fieldIcon %}
 
-{% macro postcodeModal(choice) %}
+{% macro postcodeModal(choice, autoOpen = true) %}
   <dialog id="postcode-modal" x-data="initPostcodeModal" x-ref="dialog" aria-labelledby="postcode-modal-title" aria-describedby="postcode-modal-text"
-    data-postcode="{{ choice.postcode }}" data-branch="{{ choice.branch }}"
+    data-postcode="{{ choice.postcode }}" data-branch="{{ choice.branch }}" data-auto-open="{{ 'true' if autoOpen else 'false' }}"
     class="m-auto w-[calc(100%-2rem)] max-w-[592px] overflow-visible rounded-xl bg-transparent p-0 shadow-modal backdrop:bg-scrim"
     @click="onBackdropClick" @cancel="onCancel" @close="onClose" @open-postcode.window="open">
     <form novalidate @submit.prevent="confirm">

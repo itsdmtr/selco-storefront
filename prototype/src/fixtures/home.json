@@ -7,63 +7,107 @@
       {
         "id": "deal-boots",
         "name": "Blackrock Malvern Tan/Honey Lightweight Safety Boots, S3 Steel Toe Cap",
-        "code": "443585",
+        "sku": "443585",
         "img": "boots",
-        "badge": "deal",
-        "badgeLabel": "Real Deals",
+        "badge": "Real Deals",
+        "badgeKind": "deal",
         "rating": 4.2,
         "reviews": 247,
-        "exVat": 36.75,
-        "delivery": { "free": true, "text": "Delivery in 1-2 days" },
-        "collection": { "qty": 5 }
+        "price": {
+          "status": "available",
+          "exVat": 36.75
+        },
+        "delivery": {
+          "status": "in_stock",
+          "free": true,
+          "promise": "Delivery in 1-2 days"
+        },
+        "collection": {
+          "status": "in_stock",
+          "qty": 5
+        }
       },
       {
         "id": "deal-cement",
         "name": "Rugby Fastset Cement 25kg",
-        "code": "547930651",
+        "sku": "547930651",
         "img": "cement",
-        "badge": "deal",
-        "badgeLabel": "Real Deals",
-        "exVat": 15.6,
-        "delivery": {},
-        "collection": {}
+        "badge": "Real Deals",
+        "badgeKind": "deal",
+        "price": {
+          "status": "available",
+          "exVat": 15.6
+        },
+        "delivery": {
+          "status": "in_stock"
+        },
+        "collection": {
+          "status": "always_available"
+        }
       },
       {
         "id": "deal-paint",
         "name": "Dulux Trade Vinyl Matt 7.5L Pure Brilliant White",
-        "code": "746914",
+        "sku": "746914",
         "img": "paint",
-        "badge": "sharp",
-        "badgeLabel": "Sharp Price",
+        "badge": "Sharp Price",
+        "badgeKind": "sharp",
         "rating": 3.5,
         "reviews": 5,
-        "exVat": 48.44,
-        "delivery": {},
-        "collection": { "unavailable": true }
+        "price": {
+          "status": "available",
+          "exVat": 48.44
+        },
+        "delivery": {
+          "status": "in_stock"
+        },
+        "collection": {
+          "status": "out_of_stock"
+        }
       },
       {
         "id": "deal-fence",
         "name": "Lap Fence Panel 1829 × 1829mm (6' x 6') FSC®",
-        "code": "324420241",
+        "sku": "324420241",
         "img": "fence-panel",
-        "badge": "deal",
-        "badgeLabel": "Real Deals",
+        "badge": "Real Deals",
+        "badgeKind": "deal",
         "rating": 5,
         "reviews": 94,
-        "exVat": 25.5,
-        "delivery": { "free": true, "text": "Delivery in 2-3 days" },
-        "collection": { "qty": 5 }
+        "price": {
+          "status": "available",
+          "exVat": 25.5
+        },
+        "delivery": {
+          "status": "in_stock",
+          "free": true,
+          "promise": "Delivery in 2-3 days"
+        },
+        "collection": {
+          "status": "in_stock",
+          "qty": 5
+        }
       },
       {
         "id": "deal-drill",
         "name": "Einhell Power X-Change 18V Combi Drill Kit with 2Ah Batteries",
-        "code": "293761790",
+        "sku": "293761790",
         "img": "drill",
-        "badge": "sharp",
-        "badgeLabel": "Sharp Price",
-        "exVat": 75,
-        "delivery": { "free": true, "text": "Delivery in 1-2 days" },
-        "collection": { "qty": 5 }
+        "badge": "Sharp Price",
+        "badgeKind": "sharp",
+        "price": {
+          "status": "available",
+          "exVat": 75
+        },
+        "delivery": {
+          "status": "in_stock",
+          "free": true,
+          "promise": "Delivery in 1-2 days"
+        },
+        "collection": {
+          "status": "in_stock",
+          "qty": 5
+        }
       }
     ]
   },
@@ -134,33 +178,57 @@
       {
         "id": "patio-cleaner",
         "name": "Luxigraze Artificial Grass Concentrated Cleanser 5L",
-        "code": "456650011",
+        "sku": "456650011",
         "img": "grass-cleaner",
         "rating": 4.2,
         "reviews": 247,
-        "exVat": 22.53,
-        "delivery": {},
-        "collection": { "qty": 2 }
+        "price": {
+          "status": "available",
+          "exVat": 22.53
+        },
+        "delivery": {
+          "status": "in_stock"
+        },
+        "collection": {
+          "status": "in_stock",
+          "qty": 2
+        }
       },
       {
         "id": "patio-concrete",
         "name": "Carlton Rapid Set Fence Post Concrete 20kg",
-        "code": "547940415",
+        "sku": "547940415",
         "img": "post-concrete",
-        "exVat": 5.63,
-        "delivery": {},
-        "collection": {}
+        "price": {
+          "status": "available",
+          "exVat": 5.63
+        },
+        "delivery": {
+          "status": "in_stock"
+        },
+        "collection": {
+          "status": "always_available"
+        }
       },
       {
         "id": "patio-gate",
         "name": "Fence Wicket Gate Rounded Top 1000 x 900mm FSC®",
-        "code": "070790531",
+        "sku": "070790531",
         "img": "wicket-gate",
         "rating": 3.5,
         "reviews": 5,
-        "exVat": 36.72,
-        "delivery": { "free": true, "text": "Delivery in 2-3 days" },
-        "collection": {}
+        "price": {
+          "status": "available",
+          "exVat": 36.72
+        },
+        "delivery": {
+          "status": "in_stock",
+          "free": true,
+          "promise": "Delivery in 2-3 days"
+        },
+        "collection": {
+          "status": "always_available"
+        }
       }
     ]
   },
@@ -180,47 +248,100 @@
       {
         "id": "tools-drill",
         "name": "DeWalt 18V XR Brushless Drill Twin Kit with 2 x 5Ah Batteries",
-        "code": "293770247",
+        "sku": "293770247",
         "img": "drill-twin-kit",
         "rating": 4.2,
         "reviews": 247,
-        "exVat": 240,
-        "delivery": { "good": true },
-        "collection": {}
+        "price": {
+          "status": "available",
+          "exVat": 240
+        },
+        "delivery": {
+          "status": "in_stock",
+          "good": true
+        },
+        "collection": {
+          "status": "always_available"
+        }
       },
       {
         "id": "tools-nailer",
         "name": "Paslode IM350+ First Fix Li-Ion Gas Framing Nailer",
-        "code": "293912414",
+        "sku": "293912414",
         "img": "framing-nailer",
-        "exVat": 495,
-        "delivery": {},
-        "collection": { "qty": 5 }
+        "price": {
+          "status": "available",
+          "exVat": 495
+        },
+        "delivery": {
+          "status": "in_stock"
+        },
+        "collection": {
+          "status": "in_stock",
+          "qty": 5
+        }
       },
       {
         "id": "tools-grinder",
         "name": "Einhell Power X-Change 18V 115mm Cordless Angle Grinder Body Only",
-        "code": "293891159",
+        "sku": "293891159",
         "img": "angle-grinder",
         "rating": 3.5,
         "reviews": 5,
-        "exVat": 50,
-        "delivery": {},
-        "collection": { "unavailable": true }
+        "price": {
+          "status": "available",
+          "exVat": 50
+        },
+        "delivery": {
+          "status": "in_stock"
+        },
+        "collection": {
+          "status": "out_of_stock"
+        }
       }
     ]
   },
   "shopCategories": [
-    { "label": ["Building", "Materials"], "img": "building-materials" },
-    { "label": ["Timber &", "Joinery"], "img": "timber-joinery" },
-    { "label": ["Kitchens &", "Bathrooms"], "img": "kitchens-bathrooms" },
-    { "label": ["Flooring &", "Tiling"], "img": "flooring-tiling" },
-    { "label": ["Plumbing &", "Heating"], "img": "plumbing-heating" },
-    { "label": ["Tools, Equipment &", "Workwear"], "img": "tools-workwear" },
-    { "label": ["Painting &", "Decorating"], "img": "painting-decorating" },
-    { "label": ["Electrical, Lighting &", "Ventilation"], "img": "electrical-lighting" },
-    { "label": ["Security &", "Ironmongery"], "img": "security-ironmongery" },
-    { "label": ["Fixings &", "Adhesives"], "img": "fixings-adhesives" }
+    {
+      "label": ["Building", "Materials"],
+      "img": "building-materials"
+    },
+    {
+      "label": ["Timber &", "Joinery"],
+      "img": "timber-joinery"
+    },
+    {
+      "label": ["Kitchens &", "Bathrooms"],
+      "img": "kitchens-bathrooms"
+    },
+    {
+      "label": ["Flooring &", "Tiling"],
+      "img": "flooring-tiling"
+    },
+    {
+      "label": ["Plumbing &", "Heating"],
+      "img": "plumbing-heating"
+    },
+    {
+      "label": ["Tools, Equipment &", "Workwear"],
+      "img": "tools-workwear"
+    },
+    {
+      "label": ["Painting &", "Decorating"],
+      "img": "painting-decorating"
+    },
+    {
+      "label": ["Electrical, Lighting &", "Ventilation"],
+      "img": "electrical-lighting"
+    },
+    {
+      "label": ["Security &", "Ironmongery"],
+      "img": "security-ironmongery"
+    },
+    {
+      "label": ["Fixings &", "Adhesives"],
+      "img": "fixings-adhesives"
+    }
   ],
   "services": [
     {
@@ -295,12 +416,28 @@
     ],
     "legal": ["Legal Policies", "Modern Slavery Act", "WEEE Directive", "Cookies Policy"],
     "copyright": "© 2026 Selco All Rights Reserved.",
-    "trustpilot": { "label": "Excellent", "score": "4.5", "reviews": "2537 reviews" },
+    "trustpilot": {
+      "label": "Excellent",
+      "score": "4.5",
+      "reviews": "2537 reviews"
+    },
     "social": [
-      { "name": "YouTube", "icon": "social-youtube" },
-      { "name": "Facebook", "icon": "social-facebook" },
-      { "name": "X (Twitter)", "icon": "social-twitter" },
-      { "name": "LinkedIn", "icon": "social-linkedin" }
+      {
+        "name": "YouTube",
+        "icon": "social-youtube"
+      },
+      {
+        "name": "Facebook",
+        "icon": "social-facebook"
+      },
+      {
+        "name": "X (Twitter)",
+        "icon": "social-twitter"
+      },
+      {
+        "name": "LinkedIn",
+        "icon": "social-linkedin"
+      }
     ]
   }
 }

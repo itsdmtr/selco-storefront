@@ -48,8 +48,9 @@ document.addEventListener('alpine:init', () => {
     invalid: 'false',
 
     init() {
-      // First visit: nothing chosen and not skipped yet.
-      if (read() === null) this.$nextTick(() => this.open());
+      // First visit: nothing chosen and not skipped yet (site pages only).
+      if (this.$root.dataset.autoOpen === 'true' && read() === null)
+        this.$nextTick(() => this.open());
     },
 
     open() {

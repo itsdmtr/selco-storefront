@@ -20,7 +20,7 @@ export function nunjucks({ templatesDir, context = {}, filters = {} }) {
       },
     },
     handleHotUpdate({ file, server }) {
-      if (file.endsWith('.njk')) {
+      if (file.endsWith('.njk') || /[/\\]fixtures[/\\][^/\\]+\.json$/.test(file)) {
         server.ws.send({ type: 'full-reload' });
         return [];
       }

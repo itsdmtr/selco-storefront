@@ -2,6 +2,7 @@
 {% from "partials/state.njk" import state %}
 {% from "partials/product-card.njk" import productCard %}
 {% from "partials/product-tile.njk" import productTile %}
+{% from "partials/site/product-item.njk" import productItem %}
 {% from "partials/product-row.njk" import productRow %}
 {% from "partials/icon.njk" import icon %}
 {% set title = "Product card" %}
@@ -29,6 +30,12 @@
 {% endmacro %}
 
 {% block content %}
+  <section aria-labelledby="final-title" class="mb-10 max-w-3xl space-y-2 rounded-lg border-2 border-primary bg-brand-subtle p-4 lg:p-6" data-final-decision>
+    <h2 id="final-title" class="text-xl font-bold">Final design (05/11/2026)</h2>
+    <p>The final design (Figma 1.1_Homepage, “Product Item”) puts the quantity and both <strong>Deliver</strong> and <strong>Collect</strong> buttons on the card – option A’s approach, in the Selco visual design. It is now the product card everywhere products appear as cards: homepage, listing grid, related and recommended products. The list view keeps option C. The options below are kept as the record of the proposal (ADR 0013, superseded in part).</p>
+    <p><a href="#card-states-title" class="inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">See the final card in every state</a></p>
+  </section>
+
   <div class="max-w-3xl space-y-3">
     <h1 class="text-3xl font-bold">Product card</h1>
     <p>The PRD leaves one problem for us to propose (PR-NAV-02): a listing card has to carry two actions, Collect and Deliver, and sometimes two prices, because the two methods can come from different branches. On a phone that card also has to be quick to scan, with 44 px targets.</p>
@@ -68,7 +75,7 @@
       </div>
     {% endcall %}
 
-    {% call option('opt-b', 'B', 'Compact tile, one Add, then choose', 'Recommended – grid') %}
+    {% call option('opt-b', 'B', 'Compact tile, one Add, then choose', 'Proposed – superseded by the final design') %}
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
         {% call frame('Option B') %}
           <ul class="grid grid-cols-2 gap-3">
@@ -129,21 +136,16 @@
     <p class="text-sm text-ink-muted">Recorded as ADR 0013 (proposed). Needs Selco’s agreement that one Add opening a choice of method meets PR-NAV-02.</p>
   </section>
 
-  <h2 class="mt-12 text-2xl font-bold">Try it</h2>
-  <p class="mt-1 max-w-prose text-sm">Add opens the sheet. Choose a method and quantity, then add. Escape or the backdrop closes it.</p>
+  <h2 id="card-states-title" class="mt-12 text-2xl font-bold">Final card states</h2>
+  <p class="mt-1 max-w-prose text-sm">The final product card with the PRD states. The design shows the in-stock states; the others keep its look and are assumptions until designed. Deliver and Collect add straight to the basket – try them (and the failure simulation). Use the header’s VAT switch to see inc. VAT lead.</p>
   <div class="mt-3 flex items-start gap-3">
     <input id="sim-add-error" type="checkbox" class="mt-0.5 size-6 shrink-0 accent-primary" data-simulate-add-error />
     <label for="sim-add-error" class="min-h-(--size-target-min) text-ink">Simulate an add failure</label>
   </div>
-  <ul class="mt-4 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-    {% for i in [1, 3, 4] %}<li>{{ productTile(P[i - 1], 'inc', loc, 'try-') }}</li>{% endfor %}
-  </ul>
-
-  <h2 class="mt-12 text-2xl font-bold">Tile states</h2>
-  <p class="mt-1 max-w-prose text-sm">Each tile at the width it gets in a two-column phone grid.</p>
   {% set base = { price: { status: 'available', exVat: 5.95 }, uom: 'bag', collection: { status: 'in_stock', qty: 40 }, delivery: { status: 'in_stock', qty: 120 } } %}
   {% set states = [
     ['default', 'Default', '', P[5]],
+    ['free-delivery', 'Free delivery promise', 'As designed', { id: 'fd', name: 'Sample C24 treated timber 47 × 100 mm × 4.8 m', sku: 'TST-10005', badge: 'Real Deals', rating: 4.2, reviews: 247, price: { status: 'available', exVat: 9.8 }, delivery: { status: 'in_stock', free: true, promise: 'Delivery in 1-2 days' }, collection: { status: 'in_stock', qty: 5 } }],
     ['saving', 'Offer and standard price', 'PR-PRC-09, PR-PRC-11', P[0]],
     ['two-prices', 'Different price per method', 'PR-PRC-06', P[2]],
     ['alt-uom', 'Alternative unit price', 'PS-CAT-10', P[7]],
@@ -153,16 +155,13 @@
     ['out-both', 'Out of stock for both', 'PR-LOC-11', P[8]],
     ['not-ranged', 'Not sold at either branch', 'PR-LOC-06', listing.notRanged[0]],
     ['price-unavailable', 'Price unavailable', 'PR-XCT-10', P[4]],
-    ['stock-unavailable', 'Stock unavailable', 'PR-XCT-10', { id: 'su', name: 'Sample cement 25 kg', sku: 'TST-10001', uom: 'bag', price: base.price, collection: { status: 'unavailable' }, delivery: { status: 'unavailable' } }],
-    ['loading', 'Loading price and stock', '', { id: 'ld', name: 'Sample cement 25 kg', sku: 'TST-10001', uom: 'bag', price: { status: 'loading' }, collection: { status: 'loading' }, delivery: { status: 'loading' } }],
-    ['company', 'No location set', 'PR-LOC-16', { id: 'cl', name: 'Sample cement 25 kg', sku: 'TST-10001', uom: 'bag', price: base.price, collection: { status: 'company_level' }, delivery: { status: 'company_level' } }],
-    ['ex-vat', 'Trade, ex. VAT basis', 'PS-GLB-10', P[0], 'ex'],
-    ['hover', 'Hover (name)', '', { id: 'hv', name: 'Sample brick trowel 11 in', sku: 'TST-10009', uom: 'each', price: { status: 'available', exVat: 14.5 }, collection: base.collection, delivery: base.delivery, force: 'hover' }],
-    ['focus', 'Focus (Add)', '', { id: 'fc', name: 'Sample brick trowel 11 in', sku: 'TST-10009', uom: 'each', price: { status: 'available', exVat: 14.5 }, collection: base.collection, delivery: base.delivery, force: 'focus' }]
+    ['stock-unavailable', 'Stock unavailable', 'PR-XCT-10', { id: 'su', name: 'Sample cement 25 kg', sku: 'TST-10001', price: base.price, collection: { status: 'unavailable' }, delivery: { status: 'unavailable' } }],
+    ['loading', 'Loading price and stock', '', { id: 'ld', name: 'Sample cement 25 kg', sku: 'TST-10001', price: { status: 'loading' }, collection: { status: 'loading' }, delivery: { status: 'loading' } }],
+    ['company', 'No location set', 'PR-LOC-16', { id: 'cl', name: 'Sample cement 25 kg', sku: 'TST-10001', price: base.price, collection: { status: 'company_level' }, delivery: { status: 'company_level' } }]
   ] %}
-  <div class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-6">
+  <div class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-6">
     {% for s in states %}
-      {% call state('tile-' + s[0], s[1], s[2]) %}{{ productTile(s[3], s[4] or 'inc', loc, 'st-' + s[0] + '-') }}{% endcall %}
+      {% call state('card-' + s[0], s[1], s[2]) %}{{ productItem(s[3], 'st-' + s[0] + '-') }}{% endcall %}
     {% endfor %}
   </div>
 

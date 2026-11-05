@@ -10,6 +10,7 @@ import { hardReload } from './vite-plugin-hard-reload.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = resolve(here, 'src');
+const fixture = (name) => JSON.parse(readFileSync(resolve(src, 'fixtures', name), 'utf8'));
 
 // Every .html file in src/, src/components/, src/wireframes/, src/design/ and src/site/ is a page.
 const pages = Object.fromEntries(
@@ -36,12 +37,23 @@ export default defineConfig({
   plugins: [
     nunjucks({
       templatesDir: src,
+      // Getters: fixtures are re-read on every render, so edits show on reload.
       context: {
-        fixtures: JSON.parse(readFileSync(resolve(src, 'fixtures/gallery.json'), 'utf8')),
-        listing: JSON.parse(readFileSync(resolve(src, 'fixtures/listing.json'), 'utf8')),
-        site: JSON.parse(readFileSync(resolve(src, 'fixtures/site.json'), 'utf8')),
-        home: JSON.parse(readFileSync(resolve(src, 'fixtures/home.json'), 'utf8')),
-        basketDesign: JSON.parse(readFileSync(resolve(src, 'fixtures/basket-design.json'), 'utf8')),
+        get fixtures() {
+          return fixture('gallery.json');
+        },
+        get listing() {
+          return fixture('listing.json');
+        },
+        get site() {
+          return fixture('site.json');
+        },
+        get home() {
+          return fixture('home.json');
+        },
+        get basketDesign() {
+          return fixture('basket-design.json');
+        },
       },
       // Same helpers the JS uses, so templates never format prices by hand.
       filters: {

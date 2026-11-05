@@ -1,9 +1,10 @@
 {% extends "layouts/base.njk" %}
+{% from "partials/alert.njk" import toastRegion %}
 {% block body %}
   <header class="border-b border-divider bg-surface">
     <div class="container-page flex flex-wrap items-center justify-between gap-2 py-3">
       <a href="/index.html" class="inline-flex min-h-(--size-target-min) items-center text-sm font-medium text-ink underline underline-offset-4">Component gallery</a>
-      <p class="text-xs text-ink-muted">Unstyled placeholders – TODO: from Figma</p>
+      <p class="text-xs text-ink-muted">Components – final where marked with a Figma source</p>
     </div>
   </header>
   <main id="main" class="container-page py-6 lg:py-10">
@@ -14,4 +15,6 @@
       {% block content %}{% endblock %}
     </div>
   </main>
+  {# Add-to-basket confirmations (product card). #}
+  {% if not noToasts %}{{ toastRegion() }}{% endif %}
 {% endblock %}

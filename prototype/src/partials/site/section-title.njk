@@ -1,0 +1,16 @@
+{#
+  Section title – Figma 1.1_Homepage "Section Title": Gibson Bold 32/36 in
+  primary blue, with an optional "View all" (library Button M, trailing
+  chevron). Used for every product rail and section heading on the site.
+#}
+{% from "partials/button.njk" import buttonClasses %}
+{% from "partials/site/product-item.njk" import siteIcon %}
+
+{% macro sectionTitle(id, title, href = null) %}
+  <div class="flex items-center justify-between gap-6">
+    <h2 id="{{ id }}" class="font-display text-display-lg font-bold text-heading">{{ title }}</h2>
+    {% if href %}
+      <a href="{{ href }}" class="{{ buttonClasses('primary', false, 'm', 'trailing') | trim }} shrink-0">View all<span class="sr-only"> {{ title }}</span>{{ siteIcon('chevron-right-white', 20) }}</a>
+    {% endif %}
+  </div>
+{% endmacro %}

@@ -135,6 +135,13 @@
   }
 }
 
+/* VAT basis (PS-GLB-10): prices render both ways; the header's VAT switch
+   sets <html data-vat-mode>. Ex. VAT leads by default, as designed. */
+[data-vat-mode='inc'] .vat-ex,
+html:not([data-vat-mode='inc']) .vat-inc {
+  display: none;
+}
+
 /* Review aid: add ?grid to the URL to overlay the 12-column grid. */
 [data-grid-overlay] {
   display: none;

@@ -1,23 +1,23 @@
 {% extends "layouts/gallery.njk" %}
 {% from "partials/state.njk" import state %}
-{% from "partials/product-card.njk" import productCard %}
+{% from "partials/site/product-item.njk" import productItem %}
 {% set title = "Product card" %}
-{% set prd = "PR-NAV-02, PR-FUL-02, PR-LOC-05, PR-LOC-06, PR-LOC-07, PR-LOC-14, PR-PRC-09, PR-FUL-08, PR-XCT-10" %}
-{% set intro = "Collect and Deliver are separate actions, each available only when that method can supply. Fitting two actions and possibly two prices on a phone is an open design question (PRD note on PR-NAV-02)." %}
-{% set inStock = { method: 'collection', status: 'in_stock', qty: 24, place: 'Northgate' } %}
-{% set delIn = { method: 'delivery', status: 'in_stock', qty: 120 } %}
-{% set p = { status: 'available', mode: 'ex', exVat: 6.25, uom: 'bag' } %}
+{% set prd = "PR-NAV-02, PR-FUL-02, PR-LOC-05, PR-LOC-06, PR-LOC-14, PR-LOC-16, PR-PRC-06, PR-PRC-09, PR-FUL-08, PR-XCT-10 · Figma: 1.1_Homepage, Product Item" %}
+{% set intro = "The final product card, as on the homepage, listing and product rails. Deliver and Collect are separate actions that add straight to the basket; a method that can’t supply is disabled and says why. The design shows the in-stock states – the others keep its look and are assumptions until designed." %}
+{% set price = { status: 'available', exVat: 5.95 } %}
+{% set both = { delivery: { status: 'in_stock', free: true, promise: 'Delivery in 1-2 days' }, collection: { status: 'in_stock', qty: 24 } } %}
+{% set base = { name: 'Sample cement 25 kg', sku: 'TST-10001', price: price } %}
 {% block content %}
-  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-    {% call state('default', 'Default') %}{{ productCard({ id: 'pc-default', name: 'Sample cement 25 kg', sku: 'TST-10001', badge: 'Offer', price: { status: 'available', mode: 'ex', exVat: 5.5, standardExVat: 6.25, uom: 'bag', reason: 'Your trade account price' }, collection: inStock, delivery: delIn }) }}{% endcall %}
-    {% call state('hover', 'Hover') %}{{ productCard({ id: 'pc-hover', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'hover' }) }}{% endcall %}
-    {% call state('focus', 'Focus') %}{{ productCard({ id: 'pc-focus', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'focus' }) }}{% endcall %}
-    {% call state('disabled', 'Disabled') %}{{ productCard({ id: 'pc-disabled', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'disabled' }) }}{% endcall %}
-    {% call state('loading', 'Loading – adding') %}{{ productCard({ id: 'pc-loading', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'loading' }) }}{% endcall %}
-    {% call state('error', 'Error – add failed') %}{{ productCard({ id: 'pc-error', name: 'Sample cement 25 kg', sku: 'TST-10001', price: p, collection: inStock, delivery: delIn, state: 'error' }) }}{% endcall %}
-    {% call state('unavailable', 'Data unavailable', 'PR-XCT-10') %}{{ productCard({ id: 'pc-unavailable', name: 'Sample cement 25 kg', sku: 'TST-10001', price: { status: 'unavailable' }, collection: { method: 'collection', status: 'unavailable' }, delivery: { method: 'delivery', status: 'unavailable' } }) }}{% endcall %}
-    {% call state('collect-only', 'Collection only – delivery out of stock', 'PR-LOC-05, PR-LOC-07') %}{{ productCard({ id: 'pc-collect', name: 'Sample sharp sand 20 kg', sku: 'TST-10002', price: p, collection: inStock, delivery: { method: 'delivery', status: 'out_of_stock', place: 'Riverside Depot' } }) }}{% endcall %}
-    {% call state('not-ranged', 'Not ranged at either branch', 'PR-LOC-06') %}{{ productCard({ id: 'pc-notranged', name: 'Sample facing brick', sku: 'TST-10003', price: p, collection: { method: 'collection', status: 'not_ranged', place: 'Northgate' }, delivery: { method: 'delivery', status: 'not_ranged' } }) }}{% endcall %}
-    {% call state('restricted', 'Age-restricted', 'PR-FUL-08, PR-PDP-05') %}{{ productCard({ id: 'pc-restricted', name: 'Sample solvent cleaner 1 L', sku: 'TST-10004', price: p, collection: inStock, delivery: { method: 'delivery', status: 'restricted' } }) }}{% endcall %}
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-6">
+    {% call state('default', 'Default', 'As designed') %}{{ productItem({ id: 'pc-default', name: base.name, sku: base.sku, badge: 'Real Deals', rating: 4.2, reviews: 247, price: price, delivery: both.delivery, collection: both.collection }) }}{% endcall %}
+    {% call state('sharp', 'Sharp Price badge, no reviews') %}{{ productItem({ id: 'pc-sharp', name: base.name, sku: base.sku, badge: 'Sharp Price', badgeKind: 'sharp', price: price, delivery: { status: 'in_stock' }, collection: { status: 'always_available' } }) }}{% endcall %}
+    {% call state('saving', 'Offer and standard price', 'PR-PRC-09') %}{{ productItem({ id: 'pc-saving', name: base.name, sku: base.sku, badge: 'Offer', price: { status: 'available', exVat: 5.5, standardExVat: 6.25 }, delivery: both.delivery, collection: both.collection }) }}{% endcall %}
+    {% call state('by-method', 'Different price per method', 'PR-PRC-06') %}{{ productItem({ id: 'pc-bymethod', name: 'Sample C24 treated timber 47 × 100 mm × 4.8 m', sku: 'TST-10005', price: { status: 'available', exVat: 9.8, byMethod: { collection: 9.8, delivery: 10.4 } }, delivery: { status: 'in_stock' }, collection: { status: 'low', qty: 3 } }) }}{% endcall %}
+    {% call state('collect-only', 'Collection only – delivery out of stock', 'PR-LOC-05, PR-LOC-07') %}{{ productItem({ id: 'pc-collect', name: 'Sample sharp sand 20 kg', sku: 'TST-10002', price: price, delivery: { status: 'out_of_stock' }, collection: both.collection }) }}{% endcall %}
+    {% call state('restricted', 'Age-restricted', 'PR-FUL-08') %}{{ productItem({ id: 'pc-restricted', name: 'Sample solvent cleaner 1 L', sku: 'TST-10004', price: price, delivery: { status: 'restricted' }, collection: both.collection }) }}{% endcall %}
+    {% call state('not-ranged', 'Not sold at either branch', 'PR-LOC-06') %}{{ productItem({ id: 'pc-notranged', name: 'Sample facing brick', sku: 'TST-10003', price: price, delivery: { status: 'not_ranged' }, collection: { status: 'not_ranged' } }) }}{% endcall %}
+    {% call state('company', 'No location set', 'PR-LOC-16') %}{{ productItem({ id: 'pc-company', name: base.name, sku: base.sku, price: price, delivery: { status: 'company_level' }, collection: { status: 'company_level' } }) }}{% endcall %}
+    {% call state('loading', 'Checking price and stock') %}{{ productItem({ id: 'pc-loading', name: base.name, sku: base.sku, price: { status: 'loading' }, delivery: { status: 'loading' }, collection: { status: 'loading' } }) }}{% endcall %}
+    {% call state('unavailable', 'Data unavailable', 'PR-XCT-10') %}{{ productItem({ id: 'pc-unavailable', name: base.name, sku: base.sku, price: { status: 'unavailable' }, delivery: { status: 'unavailable' }, collection: { status: 'unavailable' } }) }}{% endcall %}
   </div>
 {% endblock %}

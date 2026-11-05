@@ -1,5 +1,7 @@
 {% extends "layouts/base.njk" %}
-{% from "partials/header.njk" import header %}
+{% from "partials/site/header.njk" import siteHeader as finalHeader %}
+{% from "partials/site/footer.njk" import siteFooter %}
+{% from "partials/site/postcode-modal.njk" import postcodeModal %}
 {% from "partials/alert.njk" import toastRegion %}
 {% from "partials/add-sheet.njk" import addSheet %}
 {% from "partials/mini-basket.njk" import miniBasket %}
@@ -9,14 +11,17 @@
     <div class="container-page flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm text-info">
       <a href="/design/index.html" class="inline-flex min-h-(--size-target-min) items-center font-bold underline underline-offset-4">Design drafts</a>
       <span class="font-bold">{{ title }}</span>
-      <span class="hidden sm:inline">Neutral tokens – Selco brand to come from Figma</span>
+      <span class="hidden sm:inline">Draft page in the final site chrome – components shared with the homepage use the final design</span>
       {% if wireframe %}<a href="/wireframes/{{ wireframe }}.html" class="ml-auto inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Wireframe</a>{% endif %}
     </div>
   </div>
-  {% if siteHeader %}{{ header(fixtures.nav, fixtures.location, 'set', 3, '', 'site-header') }}{% endif %}
-  <main id="main" class="container-page py-6">
+  {# Final header and footer (Figma 1.1_Homepage), as on /site/. #}
+  {% if siteHeader %}{{ finalHeader(site) }}{% endif %}
+  <main id="main" tabindex="-1" class="container-site py-6">
     {% block content %}{% endblock %}
   </main>
+  {% if siteHeader %}{{ siteFooter(home.footer) }}{% endif %}
+  {{ postcodeModal(site.locationChoice, false) }}
   {{ addSheet() }}
   {{ miniBasket(fixtures.basket) }}
   {{ toastRegion() }}
