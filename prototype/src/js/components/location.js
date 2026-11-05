@@ -3,35 +3,13 @@
 //   initLocation      – the header's "Where do you want your items?" button
 // The choice is kept on this device. PROTOTYPE: whatever is typed, the one
 // suggestion is the postcode in the modal's data-postcode.
-const KEY = 'selco-location';
-const SKIPPED = 'skipped';
-
-function read() {
-  try {
-    return window.localStorage.getItem(KEY);
-  } catch {
-    return null; // storage blocked – behave like a first visit
-  }
-}
-
-function write(value) {
-  try {
-    window.localStorage.setItem(KEY, value);
-  } catch {
-    // storage blocked – the choice lasts for this page only
-  }
-}
-
-function savedChoice() {
-  const raw = read();
-  if (!raw || raw === SKIPPED) return null;
-  try {
-    const value = JSON.parse(raw);
-    return value && value.postcode && value.branch ? value : null;
-  } catch {
-    return null;
-  }
-}
+import {
+  SKIPPED,
+  readRaw as read,
+  writeRaw as write,
+  savedChoice,
+  localise,
+} from '../location-store.js';
 
 document.addEventListener('alpine:init', () => {
   const { Alpine } = window;
@@ -196,4 +174,45 @@ document.addEventListener('alpine:init', () => {
       window.dispatchEvent(new CustomEvent('open-postcode'));
     },
   }));
+});
+
+// --- Draft pages ------------------------------------------------------------
+// A [data-loc-scope] element was rendered with the prototype's one choice
+// (data-loc-postcode / data-loc-branch). Its text follows the customer's
+// actual choice: the rendered values when chosen, "your postcode" / "your
+// branch" when not. [data-loc-show="set"] only shows once a location is set,
+// and [data-open-postcode] links open the postcode modal.
+const originals = new WeakMap();
+
+function paintScope(scope, choice) {
+  const rendered = { postcode: scope.dataset.locPostcode, branch: scope.dataset.locBranch };
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) =>
+      node.parentElement?.closest('script, style, template, #postcode-modal')
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_ACCEPT,
+  });
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!originals.has(node)) originals.set(node, node.nodeValue);
+    const text = localise(originals.get(node), rendered, choice);
+    if (text !== node.nodeValue) node.nodeValue = text;
+  }
+  scope.querySelectorAll('[data-loc-show="set"]').forEach((el) => {
+    el.hidden = !choice;
+  });
+}
+
+function paint(choice = savedChoice()) {
+  document.querySelectorAll('[data-loc-scope]').forEach((scope) => paintScope(scope, choice));
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => paint());
+else paint();
+window.addEventListener('location-change', (event) => paint(event.detail));
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-open-postcode]');
+  if (!link || !document.getElementById('postcode-modal')) return;
+  event.preventDefault();
+  window.dispatchEvent(new CustomEvent('open-postcode'));
 });

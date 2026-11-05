@@ -7,7 +7,7 @@
 {% set title = "Basket" %}
 {% set wireframe = "basket" %}
 {% set siteHeader = true %}
-{% set loc = fixtures.location %}
+{% set loc = draftLocation %}
 {% set b = basketDesign %}
 {% set model = { thresholdExVat: b.thresholdExVat, options: b.options, lines: b.lines, scenarios: b.scenarios, location: loc } %}
 
@@ -49,7 +49,7 @@
 {% endmacro %}
 
 {% block content %}
-  <div x-data="initBasket" data-basket="{{ model | dump }}">
+  <div x-data="initBasket" data-basket="{{ model | dump }}" @location-change.window="render">
     {# Review aid – not part of the design. #}
     <fieldset class="mb-6 rounded-md border-2 border-dashed border-info bg-info-subtle p-3 text-sm text-info">
       <legend class="px-1 font-bold">Scenario (review aid)</legend>
@@ -68,7 +68,7 @@
     <p class="sr-only" role="status" x-text="announceText"></p>
 
     <div class="mt-4 space-y-3">
-      <p class="flex items-start gap-2 rounded-md bg-warning-subtle p-3 text-sm text-warning" x-show="hasNotice" x-cloak>{{ icon('alert', 16, '', 'mt-0.5') }}<span x-text="notice"></span></p>
+      <p class="flex items-start gap-2 rounded-md bg-warning-subtle p-3 text-sm text-warning" x-show="hasNotice" x-cloak>{{ icon('alert', 16, '', 'mt-0.5') }}<span x-text="noticeText"></span></p>
       <p class="flex flex-wrap items-center gap-2 rounded-md border border-border p-3 text-sm" x-show="guest">{{ icon('user', 16) }}<span>Trade customer? <strong class="text-ink">Sign in at checkout</strong> to see your account prices. Your basket is kept.</span></p>
       <p class="flex flex-wrap items-center gap-x-3 rounded-md bg-surface p-3 text-sm" x-show="showUndo" x-cloak role="status"><span x-text="undoText"></span><button type="button" data-undo class="inline-flex min-h-(--size-target-min) items-center font-medium text-ink underline underline-offset-4" @click="undo">Undo</button></p>
     </div>
@@ -91,7 +91,7 @@
               <h2 id="grp-collect" class="flex items-center gap-2 text-lg font-bold">{{ icon('store', 20) }}<span x-text="collectHeading">Collect from {{ loc.collectionBranch }}</span></h2>
               <p class="text-sm">Usually ready within 1 hour of ordering (placeholder) · Open until 17:00</p>
             </div>
-            <a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change branch</a>
+            <a href="/wireframes/location.html" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change branch</a>
           </header>
           <ul class="divide-y divide-divider">{{ lineTemplate('collectLines') }}</ul>
           <p class="flex justify-between border-t border-divider p-4 text-sm"><span>Collection subtotal</span><strong class="text-ink" x-text="collectSubtotalText"></strong></p>
@@ -105,7 +105,7 @@
                 <h2 id="grp-deliver" class="flex items-center gap-2 text-lg font-bold">{{ icon('truck', 20) }}<span x-text="deliverHeading">Delivery to {{ loc.deliveryPostcode }}</span></h2>
                 <p class="text-sm">From {{ loc.deliveryBranch }}. Dates are estimates until your order is dispatched.</p>
               </div>
-              <a href="/wireframes/location.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change postcode</a>
+              <a href="/wireframes/location.html" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change postcode</a>
             </div>
             <fieldset>
               <legend class="mb-2 text-sm font-bold text-ink">Delivery option</legend>

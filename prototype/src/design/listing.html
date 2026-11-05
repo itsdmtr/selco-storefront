@@ -8,12 +8,12 @@
 {% set title = "Product listing" %}
 {% set wireframe = "listing" %}
 {% set siteHeader = true %}
-{% set loc = fixtures.location %}
+{% set loc = draftLocation %}
 {% set mode = 'inc' %}
 
 {% macro facets(prefix) %}
   {% set groups = [
-    ['Availability', [['Collect from ' ~ fixtures.location.collectionBranch, 186, true], ['Deliver to ' ~ fixtures.location.deliveryPostcode, 241, false], ['Include items not sold at my branches', 38, false]], true],
+    ['Availability', [['Collect from ' ~ draftLocation.collectionBranch, 186, true], ['Deliver to ' ~ draftLocation.deliveryPostcode, 241, false], ['Include items not sold at my branches', 38, false]], true],
     ['Brand', [['Sample brand A', 64, true], ['Sample brand B', 41, false], ['Sample brand C', 22, false]], true],
     ['Price', [['Under £5', 40, false], ['£5 to £10', 120, false], ['£10 to £25', 98, false], ['Over £25', 54, false]], false],
     ['Bag size', [['20 kg', 61, false], ['25 kg', 143, false], ['Bulk bag', 12, false]], false],
@@ -38,7 +38,7 @@
 
 {% macro activeChips() %}
   <ul class="flex flex-wrap items-center gap-2" aria-label="Active filters">
-    {% for c in ['Collect from ' ~ fixtures.location.collectionBranch, 'Sample brand A'] %}
+    {% for c in ['Collect from ' ~ draftLocation.collectionBranch, 'Sample brand A'] %}
       <li><a href="#" class="inline-flex min-h-(--size-target) items-center gap-1.5 rounded-full bg-secondary px-3 text-sm text-on-secondary hover:bg-secondary-hover">{{ c }}{{ icon('x', 16) }}<span class="sr-only"> – remove filter</span></a></li>
     {% endfor %}
     <li><a href="#" class="inline-flex min-h-(--size-target) items-center px-1 text-sm text-ink underline underline-offset-4 hover:no-underline">Clear all</a></li>
@@ -128,7 +128,7 @@
 
       <section aria-labelledby="nr-title" class="mt-10 border-t border-divider pt-6">
         <h2 id="nr-title" class="text-lg font-bold">Not sold at your branches</h2>
-        <p class="mt-1 max-w-prose text-sm text-ink-muted">{{ loc.collectionBranch }} and {{ loc.deliveryBranch }} don’t stock these. You can check other branches or change your location.</p>
+        <p class="mt-1 max-w-prose text-sm text-ink-muted">{% if loc.collectionBranch == loc.deliveryBranch %}{{ loc.collectionBranch }} doesn’t{% else %}{{ loc.collectionBranch }} and {{ loc.deliveryBranch }} don’t{% endif %} stock these. You can check other branches or change your location.</p>
         <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:gap-x-10 2xl:grid-cols-4" x-show="isGrid">
           {% for t in listing.notRanged %}<li>{{ productItem(t) }}</li>{% endfor %}
         </ul>

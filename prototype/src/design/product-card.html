@@ -7,7 +7,7 @@
 {% from "partials/icon.njk" import icon %}
 {% set title = "Product card" %}
 {% set wireframe = "listing" %}
-{% set loc = fixtures.location %}
+{% set loc = draftLocation %}
 {% set P = listing.products %}
 
 {% macro frame(label) %}
@@ -60,7 +60,7 @@
         {% call frame('Option A') %}
           <ul class="space-y-3">
             {% for t in P %}{% if loop.index <= 3 %}
-              <li>{{ productCard({ id: 'opt-a-' + loop.index, name: t.name, sku: t.sku, badge: t.badge, price: { status: t.price.status, mode: 'inc', exVat: t.price.exVat, standardExVat: t.price.standardExVat, uom: t.uom, reason: t.price.reason }, collection: { method: 'collection', status: t.collection.status, qty: t.collection.qty, place: 'Northgate' }, delivery: { method: 'delivery', status: t.delivery.status, qty: t.delivery.qty } }) }}</li>
+              <li>{{ productCard({ id: 'opt-a-' + loop.index, name: t.name, sku: t.sku, badge: t.badge, price: { status: t.price.status, mode: 'inc', exVat: t.price.exVat, standardExVat: t.price.standardExVat, uom: t.uom, reason: t.price.reason }, collection: { method: 'collection', status: t.collection.status, qty: t.collection.qty, place: loc.collectionBranch }, delivery: { method: 'delivery', status: t.delivery.status, qty: t.delivery.qty } }) }}</li>
             {% endif %}{% endfor %}
           </ul>
         {% endcall %}

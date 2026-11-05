@@ -17,12 +17,15 @@
   </div>
   {# Final header and footer (Figma 1.1_Homepage), as on /site/. #}
   {% if siteHeader %}{{ finalHeader(site) }}{% endif %}
-  <main id="main" tabindex="-1" class="container-site py-6">
+  {# data-loc-*: the location this page is rendered with; js/components/location.js
+     swaps it for the customer's choice, or "your postcode" / "your branch". #}
+  <main id="main" tabindex="-1" class="container-site py-6" data-loc-scope data-loc-postcode="{{ draftLocation.deliveryPostcode }}" data-loc-branch="{{ draftLocation.collectionBranch }}">
     {% block content %}{% endblock %}
   </main>
   {% if siteHeader %}{{ siteFooter(home.footer) }}{% endif %}
   {{ postcodeModal(site.locationChoice, false) }}
   {{ addSheet() }}
-  {{ miniBasket(fixtures.basket) }}
+  {# The mini basket's gallery copy names the gallery's two branches. #}
+  <div data-loc-scope data-loc-postcode="{{ fixtures.location.deliveryPostcode }}" data-loc-branch="{{ fixtures.location.collectionBranch }}|{{ fixtures.location.deliveryBranch }}">{{ miniBasket(fixtures.basket) }}</div>
   {{ toastRegion() }}
 {% endblock %}

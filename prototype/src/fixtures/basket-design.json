@@ -41,7 +41,7 @@
       "other": {
         "exVat": null,
         "stock": 0,
-        "blockedReason": "Out of stock for delivery from Riverside Depot."
+        "blockedReason": "Out of stock for delivery from {deliveryBranch}."
       }
     },
     {
@@ -109,7 +109,7 @@
       "mode": "inc",
       "patch": {
         "c-sand": {
-          "notice": "Only 6 available to collect at Northgate Trade Centre, so we reduced this from 10."
+          "notice": "Only 6 available to collect at {collectionBranch}, so we reduced this from 10."
         },
         "d-timber": { "qty": 45 }
       }

@@ -6,6 +6,7 @@
 import { lineExVat, lineIncVat, isOverStock, moveLine, totals } from '../../lib/basket.ts';
 import { formatPrice } from '../../lib/format.ts';
 import { addVat } from '../../lib/vat.ts';
+import { localise } from '../location-store.js';
 
 const METHOD_WORD = { collection: 'collection', delivery: 'delivery' };
 
@@ -55,6 +56,7 @@ document.addEventListener('alpine:init', () => {
     checkoutBlocked: false,
     checkoutReason: '',
     notice: '',
+    noticeText: '',
     hasNotice: false,
     loyalty: '',
     hasLoyalty: false,
@@ -138,7 +140,7 @@ document.addEventListener('alpine:init', () => {
           ? `Price changed from ${this.money(l.changedFromExVat)} when you signed in.`
           : '',
         hasNotice: Boolean(l.notice),
-        notice: l.notice ?? '',
+        notice: this.say(l.notice ?? ''),
         isOver: over,
         overText: over
           ? `Only ${l.stock} available for ${METHOD_WORD[l.method]}. Reduce the quantity, or move some to ${other}.`
@@ -149,8 +151,16 @@ document.addEventListener('alpine:init', () => {
         canMove: !l.other.blockedReason,
         cannotMove: Boolean(l.other.blockedReason),
         moveLabel: l.method === 'collection' ? 'Deliver instead' : 'Collect instead',
-        moveReason: l.other.blockedReason ?? '',
+        moveReason: this.say(l.other.blockedReason ?? ''),
       };
+    },
+
+    // Fixture copy names the location as {collectionBranch}, {deliveryPostcode}
+    // and {deliveryBranch}; it follows the customer's chosen location.
+    say(text) {
+      const loc = this.data.location ?? {};
+      const filled = text.replace(/\{(\w+)\}/g, (m, k) => loc[k] ?? m);
+      return localise(filled, { postcode: loc.deliveryPostcode, branch: loc.collectionBranch });
     },
 
     render() {
@@ -171,11 +181,11 @@ document.addEventListener('alpine:init', () => {
       this.isEmpty = this.lines.length === 0;
       this.hasLines = !this.isEmpty;
       this.hasNotice = Boolean(this.notice) && this.hasLines;
+      this.noticeText = this.say(this.notice);
       this.hasLoyalty = Boolean(this.loyalty) && this.hasLines;
       this.countText = `${t.lineCount} ${t.lineCount === 1 ? 'line' : 'lines'}`;
-      const loc = this.data.location ?? {};
-      this.collectHeading = `Collect from ${loc.collectionBranch ?? 'your branch'}`;
-      this.deliverHeading = `Delivery to ${loc.deliveryPostcode ?? 'your postcode'}`;
+      this.collectHeading = this.say('Collect from {collectionBranch}');
+      this.deliverHeading = this.say('Delivery to {deliveryPostcode}');
       this.collectSubtotalText = formatPrice(sum(collect));
       this.deliverSubtotalText = formatPrice(sum(deliver));
 

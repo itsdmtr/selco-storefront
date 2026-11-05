@@ -8,10 +8,10 @@
 {% set title = "Product details" %}
 {% set wireframe = "product" %}
 {% set siteHeader = true %}
-{% set loc = fixtures.location %}
+{% set loc = draftLocation %}
 {% set main = {
   id: 'main', name: 'Sample cement 25 kg', uom: 'bag', mode: 'inc', qty: 10,
-  price: { status: 'available', exVat: 5.95, standardExVat: 6.25, reason: 'Branch offer at Northgate Trade Centre' },
+  price: { status: 'available', exVat: 5.95, standardExVat: 6.25, reason: 'Branch offer at ' ~ loc.collectionBranch },
   collection: { status: 'in_stock', qty: 40 }, delivery: { status: 'in_stock', qty: 120 }
 } %}
 
@@ -99,8 +99,8 @@
     {% call dialog('stock-finder', 'Stock near ' ~ loc.deliveryPostcode, 'right') %}
       <p class="text-sm text-ink-muted">Nearest first. Collection stock for {{ main.name }}.</p>
       <ul class="mt-3 divide-y divide-divider">
-        {% for b in [['Northgate Trade Centre', '2.1 miles', '40 in stock', 'current'], ['Riverside Depot', '3.4 miles', '12 in stock', 'switch'], ['Hillside Yard', '8.0 miles', 'Out of stock', ''], ['Eastfield Branch', '11.2 miles', 'Not sold here', '']] %}
-          <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+        {% for b in [[loc.collectionBranch, '2.1 miles', '40 in stock', 'current'], ['Riverside Depot', '3.4 miles', '12 in stock', 'switch'], ['Hillside Yard', '8.0 miles', 'Out of stock', ''], ['Eastfield Branch', '11.2 miles', 'Not sold here', '']] %}
+          <li class="flex flex-wrap items-center justify-between gap-3 py-3"{% if b[3] == 'current' %} data-loc-show="set"{% endif %}>
             <div><p class="font-bold text-ink">{{ b[0] }}{% if b[3] == 'current' %} <span class="text-sm font-normal text-ink-muted">(your branch)</span>{% endif %}</p><p class="text-sm">{{ b[1] }} · {{ b[2] }}</p></div>
             {% if b[3] == 'switch' %}<a href="/wireframes/location.html" class="{{ buttonClasses('tertiary') | trim }} text-sm">Collect from here</a>{% endif %}
           </li>

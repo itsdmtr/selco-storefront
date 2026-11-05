@@ -4,6 +4,7 @@
 import { formatPrice } from '../../lib/format.ts';
 import { addVat } from '../../lib/vat.ts';
 import { simulateAddError } from './add-sheet.js';
+import { localise } from '../location-store.js';
 
 const ADD_DELAY_MS = 700;
 const WASTE = 0.1; // ASSUMPTION: 10% for cuts and waste – real rule from product data (PR-PDP-02).
@@ -57,6 +58,15 @@ document.addEventListener('alpine:init', () => {
     dims: { length: 0, width: 0 },
     calcQty: 0,
 
+    // The panels name the location the page was rendered with; follow the
+    // customer's actual choice (see location-store.js).
+    say(text) {
+      return localise(text, {
+        postcode: this.cfg.delivery.place,
+        branch: this.cfg.collection.place,
+      });
+    },
+
     init() {
       this.cfg = JSON.parse(this.$el.dataset.config);
       this.qty = this.cfg.qty;
@@ -102,7 +112,9 @@ document.addEventListener('alpine:init', () => {
         const over = m.can && this.qty > limit;
         this[`${k}Over`] = over;
         this[`${k}OverText`] = over
-          ? `Only ${limit} available${key === 'collection' && m.place ? ` at ${m.place}` : ' for delivery'}. Lower the quantity or try the other option.`
+          ? this.say(
+              `Only ${limit} available${key === 'collection' && m.place ? ` at ${m.place}` : ' for delivery'}. Lower the quantity or try the other option.`,
+            )
           : '';
         // Not disabled while busy: disabling the focused button would drop focus.
         this[`${k}Disabled`] = !m.can || over;
@@ -151,7 +163,7 @@ document.addEventListener('alpine:init', () => {
         } else {
           const where =
             key === 'collection' ? `for collection` : `for delivery to ${this.cfg.delivery.place}`;
-          this[`${k}AddedText`] = `Added ${this.qty} ${where}.`;
+          this[`${k}AddedText`] = this.say(`Added ${this.qty} ${where}.`);
           this[`${k}Added`] = true;
           // The panel's status region announces it; the toast is only for the
           // sticky bar, when the panel is off screen.

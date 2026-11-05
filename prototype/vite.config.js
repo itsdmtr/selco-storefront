@@ -51,6 +51,16 @@ export default defineConfig({
         get home() {
           return fixture('home.json');
         },
+        // Draft pages render the prototype's one location choice (the postcode
+        // modal's); the page then follows what the customer actually chose.
+        get draftLocation() {
+          const c = fixture('site.json').locationChoice;
+          return {
+            collectionBranch: c.branch,
+            deliveryPostcode: c.postcode,
+            deliveryBranch: c.branch,
+          };
+        },
         get basketDesign() {
           return fixture('basket-design.json');
         },

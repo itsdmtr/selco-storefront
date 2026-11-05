@@ -101,7 +101,8 @@ test.describe('PDP buy box (PR-PDP-01, PR-FUL-02)', () => {
     // PR-LOC-08: above collection stock only Collect is disabled, with the reason.
     await box.getByLabel(/Quantity/).fill('5');
     await expect(collect.getByRole('button', { name: 'Collect 5' })).toBeDisabled();
-    await expect(collect).toContainText('Only 3 available at Northgate Trade Centre');
+    // No location chosen in a fresh browser, so the branch is "your branch".
+    await expect(collect).toContainText('Only 3 available at your branch');
     await expect(deliver.getByRole('button', { name: 'Deliver 5' })).toBeEnabled();
   });
 
@@ -270,5 +271,42 @@ test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
     await page.getByLabel('Empty', { exact: true }).check();
     await expect(page.getByRole('heading', { name: 'Your basket is empty' })).toBeVisible();
     await expect(summary(page)).toBeHidden();
+  });
+});
+
+test.describe('draft pages follow the location chosen in the header (PR-LOC-01/02/03)', () => {
+  const chosen = { postcode: 'GU1 1LA', branch: 'Selco Guildford' };
+
+  test('with no location they say "your branch" and "your postcode"', async ({ page }) => {
+    await page.goto('/design/basket.html');
+    await expect(page.locator('#grp-collect')).toHaveText('Collect from your branch');
+    await expect(page.locator('#grp-deliver')).toHaveText('Delivery to your postcode');
+    await page.goto('/design/listing.html');
+    await expect(page.getByText('Your branch doesn’t stock these.')).toBeVisible();
+  });
+
+  test('choosing a postcode from the basket updates the page in place', async ({ page }) => {
+    await page.goto('/design/basket.html');
+    await page.getByRole('link', { name: 'Change postcode' }).click();
+    const modal = page.getByRole('dialog', { name: 'Enter your postcode' });
+    await modal.getByRole('combobox').fill('gu');
+    await modal.getByRole('option', { name: /GU1 1LA/ }).click();
+    await modal.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.locator('#grp-collect')).toHaveText(`Collect from ${chosen.branch}`);
+    await expect(page.locator('#grp-deliver')).toHaveText(`Delivery to ${chosen.postcode}`);
+    await expect(page).toHaveURL(/\/design\/basket\.html$/);
+  });
+
+  test('a saved location names the branch on every draft page', async ({ page }) => {
+    await page.addInitScript(
+      (value) => localStorage.setItem('selco-location', value),
+      JSON.stringify(chosen),
+    );
+    await page.goto('/design/listing.html');
+    await expect(page.getByText(`${chosen.branch} doesn’t stock these.`)).toBeVisible();
+    await page.goto('/design/product.html');
+    await page.getByRole('link', { name: 'Check stock at other branches' }).click();
+    const finder = page.getByRole('dialog', { name: `Stock near ${chosen.postcode}` });
+    await expect(finder.getByText(`${chosen.branch} (your branch)`)).toBeVisible();
   });
 });

@@ -119,6 +119,16 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
     stays only in the component gallery, for the mega menu, until the
     mega menu is designed.
 
+14. **Draft pages follow the chosen location** (05/11/2026): the listing,
+    product, buy box, product card and basket drafts name the postcode and
+    branch chosen in the postcode modal, and update as soon as it changes.
+    With none chosen they say "your postcode" / "your branch", and the stock
+    finder drops its "your branch" row. "Change postcode", "Change branch" and
+    "Change your location" open the postcode modal. ASSUMPTION: one branch
+    serves both collection and delivery for the chosen postcode, since the
+    modal sets a single branch – so "X and Y don't stock these" becomes
+    "X doesn't stock these".
+
 ## Consequences and open points
 
 - **Fonts:** Inter isn't self-hosted yet (needs a dependency or font files);
@@ -129,10 +139,9 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
   production Hyvä/Commerce generate responsive images.
 - **Deployment** to GitHub/Vercel needs ADR 0012 revised first (private repo,
   protected preview, no indexing).
-- **Location in drafts:** the header shows the postcode chosen in the
-  modal (e.g. GU1 1LA, Selco Guildford), while the draft pages' own data
-  (buy box, basket, listing filters) still names the fictional ZY1 4AB and
-  Northgate Trade Centre – to be joined up when those pages are designed.
+- **Location in drafts:** joined up – see decision 14. The component
+  gallery and wireframes keep the fictional ZY1 4AB and Northgate Trade
+  Centre, since they show states rather than a customer's session.
 - **Design questions:** "Available for collection" is orange on the Fence
   Wicket Gate card although Collect is enabled (shown neutral here); a few
   inc. VAT figures in the design don't match ex. VAT + 20%; the plastering
