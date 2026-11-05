@@ -1,5 +1,5 @@
 {#
-  Homepage hero banners – Figma homepage 11790:187 (desktop, 1520 px):
+  Homepage hero banners – Figma 1.1_Homepage 11811:7502 (was 11790:187) (desktop, 1520 px):
   wide 620 × 618 | long 496 × 297 over two small 236 × 297 | thin 356 × 618,
   24 px gaps. Business-managed content in production (PR-CMS-01): each banner
   is a CMS block; images, copy and links are data.
@@ -16,14 +16,22 @@
 
 {% from "partials/button.njk" import buttonClasses %}
 
+{#
+  Banner treatment (Figma 11811:7502): photo, navy gradient (primary 50% →
+  clear from 25%), white Gibson title, white copy 16 px below it and a yellow
+  library Button (XL on large banners, M on small) pinned to the bottom.
+  NOTE: white copy on photography – contrast depends on each image.
+#}
+{% macro bannerOverlay() %}<div aria-hidden="true" class="absolute inset-0 rounded-lg bg-linear-to-b from-primary/50 from-25% to-primary/0"></div>{% endmacro %}
+
 {% macro bannerContent(b) %}
   {% set small = b.size == 'small' %}
-  <div class="relative flex h-full flex-col items-start {{ 'p-6 xl:p-[calc(24*var(--s))]' if small else 'p-6 sm:p-10 xl:p-[calc(40*var(--s))]' }}">
-    <h2 class="w-fit {{ b.titleMax }} px-3 py-2 font-display font-bold {{ 'text-display-sm' if small else 'text-display-lg' }} {{ 'bg-accent text-on-accent' if b.titleTone == 'accent' else 'bg-primary text-on-primary' }}">{{ b.title }}</h2>
+  <div class="relative flex h-full flex-col items-start text-on-primary {{ 'p-6 xl:p-[calc(24*var(--s))]' if small else 'p-6 sm:p-10 xl:p-[calc(40*var(--s))]' }}">
+    <h2 class="w-full font-display font-bold text-on-primary {{ 'text-display-sm' if small else 'text-display-lg' }}">{{ b.title }}</h2>
     {# Small banners are ~190 px wide at 1280–1535 px: headline and button only there. #}
-    <p class="w-full {{ b.bodyMax }} bg-bg p-2 text-sm leading-5 font-medium text-ink {{ 'xl:hidden 2xl:block' if small }}">{{ b.body }}</p>
-    {# Library Button (Hyvä UI V2.8): XL on large banners, M on small; Secondary = yellow. #}
-    <a href="{{ b.href }}" class="mt-auto {{ buttonClasses('secondary' if b.ctaTone == 'accent' else 'primary', false, 'm' if small else 'xl') | trim }}">{{ b.cta }}</a>
+    <p class="mt-4 w-full text-sm leading-5 font-medium {{ 'xl:hidden 2xl:block' if small }}">{{ b.body }}</p>
+    {# One-line labels. Small banners are ~186 px wide from 1280 px, so below 1536 px their button padding drops to 12 px to fit "Shop Landscaping" (20 px as designed from 1536 px). #}
+    <a href="{{ b.href }}" class="mt-auto whitespace-nowrap {{ buttonClasses('secondary', false, 'm' if small else 'xl') | trim }} {{ 'xl:[--btn-px:12px] 2xl:[--btn-px:20px]' if small }}">{{ b.cta }}</a>
   </div>
 {% endmacro %}
 
@@ -37,29 +45,35 @@
         <div class="absolute inset-0 overflow-hidden rounded-lg">
           <img src="/site/img/banner-wide.png" width="1287" height="1931" alt="" fetchpriority="high" class="absolute top-[-17.02%] left-0 h-[150.04%] w-full max-w-none object-cover" />
         </div>
-        {{ bannerContent({ title: 'Give your space a fresh finish', titleTone: 'accent', titleMax: 'max-w-[455px] xl:max-w-[calc(455*var(--s))]', body: 'From timber to finishing touches, find everything for your next project.', bodyMax: 'max-w-[486px] xl:max-w-[calc(486*var(--s))]', cta: 'Shop Timber & Joinery', ctaTone: 'accent', href: '/design/listing.html' }) }}
+        {{ bannerOverlay() }}
+        {{ bannerContent({ title: 'Give your space a fresh finish', body: 'From timber to finishing touches, find everything for your next project.', cta: 'Shop Timber & Joinery', href: '/design/listing.html' }) }}
       </div>
 
       <div class="flex flex-col gap-6 xl:gap-[calc(24*var(--s))]">
         <div class="relative aspect-[496/297] overflow-hidden rounded-lg bg-brand-pale" data-banner="long">
-          <img src="/site/img/banner-workwear.png" width="1402" height="1122" alt="" loading="lazy" class="absolute top-[2.02%] left-[20.77%] h-[95.96%] w-[71.98%] max-w-none object-cover" />
-          {{ bannerContent({ title: 'Gear up for the job', titleTone: 'primary', titleMax: 'max-w-[310px] xl:max-w-[calc(310*var(--s))]', body: 'Hard-wearing workwear and safety essentials for every working day.', bodyMax: 'max-w-[416px] xl:max-w-[calc(416*var(--s))]', cta: 'Shop Workwear', ctaTone: 'accent', href: '/design/listing.html' }) }}
+          <img src="/site/img/banner-workwear.jpg" width="992" height="594" alt="" loading="lazy" class="absolute inset-0 size-full rounded-lg object-cover" />
+          {{ bannerOverlay() }}
+          {{ bannerContent({ title: 'Gear up for the job', body: 'Hard-wearing workwear and safety essentials for every working day.', cta: 'Shop Workwear', href: '/design/listing.html' }) }}
         </div>
         <div class="grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 xl:gap-[calc(24*var(--s))]">
-          <div class="relative aspect-[236/297] overflow-hidden rounded-lg bg-accent" data-banner="small">
-            <img src="/site/img/banner-plastering.png" width="1024" height="1536" alt="" loading="lazy" class="absolute top-[17.51%] left-0 h-[119.19%] w-full max-w-none object-cover" />
-            {{ bannerContent({ size: 'small', title: 'A great finish starts here', titleTone: 'primary', titleMax: 'max-w-[188px] xl:max-w-[calc(188*var(--s))]', body: 'Get the plastering essentials you need for a job well done.', bodyMax: 'max-w-[188px] xl:max-w-[calc(188*var(--s))]', cta: 'Shop Plastering', ctaTone: 'primary', href: '/design/listing.html' }) }}
+          <div class="relative aspect-[236/297] overflow-hidden rounded-lg bg-brand-pale" data-banner="small">
+            <img src="/site/img/banner-plastering.jpg" width="944" height="1416" alt="" loading="lazy" class="absolute inset-0 size-full rounded-lg object-cover" />
+            {{ bannerOverlay() }}
+            {# Copy as in the design, which repeats the workwear banner's text – check with design. #}
+            {{ bannerContent({ size: 'small', title: 'A great finish starts here', body: 'Hard-wearing workwear and safety essentials for every working day.', cta: 'Shop Plastering', href: '/design/listing.html' }) }}
           </div>
           <div class="relative aspect-[236/297] overflow-hidden rounded-lg" data-banner="small">
             <img src="/site/img/banner-landscaping.png" width="1287" height="1931" alt="" loading="lazy" class="absolute inset-0 size-full rounded-lg object-cover" />
-            {{ bannerContent({ size: 'small', title: 'Make more of the outdoors', titleTone: 'accent', titleMax: 'max-w-[188px] xl:max-w-[calc(188*var(--s))]', body: 'Everything you need to transform gardens and outdoor spaces.', bodyMax: 'max-w-[188px] xl:max-w-[calc(188*var(--s))]', cta: 'Shop Landscaping', ctaTone: 'accent', href: '/design/listing.html' }) }}
+            {{ bannerOverlay() }}
+            {{ bannerContent({ size: 'small', title: 'Make more of the outdoors', body: 'Everything you need to transform gardens and outdoor spaces.', cta: 'Shop Landscaping', href: '/design/listing.html' }) }}
           </div>
         </div>
       </div>
 
       <div class="relative aspect-[356/618] overflow-hidden rounded-lg bg-brand-muted sm:aspect-[16/9] xl:aspect-[356/618]" data-banner="thin">
         <img src="/site/img/banner-trade.png" width="1122" height="1402" alt="" loading="lazy" class="absolute top-[-6.15%] left-[-27.81%] h-[112.3%] w-[155.9%] max-w-none object-cover" />
-        {{ bannerContent({ title: 'Big jobs. Better value', titleTone: 'accent', titleMax: 'max-w-[276px] xl:max-w-[calc(276*var(--s))]', body: 'Stock up on the tools, materials and everyday essentials that keep you moving.', bodyMax: 'max-w-[276px] xl:max-w-[calc(276*var(--s))]', cta: 'Shop Trade Essentials', ctaTone: 'accent', href: '/design/listing.html' }) }}
+        {{ bannerOverlay() }}
+        {{ bannerContent({ title: 'Big jobs. Better value', body: 'Stock up on the tools, materials and everyday essentials that keep you moving.', cta: 'Shop Trade Essentials', href: '/design/listing.html' }) }}
       </div>
     </div>
   </section>

@@ -45,7 +45,11 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
 6. **Hero banners scale as one block** from their 1520 px design width:
    ratios, gaps, inner padding and text-box widths scale; type does not.
    They use 24 px gaps and don't snap to the 12-column grid – kept as drawn
-   (confirmed by design, 04/11/2026).
+   (confirmed by design, 04/11/2026). From the final homepage (11811:7502,
+   05/11/2026) titles are white on a navy gradient (no highlight box) and
+   every CTA is the yellow Secondary button; the workwear and plastering
+   banners have new images. Below 1536 px the small banners' buttons use
+   12 px side padding so their labels stay on one line.
 7. Copy comes from the design; customer data (location, basket) stays
    fictional fixtures.
 8. **Buttons come from the component library** "Selco – Hyvä UI V2.8"
@@ -79,6 +83,7 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
   protected preview, no indexing).
 - **Design questions:** "Available for collection" is orange on the Fence
   Wicket Gate card although Collect is enabled (shown neutral here); a few
-  inc. VAT figures in the design don't match ex. VAT + 20%.
+  inc. VAT figures in the design don't match ex. VAT + 20%; the plastering
+  banner repeats the workwear banner's copy.
 - **Library notes for design:** "Only" and "Only (Round)" icon buttons are
   identical (both round); button colours are raw hex, not Figma variables.

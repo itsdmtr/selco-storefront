@@ -283,36 +283,24 @@ test.describe('header behaviour', () => {
   });
 });
 
-test('banner title highlight hugs one-line titles and fills the width once they wrap', async ({
+test('banners: white titles over a navy gradient, no highlight box (Figma 11811:7502)', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto('/site/index.html');
-  await page.evaluate(() => document.fonts.ready);
   const titles = await page.locator('[data-banner] h2').evaluateAll((els) =>
     els.map((h) => {
-      const range = document.createRange();
-      range.selectNodeContents(h);
-      const rects = Array.from(range.getClientRects());
       const s = getComputedStyle(h);
-      return {
-        lines: new Set(rects.map((r) => Math.round(r.top))).size,
-        box: h.getBoundingClientRect().width,
-        text:
-          Math.max(...rects.map((r) => r.width)) +
-          parseFloat(s.paddingLeft) +
-          parseFloat(s.paddingRight),
-        max: parseFloat(s.maxWidth),
-      };
+      return [s.color, s.backgroundColor];
     }),
   );
-  // Line breaks depend on the fallback font (Gibson isn't loaded), so check
-  // the rule per title; the narrow banners always wrap.
-  expect(titles.some((t) => t.lines > 1)).toBe(true);
-  for (const t of titles) {
-    if (t.lines === 1) expect(Math.abs(t.box - t.text)).toBeLessThan(1);
-    else expect(Math.abs(t.box - t.max)).toBeLessThan(1);
-  }
+  expect(titles).toHaveLength(5);
+  for (const t of titles) expect(t).toEqual(['rgb(255, 255, 255)', 'rgba(0, 0, 0, 0)']);
+  const overlays = await page
+    .locator('[data-banner] > [aria-hidden="true"]')
+    .evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage));
+  expect(overlays).toHaveLength(5);
+  for (const o of overlays) expect(o).toContain('linear-gradient');
 });
 
 test('banner CTAs use the library Button sizes and styles', async ({ page }) => {
@@ -326,11 +314,11 @@ test('banner CTAs use the library Button sizes and styles', async ({ page }) => 
         Math.round(a.getBoundingClientRect().height),
       ]),
     );
-  // Figma 11790:97: XL Secondary ×2, M Primary, M Secondary, XL Secondary.
+  // Figma 11811:7502: all Secondary (yellow) – XL on large banners, M on small.
   expect(ctas).toEqual([
     ['secondary', 48],
     ['secondary', 48],
-    ['primary', 40],
+    ['secondary', 40],
     ['secondary', 40],
     ['secondary', 48],
   ]);
