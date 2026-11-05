@@ -64,6 +64,21 @@ const pairs = [
   [S('on-btn-tertiary'), S('btn-tertiary'), TEXT],
   [S('on-btn-transparent-hover'), S('bg'), TEXT],
   [S('on-btn-tertiary'), S('accent'), TEXT],
+  // Homepage (Figma 11698:12356)
+  [S('heading'), S('bg'), TEXT],
+  [S('ink-strong'), S('bg'), TEXT],
+  [S('ink-strong'), S('brand-subtle'), TEXT],
+  [S('ink-strong'), S('accent'), TEXT],
+  [S('ink-subtle'), S('bg'), TEXT],
+  [S('on-badge-deal'), S('badge-deal'), TEXT],
+  [S('on-badge-favourite'), S('badge-favourite'), TEXT],
+  [S('availability-good'), S('bg'), TEXT],
+  [S('availability-none'), S('bg'), TEXT],
+  [S('field-value'), S('bg'), TEXT],
+  [S('accent'), S('primary'), TEXT],
+  [S('footer-link'), S('footer'), TEXT],
+  [S('on-primary'), S('footer'), TEXT],
+  [S('on-primary'), S('footer-aside'), TEXT],
 ];
 
 const toRgb = (hex) => {

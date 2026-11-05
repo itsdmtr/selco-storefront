@@ -1,4 +1,4 @@
-// Real prototype: homepage header and banners from Figma (node 11790:97).
+// Real prototype: homepage from Figma (header/banners 11790:97, full page 11698:12356).
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -90,12 +90,22 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1600
     // The utility bar and main header bar are never capped.
     expect(await box('header .bg-accent > div')).toEqual([0, 2560]);
     expect(await box('header > div:first-child > div')).toEqual([0, 2560]);
+    // So are the trade card promo and the footer (design decision, 05/11/2026).
+    expect(await box('[data-trade-card]')).toEqual([0, 2560]);
+    expect(await box('[data-trade-card] > div')).toEqual([0, 2560]);
+    expect(await box('[data-site-footer]')).toEqual([0, 2560]);
+    // Footer keeps the Figma split 504 : 1096.
+    expect(await box('[data-site-footer] > div:first-child')).toEqual([
+      0,
+      Math.round((2560 * 504) / 1600),
+    ]);
     // Everything else centres at 1600 px.
     for (const sel of [
       '[aria-label="Announcement"] > div',
       'nav[aria-label="Categories"] > div',
       'section[aria-label="Ways to shop"] > ul',
       'section[aria-label="Featured ranges"]',
+      'main > .container-site',
     ])
       expect(await box(sel), sel).toEqual([480, 1600]);
   });
@@ -114,6 +124,110 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1600
     expect(cols[0]).toEqual([40, 90]);
     expect(cols[1]).toEqual([170, 90]);
     expect(cols[11]).toEqual([1470, 90]);
+  });
+});
+
+test.describe('homepage sections below the banners (Figma 11698:12356)', () => {
+  test('section positions and sizes at 1600 px', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/site/index.html');
+    const box = (sel: string) =>
+      page
+        .locator(sel)
+        .first()
+        .evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return [
+            Math.round(r.top + window.scrollY),
+            Math.round(r.left),
+            Math.round(r.width),
+            Math.round(r.height),
+          ];
+        });
+    // [top, left, width, height] from the Figma frame. Each section follows a
+    // 1 px rule with 40 px above and below it.
+    expect(await box('[data-home-section="real-deals"] [data-product-item]')).toEqual([
+      1135, 40, 272, 634,
+    ]);
+    expect(await box('[data-offer]')).toEqual([1914, 40, 440, 618]);
+    expect(await box('[data-home-section="categories"] img')).toEqual([2613, 65, 80, 80]);
+    expect(await box('[data-home-section="patio"] [data-promo]')).toEqual([2830, 976, 584, 698]);
+    expect(await box('[data-home-section="trending"] [data-promo]')).toEqual([3609, 40, 584, 698]);
+    expect(await box('[data-home-section="services"] li')).toEqual([4388, 40, 362, 341]);
+    expect(await box('[data-trade-card]')).toEqual([4809, 0, 1600, 432]);
+    const footer = await box('[data-site-footer]');
+    expect(footer.slice(0, 3)).toEqual([5241, 0, 1600]);
+    expect(await box('[data-site-footer] > div:first-child')).toEqual([5241, 0, 504, footer[3]]);
+  });
+
+  test('the desktop layout holds at its 1200 px minimum content width', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/site/index.html');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
+    const rows = await page.evaluate(() => {
+      const tops = (sel: string) =>
+        new Set(
+          [...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().top)),
+        ).size;
+      return {
+        deals: tops('[data-home-section="real-deals"] [data-product-item]'),
+        patio: tops('[data-home-section="patio"] [data-product-item]'),
+        categories: tops('[data-home-section="categories"] li'),
+        services: tops('[data-home-section="services"] li'),
+        width: document.querySelector('main > .container-site > div')!.getBoundingClientRect()
+          .width,
+      };
+    });
+    // Same single rows as the 1600 px design, inside 1200 px of content.
+    expect(rows).toEqual({ deals: 1, patio: 1, categories: 1, services: 1, width: 1200 });
+  });
+
+  test('product items: two separate actions; an unavailable method is disabled and says why (PR-NAV-02, PR-LOC-14)', async ({
+    page,
+  }) => {
+    await page.goto('/site/index.html');
+    const paint = page.getByRole('article', { name: /Dulux Trade Vinyl Matt/ });
+    await expect(paint.getByRole('button', { name: /^Deliver/ })).toBeEnabled();
+    const collect = paint.getByRole('button', { name: /^Collect/ });
+    await expect(collect).toBeDisabled();
+    await expect(collect).toHaveAccessibleDescription('Not available for collection');
+    await expect(paint.getByRole('img', { name: 'Rated 3.5 out of 5' })).toBeVisible();
+    // inc. VAT is calculated from ex. VAT (20%).
+    await expect(paint).toContainText('£48.44');
+    await expect(paint).toContainText('£58.13 inc. VAT');
+    // Quantity stepper.
+    const qty = paint.getByRole('textbox', { name: /Quantity/ });
+    await paint.getByRole('button', { name: 'Increase quantity' }).click();
+    await expect(qty).toHaveValue('2');
+  });
+
+  test('New Offers scroll with previous and next', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto('/site/index.html');
+    const prev = page.getByRole('button', { name: 'Previous offers' });
+    const next = page.getByRole('button', { name: 'Next offers' });
+    const track = page.locator('#offers-track');
+    await expect(prev).toBeDisabled();
+    await next.click();
+    await expect.poll(() => track.evaluate((t) => t.scrollLeft)).toBeGreaterThan(400);
+    await expect(prev).toBeEnabled();
+    await next.click();
+    await expect(next).toBeDisabled();
+  });
+
+  test('footer links and social profiles have names', async ({ page }) => {
+    await page.goto('/site/index.html');
+    const nav = page.getByRole('navigation', { name: 'Footer' });
+    for (const h of ['Help', 'Services', 'About'])
+      await expect(nav.getByRole('heading', { name: h })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Get a Trade Card' })).toBeVisible();
+    for (const s of ['YouTube', 'Facebook', 'X (Twitter)', 'LinkedIn'])
+      await expect(page.getByRole('link', { name: `Selco on ${s}` })).toBeVisible();
   });
 });
 

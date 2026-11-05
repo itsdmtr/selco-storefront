@@ -4,6 +4,7 @@
 #}
 {% extends "layouts/base.njk" %}
 {% from "partials/site/header.njk" import siteHeader %}
+{% from "partials/site/footer.njk" import siteFooter %}
 {% from "partials/mini-basket.njk" import miniBasket %}
 {% from "partials/alert.njk" import toastRegion %}
 {% block body %}
@@ -11,6 +12,7 @@
   <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
+  {{ siteFooter(home.footer) }}
   {{ miniBasket(fixtures.basket) }}
   {{ toastRegion() }}
   {# ?grid overlay (review aid): the Figma 12-column grid, from 1024 px. #}

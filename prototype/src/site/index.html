@@ -1,7 +1,9 @@
 {% extends "layouts/site.njk" %}
 {% from "partials/site/hero-banners.njk" import heroBanners %}
+{% from "partials/site/home-sections.njk" import homeSections %}
 {% set title = "Home" %}
 {% block content %}
   <h1 class="sr-only">Selco Builders Warehouse</h1>
   {{ heroBanners() }}
+  {{ homeSections(home) }}
 {% endblock %}

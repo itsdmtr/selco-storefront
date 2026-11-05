@@ -17,6 +17,7 @@
 @source '../**/*.html';
 @source '../**/*.njk';
 @source '../js/**/*.js';
+@source '../fixtures/home.json';
 
 /* Gallery aid: `data-force-state="hover focus"` renders hover/focus styles
    without interaction so every state can be reviewed and tested. In Hyvä the

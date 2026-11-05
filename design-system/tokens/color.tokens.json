@@ -124,6 +124,42 @@
       "slate-600": {
         "$value": "#475569",
         "$description": "From Figma: Selco – Hyvä UI V2.8, Button 1286:12715; raw hex, not yet a variable"
+      },
+      "blue-150": {
+        "$value": "#92c2fa",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design (Figma name: blue/300)"
+      },
+      "blue-950": {
+        "$value": "#011c44",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design (Figma name: blue/900)"
+      },
+      "red-600": {
+        "$value": "#dc2626",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design"
+      },
+      "green-700": {
+        "$value": "#15803d",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design"
+      },
+      "orange-700": {
+        "$value": "#c2410c",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design"
+      },
+      "gray-900": {
+        "$value": "#111827",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design"
+      },
+      "gray-500": {
+        "$value": "#6b7280",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design"
+      },
+      "slate-300": {
+        "$value": "#cbd5e1",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design"
+      },
+      "slate-800": {
+        "$value": "#1e293b",
+        "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design"
       }
     },
     "status": {
@@ -362,6 +398,70 @@
       "on-btn-disabled-light": {
         "$value": "{color.brand.slate-600}",
         "$description": "Button (Hyvä UI V2.8): Text on disabled Tertiary and Transparent."
+      },
+      "heading": {
+        "$value": "{color.brand.blue-600}",
+        "$description": "Section titles (Gibson Bold 32/36) on the homepage."
+      },
+      "ink-strong": {
+        "$value": "{color.brand.gray-900}",
+        "$description": "Product names, prices context, service-card copy."
+      },
+      "ink-subtle": {
+        "$value": "{color.brand.gray-500}",
+        "$description": "Item codes, review counts, availability notes."
+      },
+      "badge-deal": {
+        "$value": "{color.brand.red-600}",
+        "$description": "Real Deals / Mega Deal / Clearance badges."
+      },
+      "on-badge-deal": {
+        "$value": "{color.neutral.0}",
+        "$description": "Text on deal badges."
+      },
+      "badge-favourite": {
+        "$value": "{color.brand.green-700}",
+        "$description": "Trade Favourites badge and the Free delivery badge. CHANGED from the design's green-600 (#16a34a, 3.3:1 with white) to green-700 so the text reaches 4.5:1."
+      },
+      "on-badge-favourite": {
+        "$value": "{color.neutral.0}",
+        "$description": "Text on the favourite and Free badges."
+      },
+      "availability-good": {
+        "$value": "{color.brand.green-700}",
+        "$description": "Delivery promise text (the design uses green-600 and green-700; green-700 passes 4.5:1)."
+      },
+      "availability-none": {
+        "$value": "{color.brand.orange-700}",
+        "$description": "\"Not available for collection\"."
+      },
+      "field-border": {
+        "$value": "{color.brand.slate-300}",
+        "$description": "Quantity stepper border, as drawn (decorative: the stepper is identified by its -/+ buttons and value)."
+      },
+      "field-value": {
+        "$value": "{color.brand.slate-800}",
+        "$description": "Quantity stepper value."
+      },
+      "footer": {
+        "$value": "{color.brand.blue-800}",
+        "$description": "Footer background."
+      },
+      "footer-aside": {
+        "$value": "{color.brand.blue-950}",
+        "$description": "Footer left column (Trustpilot, social)."
+      },
+      "footer-link": {
+        "$value": "{color.brand.blue-150}",
+        "$description": "Footer links."
+      },
+      "footer-rule": {
+        "$value": "{color.brand.blue-500}",
+        "$description": "Footer divider."
+      },
+      "rule": {
+        "$value": "{color.brand.slate-200}",
+        "$description": "1 px rules between homepage sections (decorative)."
       }
     }
   }

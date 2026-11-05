@@ -81,7 +81,8 @@
       "$value": "64rem"
     },
     "xl": {
-      "$value": "80rem"
+      "$value": "80rem",
+      "$description": "Desktop layout from 1280 px: the minimum desktop content width is 1200 px (+ 40 px margins). Design decision, 05/11/2026."
     },
     "2xl": {
       "$value": "90rem"

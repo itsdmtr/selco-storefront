@@ -1,0 +1,306 @@
+{
+  "_note": "Homepage content below the banners, from Figma (Selco – E-com Platform (Web), 1.1_Homepage 11698:12356). Product names, codes, prices, ratings and promo copy are the designer's placeholder copy, used only to match the design – not catalogue data and never seeded. Prices are ex. VAT; the inc. VAT line is calculated (20%), so it can differ from the design where the design's figure was inconsistent.",
+  "realDeals": {
+    "title": "Discover Real Deals",
+    "href": "/design/listing.html",
+    "products": [
+      {
+        "id": "deal-boots",
+        "name": "Blackrock Malvern Tan/Honey Lightweight Safety Boots, S3 Steel Toe Cap",
+        "code": "443585",
+        "img": "boots",
+        "badge": "deal",
+        "badgeLabel": "Real Deals",
+        "rating": 4.2,
+        "reviews": 247,
+        "exVat": 36.75,
+        "delivery": { "free": true, "text": "Delivery in 1-2 days" },
+        "collection": { "qty": 5 }
+      },
+      {
+        "id": "deal-cement",
+        "name": "Rugby Fastset Cement 25kg",
+        "code": "547930651",
+        "img": "cement",
+        "badge": "deal",
+        "badgeLabel": "Real Deals",
+        "exVat": 15.6,
+        "delivery": {},
+        "collection": {}
+      },
+      {
+        "id": "deal-paint",
+        "name": "Dulux Trade Vinyl Matt 7.5L Pure Brilliant White",
+        "code": "746914",
+        "img": "paint",
+        "badge": "sharp",
+        "badgeLabel": "Sharp Price",
+        "rating": 3.5,
+        "reviews": 5,
+        "exVat": 48.44,
+        "delivery": {},
+        "collection": { "unavailable": true }
+      },
+      {
+        "id": "deal-fence",
+        "name": "Lap Fence Panel 1829 × 1829mm (6' x 6') FSC®",
+        "code": "324420241",
+        "img": "fence-panel",
+        "badge": "deal",
+        "badgeLabel": "Real Deals",
+        "rating": 5,
+        "reviews": 94,
+        "exVat": 25.5,
+        "delivery": { "free": true, "text": "Delivery in 2-3 days" },
+        "collection": { "qty": 5 }
+      },
+      {
+        "id": "deal-drill",
+        "name": "Einhell Power X-Change 18V Combi Drill Kit with 2Ah Batteries",
+        "code": "293761790",
+        "img": "drill",
+        "badge": "sharp",
+        "badgeLabel": "Sharp Price",
+        "exVat": 75,
+        "delivery": { "free": true, "text": "Delivery in 1-2 days" },
+        "collection": { "qty": 5 }
+      }
+    ]
+  },
+  "offers": {
+    "title": "New Offers",
+    "items": [
+      {
+        "title": "Luxury Rigid Click Natural Oak Flooring",
+        "body": "Pack covers 2.22m²",
+        "badge": "deal",
+        "badgeLabel": "Mega Deal",
+        "img": "oak-flooring",
+        "w": 880,
+        "h": 1437,
+        "crop": "top-[-8.13%] left-0 h-[116.26%] w-full"
+      },
+      {
+        "title": "Up to £50 Rewards This October and November",
+        "body": "With every VELUX white maintenance-free sloping and flat roof window.",
+        "img": "rewards",
+        "w": 880,
+        "h": 1320,
+        "crop": "top-[-14.64%] left-[-9.32%] h-[126.7%] w-[118.64%]"
+      },
+      {
+        "title": "Straturio Polished Marble Porcelain Tiles",
+        "body": "Light Grey",
+        "body2": "300 x 600mm, 600 x 600mm, 600 x 1200mm.",
+        "badge": "deal",
+        "badgeLabel": "Real Deals",
+        "img": "marble-tiles",
+        "w": 880,
+        "h": 1564
+      },
+      {
+        "title": "Woodpecker K2 Solid Oak Flooring 2.2m²",
+        "body": "Pack covers 2.22m²",
+        "badge": "deal",
+        "badgeLabel": "Mega Deal",
+        "img": "solid-oak",
+        "w": 1236,
+        "h": 1236
+      },
+      {
+        "title": "Nevis Toilet Pack With Rimless Technology",
+        "body": "Rimless technology is designed to prevent the build-up of limescale and bacteria and is based on similar design specifications to sanitaryware in hospitals and medical centres.",
+        "badge": "sharp",
+        "badgeLabel": "Sharp Price",
+        "img": "toilet-pack",
+        "w": 880,
+        "h": 1320
+      }
+    ]
+  },
+  "patio": {
+    "title": "Save On Patio & Garden",
+    "href": "/design/listing.html",
+    "promo": {
+      "title": "Big Savings for the Great Outdoors",
+      "body": "Everything you need to transform outdoor spaces, from fencing to landscaping essentials.",
+      "badge": "deal",
+      "badgeLabel": "Clearance",
+      "img": "promo-outdoors",
+      "w": 2647,
+      "h": 1396
+    },
+    "products": [
+      {
+        "id": "patio-cleaner",
+        "name": "Luxigraze Artificial Grass Concentrated Cleanser 5L",
+        "code": "456650011",
+        "img": "grass-cleaner",
+        "rating": 4.2,
+        "reviews": 247,
+        "exVat": 22.53,
+        "delivery": {},
+        "collection": { "qty": 2 }
+      },
+      {
+        "id": "patio-concrete",
+        "name": "Carlton Rapid Set Fence Post Concrete 20kg",
+        "code": "547940415",
+        "img": "post-concrete",
+        "exVat": 5.63,
+        "delivery": {},
+        "collection": {}
+      },
+      {
+        "id": "patio-gate",
+        "name": "Fence Wicket Gate Rounded Top 1000 x 900mm FSC®",
+        "code": "070790531",
+        "img": "wicket-gate",
+        "rating": 3.5,
+        "reviews": 5,
+        "exVat": 36.72,
+        "delivery": { "free": true, "text": "Delivery in 2-3 days" },
+        "collection": {}
+      }
+    ]
+  },
+  "trending": {
+    "title": "Trending Tools",
+    "href": "/design/listing.html",
+    "promo": {
+      "title": "The Right Tools for Every Job",
+      "body": "From powerful drills to precision nail guns, discover reliable tools from leading brands. Whether you're tackling everyday tasks or demanding projects, find the right equipment to get the job done.",
+      "badge": "favourite",
+      "badgeLabel": "Trade Favourites",
+      "img": "promo-tools",
+      "w": 2094,
+      "h": 1396
+    },
+    "products": [
+      {
+        "id": "tools-drill",
+        "name": "DeWalt 18V XR Brushless Drill Twin Kit with 2 x 5Ah Batteries",
+        "code": "293770247",
+        "img": "drill-twin-kit",
+        "rating": 4.2,
+        "reviews": 247,
+        "exVat": 240,
+        "delivery": { "good": true },
+        "collection": {}
+      },
+      {
+        "id": "tools-nailer",
+        "name": "Paslode IM350+ First Fix Li-Ion Gas Framing Nailer",
+        "code": "293912414",
+        "img": "framing-nailer",
+        "exVat": 495,
+        "delivery": {},
+        "collection": { "qty": 5 }
+      },
+      {
+        "id": "tools-grinder",
+        "name": "Einhell Power X-Change 18V 115mm Cordless Angle Grinder Body Only",
+        "code": "293891159",
+        "img": "angle-grinder",
+        "rating": 3.5,
+        "reviews": 5,
+        "exVat": 50,
+        "delivery": {},
+        "collection": { "unavailable": true }
+      }
+    ]
+  },
+  "shopCategories": [
+    { "label": ["Building", "Materials"], "img": "building-materials" },
+    { "label": ["Timber &", "Joinery"], "img": "timber-joinery" },
+    { "label": ["Kitchens &", "Bathrooms"], "img": "kitchens-bathrooms" },
+    { "label": ["Flooring &", "Tiling"], "img": "flooring-tiling" },
+    { "label": ["Plumbing &", "Heating"], "img": "plumbing-heating" },
+    { "label": ["Tools, Equipment &", "Workwear"], "img": "tools-workwear" },
+    { "label": ["Painting &", "Decorating"], "img": "painting-decorating" },
+    { "label": ["Electrical, Lighting &", "Ventilation"], "img": "electrical-lighting" },
+    { "label": ["Security &", "Ironmongery"], "img": "security-ironmongery" },
+    { "label": ["Fixings &", "Adhesives"], "img": "fixings-adhesives" }
+  ],
+  "services": [
+    {
+      "title": "Dial & Deliver",
+      "body": "Call us on 03331 886 to order over the phone.",
+      "img": "dial-deliver",
+      "href": "#dial-deliver"
+    },
+    {
+      "title": "Click & Collect",
+      "body": "Buy online and collect from your nearest branch.",
+      "img": "click-collect",
+      "href": "#click-collect"
+    },
+    {
+      "title": "Click & Deliver",
+      "body": "Order online for free* delivery from branch.",
+      "img": "click-deliver",
+      "href": "#click-deliver"
+    },
+    {
+      "title": "The Toolkit Blog",
+      "body": "Read our helpful blogs and the latest news.",
+      "img": "toolkit-blog",
+      "href": "#blog"
+    }
+  ],
+  "tradeCard": {
+    "title": "Get your trade card and buy online & in-branch today!",
+    "body": "There’s no need to wait for your trade card to turn up. Upload your proof of business, fill out your details, and we'll give you your trade card number then and there so you can buy online and in-branch straight away.",
+    "cta": "Get a Trade Card",
+    "href": "#trade-card"
+  },
+  "footer": {
+    "columns": [
+      {
+        "title": "Help",
+        "links": [
+          "Selcobw.com Help",
+          "Buying from Selco",
+          "Branch Finder",
+          "Returns Policy",
+          "What are Project Lists?",
+          "Contact Us",
+          "FAQ",
+          "Sitemap"
+        ]
+      },
+      {
+        "title": "Services",
+        "links": [
+          "Get a Trade Card",
+          "Trade Accounts Explained",
+          "Click & Collect",
+          "Click & Deliver",
+          "Dial & Deliver",
+          "All Trade Services"
+        ]
+      },
+      {
+        "title": "About",
+        "links": [
+          "About Selco",
+          "The Toolkit Blog",
+          "Careers",
+          "Modern Slavery Policy Statement",
+          "Property Requirements",
+          "Environmental, Social and Governance (ESG)",
+          "Supplier Code of Conduct"
+        ]
+      }
+    ],
+    "legal": ["Legal Policies", "Modern Slavery Act", "WEEE Directive", "Cookies Policy"],
+    "copyright": "© 2026 Selco All Rights Reserved.",
+    "trustpilot": { "label": "Excellent", "score": "4.5", "reviews": "2537 reviews" },
+    "social": [
+      { "name": "YouTube", "icon": "social-youtube" },
+      { "name": "Facebook", "icon": "social-facebook" },
+      { "name": "X (Twitter)", "icon": "social-twitter" },
+      { "name": "LinkedIn", "icon": "social-linkedin" }
+    ]
+  }
+}

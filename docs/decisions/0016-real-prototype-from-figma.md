@@ -23,9 +23,11 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
    `brand-pale`, `accent-subtle`, `accent-line`, `focus-inverse`). Raw-hex
    ones are marked so the designers can turn them into variables. `primary`
    is now Selco blue everywhere, including the gallery.
-3. **Assets are downloaded into `prototype/public/site/`** exactly as
-   exported from Figma; temporary Figma URLs are never referenced (a test
-   checks the build).
+3. **Assets are downloaded into `prototype/public/site/`** from Figma;
+   temporary Figma URLs are never referenced (a test checks the build).
+   From the full homepage (05/11/2026) images are resized to twice their
+   largest display size (photos as JPEG) with macOS `sips` – no new
+   dependency; crops are unchanged.
 4. **Desktop follows the Figma frame to the pixel** (a geometry test at
    1600 px guards it). Breakpoints without a design are adapted and marked
    ASSUMPTION in the partials until mobile and tablet designs arrive.
@@ -35,6 +37,11 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
    and the utility bar (account links, VAT switch) and main header bar
    (logo, location, search) keep their content full width at any size (design decision, 04/11/2026; was 1920 px). `?grid` overlays
    the columns. Below 1024 px the grid is an ASSUMPTION (4/8 columns, 16 px).
+   The **minimum desktop content width is 1200 px**, so the desktop layout
+   starts at 1280 px (`xl`) and scales down to it as one unit (design
+   decision, 05/11/2026). The **footer and the trade card promo** run full
+   width like the header bars: the footer keeps the Figma 504 : 1096 split
+   and its link columns scale with the window.
 6. **Hero banners scale as one block** from their 1520 px design width:
    ratios, gaps, inner padding and text-box widths scale; type does not.
    They use 24 px gaps and don't snap to the 12-column grid – kept as drawn
@@ -50,6 +57,15 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
    `transparent`. Focus is the library's pale halo only, without the site's
    navy outline (design decision, 04/11/2026). Known risk: the halo is
    under 3:1 against white and yellow (WCAG 1.4.11, 2.4.13).
+9. **Full homepage** (Figma 1.1_Homepage 11698:12356): Discover Real Deals,
+   New Offers (scrolling row, previous / next), shop by category, Save On
+   Patio & Garden, Trending Tools, services, trade card promo and footer.
+   Product names, prices and promo copy are the designer's placeholder copy
+   (`fixtures/home.json`), never seeded; inc. VAT is calculated.
+   Deviations from the design, for accessibility (WCAG 1.4.3): the green
+   badges and delivery text use green-700 (#15803d) instead of green-600
+   (#16a34a, 3.3:1 with white). Known risk: white promo copy sits on
+   photography behind a 50% navy gradient – contrast depends on each image.
 
 ## Consequences and open points
 
@@ -61,5 +77,8 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
   production Hyvä/Commerce generate responsive images.
 - **Deployment** to GitHub/Vercel needs ADR 0012 revised first (private repo,
   protected preview, no indexing).
+- **Design questions:** "Available for collection" is orange on the Fence
+  Wicket Gate card although Collect is enabled (shown neutral here); a few
+  inc. VAT figures in the design don't match ex. VAT + 20%.
 - **Library notes for design:** "Only" and "Only (Round)" icon buttons are
   identical (both round); button colours are raw hex, not Figma variables.
