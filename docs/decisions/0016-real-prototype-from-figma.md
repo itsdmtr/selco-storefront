@@ -81,6 +81,16 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
     postcode" keeps the design's grey override of the library Tertiary
     button (`.btn-neutral`).
 
+11. **Hard refresh resets the prototype** (05/11/2026): Cmd+Shift+R
+    (macOS) or Ctrl+Shift+R / Ctrl+F5 (Windows) clears everything the
+    prototype remembers (`selco-*` local storage – postcode, VAT switch,
+    announcement, listing view – and session storage); a normal refresh
+    keeps it. The browser sends `Cache-Control: no-cache` only on a hard
+    refresh, so the dev and preview servers mark it with a short-lived
+    cookie (`vite-plugin-hard-reload.js`) and `js/reset.js` clears state
+    before components start. Caveats: with DevTools "Disable cache" on,
+    every refresh is a hard one; a static host (Vercel) needs the same rule.
+
 ## Consequences and open points
 
 - **Fonts:** Inter isn't self-hosted yet (needs a dependency or font files);

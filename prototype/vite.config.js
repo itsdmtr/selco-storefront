@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 import { formatDate, formatPrice } from './src/lib/format.ts';
 import { addVat } from './src/lib/vat.ts';
 import { nunjucks } from './vite-plugin-nunjucks.js';
+import { hardReload } from './vite-plugin-hard-reload.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = resolve(here, 'src');
@@ -52,6 +53,7 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
+    hardReload(),
   ],
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },

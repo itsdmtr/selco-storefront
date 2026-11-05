@@ -323,6 +323,53 @@ test.describe('postcode modal (Figma 11811:7548)', () => {
     await expect(page.getByRole('dialog', { name: 'Enter your postcode' })).toBeHidden();
   });
 
+  test('a normal refresh keeps choices; a hard refresh starts the prototype fresh', async ({
+    page,
+  }) => {
+    await page.goto('/site/index.html');
+    const modal = page.getByRole('dialog', { name: 'Enter your postcode' });
+    await page.getByRole('combobox', { name: 'Postcode' }).fill('a');
+    await page.getByRole('option', { name: /GU1 1LA/ }).click();
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await page.getByRole('switch', { name: 'VAT Setting: INC' }).click();
+    await page
+      .getByRole('region', { name: 'Announcement' })
+      .getByRole('button', { name: 'Dismiss announcement' })
+      .click();
+
+    // Normal refresh: everything kept.
+    await page.reload();
+    await expect(modal).toBeHidden();
+    await expect(location(page)).toContainText('Delivery to GU1 1LA');
+    await expect(page.getByRole('switch', { name: 'VAT Setting: INC' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expect(page.getByRole('region', { name: 'Announcement' })).toBeHidden();
+
+    // Hard refresh (Cmd+Shift+R / Ctrl+Shift+R) requests the page with no-cache.
+    await page.setExtraHTTPHeaders({ 'Cache-Control': 'no-cache', Pragma: 'no-cache' });
+    await page.reload();
+    await expect(modal).toBeVisible();
+    await expect(location(page)).toContainText('Not specified');
+    await expect(page.getByRole('switch', { name: 'VAT Setting: INC' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    await expect(page.getByRole('region', { name: 'Announcement' })).toBeVisible();
+
+    // The reset happens once: later visits keep new choices. (A new tab,
+    // because WebKit keeps the extra headers once set.)
+    await page.getByRole('button', { name: 'Continue without postcode' }).click();
+    const next = await page.context().newPage();
+    await next.goto('/site/index.html');
+    await expect(next.getByRole('dialog', { name: 'Enter your postcode' })).toBeHidden();
+    await expect(next.getByRole('switch', { name: 'VAT Setting: INC' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+  });
+
   test('continue without postcode: stays "Not specified", not asked again, reopens from the header', async ({
     page,
   }) => {
