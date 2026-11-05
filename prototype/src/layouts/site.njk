@@ -5,15 +5,17 @@
 {% extends "layouts/base.njk" %}
 {% from "partials/site/header.njk" import siteHeader %}
 {% from "partials/site/footer.njk" import siteFooter %}
+{% from "partials/site/postcode-modal.njk" import postcodeModal %}
 {% from "partials/mini-basket.njk" import miniBasket %}
 {% from "partials/alert.njk" import toastRegion %}
 {% block body %}
-  {{ siteHeader(site, fixtures.location) }}
+  {{ siteHeader(site) }}
   <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   {{ siteFooter(home.footer) }}
   {{ miniBasket(fixtures.basket) }}
+  {{ postcodeModal(site.locationChoice) }}
   {{ toastRegion() }}
   {# ?grid overlay (review aid): the Figma 12-column grid, from 1024 px. #}
   <div data-grid-overlay aria-hidden="true" class="pointer-events-none fixed inset-0 z-(--z-toast)">

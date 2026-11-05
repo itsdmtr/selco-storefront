@@ -69,7 +69,7 @@
   </div>
 {% endmacro %}
 
-{% macro mainBar(loc, basketCount = 0, basketTotal = '£0.00') %}
+{% macro mainBar(basketCount = 0, basketTotal = '£0.00') %}
   <div class="bg-accent">
     {# Full width at any screen size (not capped at 1600 px like the rest). #}
     <div class="container-fluid flex flex-wrap items-center gap-x-4 gap-y-3 py-3 lg:gap-x-6 lg:py-4 xl:flex-nowrap">
@@ -78,19 +78,25 @@
         <img src="/site/img/logo.png" width="1498" height="519" alt="Selco Builders Warehouse – home" class="absolute top-[-17.42%] left-[-4.61%] h-[131.06%] w-[109.66%] max-w-none" />
       </a>
 
-      {# Location (PR-LOC-02/03). Opens the location chooser – not designed yet, so it links to the wireframe. #}
-      <a href="/wireframes/location.html" class="focus-inverse order-last flex h-14 w-full min-w-0 items-center gap-3 rounded-full bg-primary py-2.5 pr-3.5 pl-2.5 text-on-primary hover:bg-primary-hover lg:order-none lg:w-auto lg:shrink-0" data-location>
+      {#
+        Location (PR-LOC-02/03): "Not specified" until a postcode is chosen
+        (Figma 11811:7548), then the delivery postcode and collection branch.
+        Opens the postcode modal (partials/site/postcode-modal.njk).
+      #}
+      <button type="button" x-data="initLocation" @location-change.window="onChange" @click="openChooser" aria-haspopup="dialog" aria-controls="postcode-modal"
+        class="focus-inverse order-last flex h-14 w-full min-w-0 items-center gap-3 rounded-full bg-primary py-2.5 pr-3.5 pl-2.5 text-left text-on-primary hover:bg-primary-hover lg:order-none lg:w-auto lg:shrink-0" data-location>
         <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-subtle">{{ siteIcon('package-on-light', 24) }}</span>
         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span class="text-sm font-bold">Where do you want your items?</span>
-          <span class="flex min-w-0 items-center gap-1.5 text-xs font-medium">
-            <span class="flex shrink-0 items-center gap-1">{{ siteIcon('truck-delivery-white', 16) }}<span class="sr-only">Delivery to </span>{{ loc.deliveryPostcode }}</span>
+          <span class="text-xs font-medium" x-show="unset" data-location-empty>Not specified</span>
+          <span class="flex min-w-0 items-center gap-1.5 text-xs font-medium" x-show="chosen" x-cloak data-location-chosen>
+            <span class="flex shrink-0 items-center gap-1">{{ siteIcon('truck-delivery-white', 16) }}<span class="sr-only">Delivery to </span><span x-text="postcode"></span></span>
             {{ siteIcon('point-filled', 12) }}
-            <span class="flex min-w-0 items-center gap-1">{{ siteIcon('building-warehouse-white', 16) }}<span class="sr-only">Collect from </span><span class="truncate">{{ loc.collectionBranch }}</span></span>
+            <span class="flex min-w-0 items-center gap-1">{{ siteIcon('building-warehouse-white', 16) }}<span class="sr-only">Collect from </span><span class="truncate" x-text="branch"></span></span>
           </span>
         </span>
         {{ siteIcon('chevron-down-white', 24) }}
-      </a>
+      </button>
 
       <form role="search" action="#" class="order-last w-full xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
         <label for="site-search" class="sr-only">Search everything at Selco online and in store</label>
@@ -154,11 +160,11 @@
   </section>
 {% endmacro %}
 
-{% macro siteHeader(site, loc) %}
+{% macro siteHeader(site) %}
   {{ announcement(site.announcement) }}
   <header id="site-header" tabindex="-1">
     {{ utilityBar(site.utility) }}
-    {{ mainBar(loc) }}
+    {{ mainBar() }}
     {{ categoryMenu(site.categories) }}
   </header>
   {{ uspStrip(site.usps) }}

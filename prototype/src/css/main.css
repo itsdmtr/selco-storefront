@@ -305,6 +305,13 @@
     --btn-fg-disabled: var(--color-on-btn-disabled-light);
   }
 
+  /* Grey Tertiary – the postcode modal's "Continue without postcode"
+     overrides the library Tertiary to slate (Figma 11816:9454). */
+  .btn-neutral {
+    --btn-fg: var(--color-on-btn-neutral);
+    --btn-ring-rest: inset 0 0 0 1px var(--color-btn-neutral-border);
+  }
+
   .btn-transparent {
     --btn-bg: transparent;
     --btn-fg: var(--color-on-btn-tertiary);

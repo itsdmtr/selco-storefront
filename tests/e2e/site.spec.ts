@@ -1,7 +1,18 @@
 // Real prototype: homepage from Figma (header/banners 11790:97, full page 11698:12356).
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+// The postcode modal opens on the first visit and makes the page behind it
+// inert. Other tests start as a returning visitor who skipped it.
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.titlePath.some((t) => t.startsWith('postcode modal'))) return;
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('selco-location')) localStorage.setItem('selco-location', 'skipped');
+  });
+});
+
+const location = (page: Page) => page.locator('[data-location]');
 
 test.describe('homepage matches the Figma desktop frame (1600 px)', () => {
   test('section positions and banner sizes', async ({ page, browserName }) => {
@@ -231,6 +242,103 @@ test.describe('homepage sections below the banners (Figma 11698:12356)', () => {
   });
 });
 
+test.describe('postcode modal (Figma 11811:7548)', () => {
+  test('opens on the first visit, with the header "Not specified"', async ({ page }) => {
+    await page.goto('/site/index.html');
+    const modal = page.getByRole('dialog', { name: 'Enter your postcode' });
+    await expect(modal).toBeVisible();
+    await expect(modal).toHaveAccessibleDescription(
+      'See accurate prices and stock availability for your area.',
+    );
+    await expect(page.getByRole('combobox', { name: 'Postcode' })).toBeFocused();
+    await expect(location(page)).toContainText('Not specified');
+  });
+
+  test('matches the design at 1600 px', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto('/site/index.html');
+    const box = await page
+      .locator('#postcode-modal')
+      .evaluate((e) => [Math.round(e.getBoundingClientRect().width)]);
+    expect(box).toEqual([592]);
+    for (const name of ['Continue without postcode', 'Confirm'])
+      await expect(page.getByRole('button', { name })).toHaveCSS('height', '48px');
+  });
+
+  test('any text suggests GU1 1LA; choosing and confirming sets delivery and collection', async ({
+    page,
+  }) => {
+    await page.goto('/site/index.html');
+    const input = page.getByRole('combobox', { name: 'Postcode' });
+    await input.fill('sw1');
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    const option = page.getByRole('option', { name: /GU1 1LA/ });
+    await expect(option).toBeVisible();
+    await input.press('ArrowDown');
+    await expect(option).toHaveAttribute('aria-selected', 'true');
+    await expect(input).toHaveAttribute('aria-activedescendant', 'postcode-option-0');
+    await input.press('Enter');
+    await expect(input).toHaveValue('GU1 1LA');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.getByRole('dialog', { name: 'Enter your postcode' })).toBeHidden();
+    await expect(location(page)).toContainText('Delivery to GU1 1LA');
+    await expect(location(page)).toContainText('Collect from Selco Guildford');
+    // Remembered: no modal on the next visit.
+    await page.reload();
+    await expect(page.getByRole('dialog', { name: 'Enter your postcode' })).toBeHidden();
+    await expect(location(page)).toContainText('Delivery to GU1 1LA');
+  });
+
+  test('clicking the suggestion chooses it', async ({ page }) => {
+    await page.goto('/site/index.html');
+    await page.getByRole('combobox', { name: 'Postcode' }).fill('g');
+    await page.getByRole('option', { name: /GU1 1LA/ }).click();
+    await expect(page.getByRole('combobox', { name: 'Postcode' })).toHaveValue('GU1 1LA');
+  });
+
+  test('Confirm without a chosen postcode explains what to do', async ({ page }) => {
+    await page.goto('/site/index.html');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    const input = page.getByRole('combobox', { name: 'Postcode' });
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(input).toHaveAccessibleDescription(
+      'Enter your postcode, or continue without one.',
+    );
+    await input.fill('abc');
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await expect(input).toHaveAccessibleDescription('Choose your postcode from the list.');
+    await expect(page.getByRole('dialog', { name: 'Enter your postcode' })).toBeVisible();
+  });
+
+  test('Escape closes the list first, then skips', async ({ page }) => {
+    await page.goto('/site/index.html');
+    const input = page.getByRole('combobox', { name: 'Postcode' });
+    await input.fill('a');
+    await input.press('Escape');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('dialog', { name: 'Enter your postcode' })).toBeVisible();
+    await input.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Enter your postcode' })).toBeHidden();
+  });
+
+  test('continue without postcode: stays "Not specified", not asked again, reopens from the header', async ({
+    page,
+  }) => {
+    await page.goto('/site/index.html');
+    await page.getByRole('button', { name: 'Continue without postcode' }).click();
+    const modal = page.getByRole('dialog', { name: 'Enter your postcode' });
+    await expect(modal).toBeHidden();
+    await expect(location(page)).toContainText('Not specified');
+    await page.reload();
+    await expect(modal).toBeHidden();
+    await location(page).click();
+    await expect(modal).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Postcode' })).toBeFocused();
+  });
+});
+
 test.describe('header behaviour', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/site/index.html');
@@ -259,13 +367,13 @@ test.describe('header behaviour', () => {
     await expect(page.getByRole('region', { name: 'Announcement' })).toBeHidden();
   });
 
-  test('location names both the delivery postcode and the collection branch (PR-LOC-02)', async ({
+  test('location says "Not specified" until a postcode is chosen, and opens the modal (PR-LOC-02)', async ({
     page,
   }) => {
-    const loc = page.locator('[data-location]');
-    await expect(loc).toContainText('Where do you want your items?');
-    await expect(loc).toContainText('Delivery to ZY1 4AB');
-    await expect(loc).toContainText('Collect from Northgate Trade Centre');
+    await expect(location(page)).toContainText('Where do you want your items?');
+    await expect(location(page)).toContainText('Not specified');
+    await location(page).click();
+    await expect(page.getByRole('dialog', { name: 'Enter your postcode' })).toBeVisible();
   });
 
   test('All Categories opens and closes with Escape', async ({ page }) => {

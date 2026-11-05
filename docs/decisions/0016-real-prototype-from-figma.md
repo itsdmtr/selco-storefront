@@ -71,6 +71,16 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
    (#16a34a, 3.3:1 with white). Known risk: white promo copy sits on
    photography behind a 50% navy gradient – contrast depends on each image.
 
+10. **Postcode modal** (Figma 1.2_Homepage - Location 11811:7548): opens on
+    the first visit; the header location reads "Not specified" until a
+    postcode is chosen and reopens the modal. "Continue without postcode",
+    Escape or a click outside skip it, remembered on this device. The field
+    is an ARIA combobox; as a prototype, any text suggests GU1 1LA, which
+    sets delivery to GU1 1LA and collection from Selco Guildford. The
+    suggestion list isn't designed yet (ASSUMPTION). "Continue without
+    postcode" keeps the design's grey override of the library Tertiary
+    button (`.btn-neutral`).
+
 ## Consequences and open points
 
 - **Fonts:** Inter isn't self-hosted yet (needs a dependency or font files);

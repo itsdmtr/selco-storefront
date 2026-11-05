@@ -79,6 +79,13 @@ const pairs = [
   [S('footer-link'), S('footer'), TEXT],
   [S('on-primary'), S('footer'), TEXT],
   [S('on-primary'), S('footer-aside'), TEXT],
+  // Postcode modal (Figma 11811:7548)
+  [S('modal-title'), S('bg'), TEXT],
+  [S('modal-text'), S('bg'), TEXT],
+  [S('field-placeholder'), S('bg'), TEXT],
+  [S('on-btn-neutral'), S('bg'), TEXT],
+  [S('on-btn-primary'), S('btn-primary'), TEXT],
+  [S('primary'), S('modal-footer'), UI],
 ];
 
 const toRgb = (hex) => {

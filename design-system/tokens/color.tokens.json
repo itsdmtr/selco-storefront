@@ -160,6 +160,14 @@
       "slate-800": {
         "$value": "#1e293b",
         "$description": "From Figma: Selco – E-com Platform (Web), homepage 11698:12356; raw hex in the design"
+      },
+      "slate-500": {
+        "$value": "#64748b",
+        "$description": "From Figma: Selco – E-com Platform (Web), 1.2_Homepage - Location 11811:7548"
+      },
+      "zinc-100": {
+        "$value": "#f4f4f5",
+        "$description": "From Figma: Selco – E-com Platform (Web), 1.2_Homepage - Location 11811:7548"
       }
     },
     "status": {
@@ -462,6 +470,34 @@
       "rule": {
         "$value": "{color.brand.slate-200}",
         "$description": "1 px rules between homepage sections (decorative)."
+      },
+      "modal-title": {
+        "$value": "{color.brand.slate-800}",
+        "$description": "Modal title (Modal A-simple)."
+      },
+      "modal-text": {
+        "$value": "{color.brand.slate-600}",
+        "$description": "Modal message."
+      },
+      "modal-footer": {
+        "$value": "{color.brand.zinc-100}",
+        "$description": "Modal button bar."
+      },
+      "field-placeholder": {
+        "$value": "{color.brand.slate-500}",
+        "$description": "Input placeholder."
+      },
+      "btn-neutral-border": {
+        "$value": "{color.brand.slate-300}",
+        "$description": "Postcode modal \"Continue without postcode\": Tertiary button with grey border, as overridden in the design (the library Tertiary is blue)."
+      },
+      "on-btn-neutral": {
+        "$value": "{color.brand.slate-600}",
+        "$description": "Text on the grey Tertiary button."
+      },
+      "scrim": {
+        "$value": "rgba(0, 0, 0, 0.5)",
+        "$description": "Modal backdrop (Darken Overlay)."
       }
     }
   }

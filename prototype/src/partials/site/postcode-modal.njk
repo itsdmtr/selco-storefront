@@ -1,0 +1,58 @@
+{#
+  Postcode modal – Figma "Selco – E-com Platform (Web)", 1.2_Homepage -
+  Location 11811:7548 (library "Modal A-simple", 592 px). PRD PR-LOC-01/02:
+  ask for a postcode first so prices and stock are for the customer's area.
+
+  Opens by itself on the first visit; "Continue without postcode", Escape or
+  a click outside skip it (remembered on this device), and the header's
+  "Where do you want your items?" opens it again.
+
+  Postcode field: an ARIA 1.2 combobox with a list of suggestions. PROTOTYPE:
+  whatever is typed, the one suggestion is {{ choice.postcode }}; choosing it
+  and confirming sets delivery to it and collection from {{ choice.branch }}.
+  The suggestion list isn't in the design yet – ASSUMPTION.
+#}
+{% from "partials/button.njk" import buttonClasses %}
+
+{% macro postcodeModal(choice) %}
+  <dialog id="postcode-modal" x-data="initPostcodeModal" x-ref="dialog" aria-labelledby="postcode-modal-title" aria-describedby="postcode-modal-text"
+    data-postcode="{{ choice.postcode }}" data-branch="{{ choice.branch }}"
+    class="m-auto w-[calc(100%-2rem)] max-w-[592px] overflow-visible rounded-xl bg-transparent p-0 shadow-modal backdrop:bg-scrim"
+    @click="onBackdropClick" @cancel="onCancel" @close="onClose" @open-postcode.window="open">
+    <form novalidate @submit.prevent="confirm">
+      <div class="flex flex-col items-center gap-4 rounded-t-xl bg-bg p-8">
+        <img src="/site/img/postcode-modal.png" width="120" height="120" alt="" class="size-30" />
+        <div class="flex w-full flex-col gap-2 text-center">
+          <h2 id="postcode-modal-title" class="text-xl leading-7 font-bold text-modal-title">Enter your postcode</h2>
+          <p id="postcode-modal-text" class="text-base leading-6 text-modal-text">See accurate prices and stock availability for your area.</p>
+        </div>
+
+        <div class="relative w-full">
+          <label for="postcode-input" class="sr-only">Postcode</label>
+          <div class="focus-ring-within flex h-14 items-center gap-1.5 rounded-[6px] border border-field-border bg-bg px-3.5" :class="fieldClass">
+            <input id="postcode-input" x-ref="input" type="text" role="combobox" autocomplete="off" autocapitalize="characters" spellcheck="false"
+              aria-autocomplete="list" aria-controls="postcode-options" aria-expanded="false" :aria-expanded="expanded"
+              :aria-activedescendant="activeId" :aria-invalid="invalid" aria-describedby="postcode-error"
+              placeholder="e.g. {{ choice.postcode }}" :value="query" @input="onInput" @keydown="onKeydown" @blur="onBlur"
+              class="min-w-0 flex-1 self-stretch bg-transparent text-base leading-6 text-field-value placeholder:text-field-placeholder" />
+            <img src="/site/icons/search.svg" width="24" height="24" alt="" class="shrink-0" />
+          </div>
+          <ul id="postcode-options" role="listbox" aria-label="Postcode suggestions" x-show="expanded" x-cloak
+            class="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[6px] border border-field-border bg-bg py-1 text-left shadow-md">
+            <li id="postcode-option-0" role="option" aria-selected="false" :aria-selected="optionSelected" :class="optionClass"
+              class="flex cursor-pointer items-baseline gap-2 px-3.5 py-2.5" @mousedown.prevent="choose" @mouseenter="highlight">
+              <span class="text-base leading-6 font-medium text-field-value">{{ choice.postcode }}</span>
+              <span class="text-sm leading-5 text-modal-text">{{ choice.area }}</span>
+            </li>
+          </ul>
+          <p id="postcode-error" class="mt-2 text-left text-sm leading-5 text-error" x-show="error" x-text="error" x-cloak></p>
+        </div>
+      </div>
+
+      <div class="flex gap-4 rounded-b-xl bg-modal-footer p-6">
+        <button type="button" class="{{ buttonClasses('tertiary', true, 'xl') | trim }} btn-neutral" @click="skip">Continue without postcode</button>
+        <button type="submit" class="{{ buttonClasses('primary', true, 'xl') | trim }}">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+{% endmacro %}

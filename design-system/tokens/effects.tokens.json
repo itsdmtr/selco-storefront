@@ -68,6 +68,25 @@
         }
       ],
       "$description": "From Figma: Hyvä UI V2.8 Button, Active"
+    },
+    "modal": {
+      "$value": [
+        {
+          "color": "#0000001a",
+          "offsetX": "0px",
+          "offsetY": "20px",
+          "blur": "25px",
+          "spread": "-5px"
+        },
+        {
+          "color": "#0000000a",
+          "offsetX": "0px",
+          "offsetY": "10px",
+          "blur": "10px",
+          "spread": "-5px"
+        }
+      ],
+      "$description": "From Figma: Shadow/xl on the postcode modal (11816:9445)"
     }
   },
   "motion": {
