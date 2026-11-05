@@ -68,8 +68,9 @@ for (const path of GALLERY_PAGES) {
               s.boxShadow !== 'none'
             );
           };
-          // Pill fields draw the ring on the pill (.focus-ring-within), not the bare input.
-          const pill = el.closest('.focus-ring-within');
+          // Pill fields (.focus-ring-within) and library input fields (.field) draw
+          // the ring – the halo – on the box around the input, not the bare input.
+          const pill = el.closest('.focus-ring-within, .field');
           const visible = ring(el) || (pill !== null && ring(pill));
           return {
             visible,

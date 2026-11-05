@@ -13,6 +13,7 @@
   with data-simulate-add-error.
 #}
 {% from "partials/icon.njk" import icon %}
+{% from "partials/field.njk" import fieldIcon %}
 {% from "partials/button.njk" import buttonClasses %}
 
 {% macro methodOption(key, label, iconName) %}
@@ -56,13 +57,13 @@
 
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <label for="{{ id }}-qty" class="mb-1 block text-sm font-medium text-ink">Quantity</label>
-              <div class="inline-flex items-stretch rounded-md border border-border">
-                <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="decrement" :disabled="atMin" aria-controls="{{ id }}-qty">{{ icon('minus', 18) }}<span class="sr-only">Decrease quantity</span></button>
-                <input id="{{ id }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" class="w-16 border-x border-border bg-bg text-center text-base text-ink" value="1" :value="qty" @input="onInput" @blur="clamp" aria-describedby="{{ id }}-limit" />
-                <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="increment" :disabled="atMax" aria-controls="{{ id }}-qty">{{ icon('plus', 18) }}<span class="sr-only">Increase quantity</span></button>
+              <label for="{{ id }}-qty" class="field-label">Quantity</label>
+              <div class="field w-40">
+                <button type="button" class="field-step field-icon" @click="decrement" :disabled="atMin" aria-controls="{{ id }}-qty">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
+                <input id="{{ id }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" class="text-center" value="1" :value="qty" @input="onInput" @blur="clamp" aria-describedby="{{ id }}-limit" />
+                <button type="button" class="field-step field-action" @click="increment" :disabled="atMax" aria-controls="{{ id }}-qty">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity</span></button>
               </div>
-              <p id="{{ id }}-limit" class="mt-1 text-sm text-ink-muted" x-show="atMax" x-cloak x-text="limitText"></p>
+              <p id="{{ id }}-limit" class="field-hint" x-show="atMax" x-cloak x-text="limitText"></p>
             </div>
             <p class="text-right"><span class="block text-sm text-ink-muted">Total</span><span class="text-xl font-bold text-ink" x-text="totalText"></span> <span class="text-sm" x-text="basis"></span></p>
           </div>

@@ -13,6 +13,7 @@
   The suggestion list isn't in the design yet – ASSUMPTION.
 #}
 {% from "partials/button.njk" import buttonClasses %}
+{% from "partials/field.njk" import fieldIcon %}
 
 {% macro postcodeModal(choice) %}
   <dialog id="postcode-modal" x-data="initPostcodeModal" x-ref="dialog" aria-labelledby="postcode-modal-title" aria-describedby="postcode-modal-text"
@@ -29,13 +30,14 @@
 
         <div class="relative w-full">
           <label for="postcode-input" class="sr-only">Postcode</label>
-          <div class="focus-ring-within flex h-14 items-center gap-1.5 rounded-[6px] border border-field-border bg-bg px-3.5" :class="fieldClass">
+          {# Library Input field, drawn 56 px tall in this design. #}
+          <div class="field h-14">
             <input id="postcode-input" x-ref="input" type="text" role="combobox" autocomplete="off" autocapitalize="characters" spellcheck="false"
               aria-autocomplete="list" aria-controls="postcode-options" aria-expanded="false" :aria-expanded="expanded"
               :aria-activedescendant="activeId" :aria-invalid="invalid" aria-describedby="postcode-error"
               placeholder="e.g. {{ choice.postcode }}" :value="query" @input="onInput" @keydown="onKeydown" @blur="onBlur"
-              class="min-w-0 flex-1 self-stretch bg-transparent text-base leading-6 text-field-value placeholder:text-field-placeholder" />
-            <img src="/site/icons/search.svg" width="24" height="24" alt="" class="shrink-0" />
+              />
+            {{ fieldIcon('search', 'field-action') }}
           </div>
           <ul id="postcode-options" role="listbox" aria-label="Postcode suggestions" x-show="expanded" x-cloak
             class="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[6px] border border-field-border bg-bg py-1 text-left shadow-md">
@@ -45,7 +47,7 @@
               <span class="text-sm leading-5 text-modal-text">{{ choice.area }}</span>
             </li>
           </ul>
-          <p id="postcode-error" class="mt-2 text-left text-sm leading-5 text-error" x-show="error" x-text="error" x-cloak></p>
+          <p id="postcode-error" class="field-hint field-message-error text-left" x-show="error" x-text="error" x-cloak></p>
         </div>
       </div>
 

@@ -1,10 +1,70 @@
 {% extends "layouts/gallery.njk" %}
 {% from "partials/state.njk" import state %}
 {% from "partials/form-field.njk" import textField, selectField, checkbox, postcodeField %}
+{% from "partials/field.njk" import fieldIcon %}
+{% from "partials/quantity.njk" import quantity %}
 {% set title = "Form fields" %}
-{% set prd = "PR-XCT-04, PR-LOC-01, PR-XCT-10" %}
+{% set prd = "PR-XCT-04, PR-LOC-01, PR-XCT-10 · Figma: Selco – Hyvä UI V2.8, Input field 1331:14308" %}
 {% set branches = [{ value: '', label: 'Choose a branch' }, { value: 'ngt', label: 'Northgate Trade Centre' }, { value: 'rvd', label: 'Riverside Depot' }] %}
 {% block content %}
+  {#
+    Library matrix: every state × feedback of the Input field component, with
+    label, leading icon, trailing icon and hint, as in Figma. States are
+    forced with data-force-state for review; real pages use :hover/:focus.
+  #}
+  {% set feedbacks = [
+    { key: 'none', name: 'No feedback', cls: '', hint: 'Hint text', msg: '' },
+    { key: 'error', name: 'Error', cls: 'field-error', hint: 'Error message', msg: 'field-message-error' },
+    { key: 'warning', name: 'Warning', cls: 'field-warning', hint: 'Warning message', msg: 'field-message-warning' },
+    { key: 'success', name: 'Success', cls: 'field-success', hint: 'Success message', msg: 'field-message-success' }
+  ] %}
+  {% set states = [
+    { key: 'placeholder', name: 'Placeholder', force: '', value: '' },
+    { key: 'hover', name: 'Hover', force: 'hover', value: '' },
+    { key: 'active', name: 'Active (pressed)', force: 'active', value: '' },
+    { key: 'filled', name: 'Filled', force: '', value: 'Entered value' },
+    { key: 'focus', name: 'Focus', force: 'focus', value: '' },
+    { key: 'disabled', name: 'Disabled', force: '', value: '' }
+  ] %}
+  {% for f in feedbacks %}
+    <div class="space-y-6">
+      <h2 class="text-xl font-bold">Input field – {{ f.name }}</h2>
+      <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {% for st in states %}
+          {% if not (st.key == 'disabled' and f.key != 'none') %}
+            {% set fid = 'lib-' ~ f.key ~ '-' ~ st.key %}
+            {% call state(fid, st.name) %}
+              <div class="max-w-md">
+                <label for="{{ fid }}" class="field-label">Label</label>
+                <div class="field {{ f.cls }}" {% if st.force %}data-force-state="{{ st.force }}"{% endif %} data-field="{{ f.key }}-{{ st.key }}">
+                  {{ fieldIcon('search') }}
+                  <input id="{{ fid }}" type="text" placeholder="{{ 'Disabled' if st.key == 'disabled' else 'Placeholder' }}" {% if st.value %}value="{{ st.value }}"{% endif %} aria-describedby="{{ fid }}-hint" {% if st.key == 'disabled' %}disabled{% endif %} {% if f.key == 'error' %}aria-invalid="true"{% endif %} />
+                  {{ fieldIcon('chevron-down', 'field-action') }}
+                </div>
+                <p id="{{ fid }}-hint" class="field-hint {{ f.msg }}">{{ f.hint }}</p>
+              </div>
+            {% endcall %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="space-y-6">
+    <h2 class="text-xl font-bold">Quantity and design heights</h2>
+    <div class="grid gap-6 md:grid-cols-2">
+      {% call state('lib-quantity', 'Quantity', 'Library Input field with − (leading) and + (trailing). 44 px.') %}{{ quantity('lib-qty', 20, 1) }}{% endcall %}
+      {% call state('lib-tall', 'Taller where a design draws it', 'Same states, 56 px – as in the postcode modal (Figma 11811:7548).') %}
+        <label for="lib-tall-input" class="field-label">Postcode</label>
+        <div class="field h-14" data-field="tall">
+          <input id="lib-tall-input" type="text" placeholder="e.g. GU1 1LA" />
+          {{ fieldIcon('search', 'field-action') }}
+        </div>
+      {% endcall %}
+    </div>
+  </div>
+
+  <h2 class="text-xl font-bold">Form fields in use</h2>
   <div class="grid gap-6 md:grid-cols-2">
     {% call state('text-default', 'Default') %}{{ textField('f-default', 'Company name', 'text', '', 'As shown on your invoices', required = true, autocomplete = 'organization') }}{% endcall %}
     {% call state('text-hover', 'Hover') %}{{ textField('f-hover', 'Company name', 'text', '', '', state = 'hover', required = true) }}{% endcall %}

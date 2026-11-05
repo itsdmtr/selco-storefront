@@ -387,3 +387,218 @@
     --btn-shadow: 0 0 transparent;
   }
 }
+
+/* Input field – Figma "Selco – Hyvä UI V2.8", Input field (1331:14308).
+   `.field` is the library "Field": the bordered box. Put it on the control
+   itself (<input>, <select>) or on a wrapper that holds the control plus
+   icons or − / + buttons. 44 px tall by default; where a design draws a
+   field taller (e.g. 56 px in the postcode modal) set the height there.
+     states    hover · active (pressed) · focus (4 px halo) · filled · disabled
+     feedback  field-error | field-warning | field-success, or
+               aria-invalid="true" on the control (= error)
+   Label: .field-label; hint and messages: .field-hint, .field-message-*.
+   Focus is the library halo without the site outline, as for buttons. */
+@layer components {
+  .field {
+    --field-border: var(--color-field-border);
+    --field-border-hover: var(--color-field-border-hover);
+    --field-border-active: var(--color-field-border-active);
+    --field-border-focus: var(--color-field-border-focus);
+    --field-halo: var(--color-field-halo);
+    --field-action: var(--color-field-icon-action);
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 9px 13px; /* 10 / 14 incl. the 1 px border, as in Figma */
+    border: 1px solid var(--field-border);
+    border-radius: 6px;
+    background-color: var(--color-bg);
+    color: var(--color-field-value);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5rem;
+    transition-property: border-color, box-shadow, background-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    flex: 1 1 0%;
+    align-self: stretch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+  }
+
+  .field::placeholder,
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--color-field-hint);
+    opacity: 1;
+  }
+
+  select.field,
+  .field select {
+    appearance: none;
+    cursor: pointer;
+  }
+
+  /* Leading icon (grey) and trailing action icon (blue). */
+  .field-icon {
+    flex-shrink: 0;
+    color: var(--color-field-icon);
+  }
+
+  .field-action {
+    flex-shrink: 0;
+    color: var(--field-action);
+  }
+
+  /* − / + inside a quantity field: 24 px icon, 32 px target. */
+  .field-step {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin: -4px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .field-step:focus-visible {
+    outline: 2px solid var(--field-border-focus);
+    outline-offset: 0;
+  }
+
+  .field-step:disabled {
+    color: var(--color-field-disabled-icon);
+    cursor: not-allowed;
+  }
+
+  /* States read the variables, so feedback colours carry through. Hover and
+     active use :where() (lower specificity) so focus and disabled win. */
+  @media (hover: hover) {
+    .field:where(:hover) {
+      border-color: var(--field-border-hover);
+    }
+  }
+
+  .field:where([data-force-state~='hover']) {
+    border-color: var(--field-border-hover);
+  }
+
+  .field:where(
+    :active,
+    :has(input:active, select:active, textarea:active),
+    [data-force-state~='active']
+  ) {
+    border-color: var(--field-border-active);
+  }
+
+  .field:focus,
+  .field:focus-within,
+  .field[data-force-state~='focus'] {
+    border-color: var(--field-border-focus);
+    box-shadow: 0 0 0 4px var(--field-halo);
+    outline: none;
+  }
+
+  .field:focus-visible,
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+  }
+
+  .field:disabled,
+  .field:has(input:disabled, select:disabled, textarea:disabled),
+  .field[data-force-state~='disabled'] {
+    --field-action: var(--color-field-disabled-icon);
+
+    border-color: var(--color-field-disabled-border);
+    background-color: var(--color-field-disabled-bg);
+    color: var(--color-field-disabled-text);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .field[data-force-state~='disabled'] .field-icon,
+  .field:disabled .field-icon,
+  .field:has(input:disabled, select:disabled, textarea:disabled) .field-icon {
+    color: var(--color-field-disabled-icon);
+  }
+
+  /* Feedback: borders, halos and icons from the library. Variables only,
+     so the states above pick them up. */
+  .field-error,
+  .field[aria-invalid='true'],
+  .field:has(
+    input[aria-invalid='true'],
+    select[aria-invalid='true'],
+    textarea[aria-invalid='true']
+  ) {
+    --field-border: var(--color-field-error);
+    --field-border-hover: var(--color-field-error);
+    --field-border-active: var(--color-field-error);
+    --field-border-focus: var(--color-field-error);
+    --field-halo: var(--color-field-error-halo);
+    --field-action: var(--color-field-error-icon);
+  }
+
+  .field-warning {
+    --field-border: var(--color-field-warning);
+    --field-border-hover: var(--color-field-warning);
+    --field-border-active: var(--color-field-warning);
+    --field-border-focus: var(--color-field-warning);
+    --field-halo: var(--color-field-warning-halo);
+    --field-action: var(--color-field-warning-icon);
+  }
+
+  .field-success {
+    --field-border: var(--color-field-success);
+    --field-border-hover: var(--color-field-success);
+    --field-border-active: var(--color-field-success);
+    --field-border-focus: var(--color-field-success);
+    --field-halo: var(--color-field-success-halo);
+    --field-action: var(--color-field-success-icon);
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-field-label);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.25rem;
+  }
+
+  .field-hint {
+    margin-top: 6px;
+    color: var(--color-field-hint);
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+  }
+
+  .field-message-error {
+    color: var(--color-field-error-text);
+  }
+
+  .field-message-warning {
+    color: var(--color-field-warning-text);
+  }
+
+  .field-message-success {
+    color: var(--color-field-success-text);
+  }
+}

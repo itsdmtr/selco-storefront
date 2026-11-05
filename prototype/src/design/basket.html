@@ -1,6 +1,7 @@
 {% extends "layouts/design.njk" %}
 {% from "partials/product-tile.njk" import productTile %}
 {% from "partials/icon.njk" import icon %}
+{% from "partials/field.njk" import fieldIcon %}
 {% from "partials/button.njk" import buttonClasses %}
 {% set title = "Basket" %}
 {% set wireframe = "basket" %}
@@ -33,10 +34,10 @@
       <div class="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end">
         <div>
           <label :for="line.inputId" class="sr-only">Quantity of <span x-text="line.name"></span></label>
-          <div class="inline-flex items-stretch rounded-md border border-border">
-            <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="decrement" :data-id="line.id" :disabled="line.atMin">{{ icon('minus', 18) }}<span class="sr-only">Decrease quantity</span></button>
-            <input type="text" inputmode="numeric" pattern="[0-9]*" class="w-14 border-x border-border bg-bg text-center text-base text-ink" :id="line.inputId" :value="line.qty" :data-id="line.id" @change="onQty" :aria-invalid="line.isOver" />
-            <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="increment" :data-id="line.id" :disabled="line.atMax">{{ icon('plus', 18) }}<span class="sr-only">Increase quantity</span></button>
+          <div class="field w-40">
+            <button type="button" class="field-step field-icon" @click="decrement" :data-id="line.id" :disabled="line.atMin">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" class="text-center" :id="line.inputId" :value="line.qty" :data-id="line.id" @change="onQty" :aria-invalid="line.isOver" />
+            <button type="button" class="field-step field-action" @click="increment" :data-id="line.id" :disabled="line.atMax">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity</span></button>
           </div>
         </div>
         <p class="text-right font-bold text-ink" x-text="line.totalText"></p>

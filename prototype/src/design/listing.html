@@ -2,6 +2,7 @@
 {% from "partials/product-tile.njk" import productTile %}
 {% from "partials/product-row.njk" import productRow %}
 {% from "partials/icon.njk" import icon %}
+{% from "partials/field.njk" import fieldIcon %}
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/dialog.njk" import dialog %}
 {% set title = "Product listing" %}
@@ -96,15 +97,15 @@
 
         <div class="flex min-w-0 flex-1 items-center justify-end gap-2 lg:flex-none">
           <label for="plp-sort" class="sr-only text-sm text-ink sm:not-sr-only">Sort by</label>
-          <div class="relative min-w-0 flex-1 sm:flex-none">
-            <select id="plp-sort" class="block min-h-(--size-target) w-full appearance-none rounded-md border border-border bg-bg py-0 pr-9 pl-3 text-base text-ink">
+          <div class="field min-w-0 flex-1 sm:w-auto sm:flex-none">
+            <select id="plp-sort">
               <option>Relevance</option>
               <option>Price: low to high</option>
               <option>Price: high to low</option>
               <option>Customer rating</option>
               <option>Newest</option>
             </select>
-            {{ icon('chevron-down', 18, '', 'pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink') }}
+            {{ fieldIcon('chevron-down', 'field-icon pointer-events-none') }}
           </div>
         </div>
 

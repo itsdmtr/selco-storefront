@@ -86,6 +86,15 @@ const pairs = [
   [S('on-btn-neutral'), S('bg'), TEXT],
   [S('on-btn-primary'), S('btn-primary'), TEXT],
   [S('primary'), S('modal-footer'), UI],
+  // Input field (Hyvä UI V2.8 1331:14308)
+  [S('field-label'), S('bg'), TEXT],
+  [S('field-hint'), S('bg'), TEXT],
+  [S('field-value'), S('field-disabled-bg'), TEXT],
+  [S('field-error-text'), S('bg'), TEXT],
+  [S('field-warning-text'), S('bg'), TEXT],
+  [S('field-success-text'), S('bg'), TEXT],
+  [S('field-error'), S('bg'), UI],
+  [S('field-icon'), S('bg'), UI],
 ];
 
 const toRgb = (hex) => {

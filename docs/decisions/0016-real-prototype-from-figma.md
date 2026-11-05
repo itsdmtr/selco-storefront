@@ -91,6 +91,22 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
     before components start. Caveats: with DevTools "Disable cache" on,
     every refresh is a hard one; a static host (Vercel) needs the same rule.
 
+12. **Inputs come from the component library** "Selco – Hyvä UI V2.8"
+    (Input field 1331:14308): one `.field` component in `css/main.css`
+    (the bordered box, on the control or on a wrapper with icons or − / +),
+    plus `.field-label`, `.field-hint` and `.field-message-*`. States:
+    hover, active, focus (4 px halo, no outline – as for buttons),
+    filled, disabled; feedback error / warning / success (`aria-invalid`
+    = error). 44 px by default; where a page design draws a field taller
+    it keeps that height (postcode modal 56 px). Used by every text field,
+    select, postcode field and quantity stepper; the header search pill
+    keeps its own design, and checkboxes and radios aren't part of this
+    component. Deviations for WCAG 1.4.3: message text uses rose-600,
+    amber-700 and emerald-700 instead of the library's 500 shades
+    (3.6, 2.1 and 2.5:1). Known risks, as designed: the default border
+    (slate-300) and the warning and success borders are under 3:1
+    (WCAG 1.4.11), and the halo is under 3:1.
+
 ## Consequences and open points
 
 - **Fonts:** Inter isn't self-hosted yet (needs a dependency or font files);

@@ -9,6 +9,7 @@
   `force`: gallery aid for hover/focus on the first nav item.
 #}
 {% from "partials/icon.njk" import icon %}
+{% from "partials/field.njk" import fieldIcon %}
 {% from "partials/dialog.njk" import dialog %}
 
 {% macro locationSummary(loc, locState) %}
@@ -54,9 +55,9 @@
 
       <form role="search" class="order-last w-full min-w-0 lg:order-none lg:flex-1" action="#" aria-label="Site">
         <label for="{{ id }}-q" class="sr-only">Search products</label>
-        <div class="flex">
-          <input id="{{ id }}-q" name="q" type="search" placeholder="Search products" autocomplete="off" class="min-h-(--size-target) w-full min-w-0 rounded-l-md border border-border bg-bg px-3 text-base text-ink placeholder:text-ink-muted" />
-          <button type="submit" class="inline-flex min-h-(--size-target) min-w-(--size-target) items-center justify-center rounded-r-md bg-primary text-on-primary hover:bg-primary-hover">{{ icon('search', 20) }}<span class="sr-only">Search</span></button>
+        <div class="field">
+          <input id="{{ id }}-q" name="q" type="search" placeholder="Search products" autocomplete="off" />
+          <button type="submit" class="field-step field-action">{{ fieldIcon('search', '') }}<span class="sr-only">Search</span></button>
         </div>
       </form>
 

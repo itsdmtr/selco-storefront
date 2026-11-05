@@ -11,6 +11,7 @@
   until the tablet and mobile designs arrive).
 #}
 {% from "partials/button.njk" import buttonClasses %}
+{% from "partials/field.njk" import fieldIcon %}
 
 {% macro siteIcon(name, size, class = '') %}<img src="/site/icons/{{ name }}.svg" width="{{ size }}" height="{{ size }}" alt="" class="shrink-0 {{ class }}" />{% endmacro %}
 
@@ -58,7 +59,7 @@
 #}
 {% macro productItem(p) %}
   {% set canCollect = not p.collection.unavailable %}
-  <article class="flex h-full flex-col justify-between gap-3.5" aria-labelledby="{{ p.id }}-name" data-product-item>
+  <article class="flex h-full flex-col justify-between gap-4" aria-labelledby="{{ p.id }}-name" data-product-item>
     <div class="flex flex-col gap-4">
       <div class="relative aspect-square overflow-hidden">
         <img src="/site/img/products/{{ p.img }}.jpg" width="544" height="544" alt="" loading="lazy" class="size-full object-cover" />
@@ -79,13 +80,13 @@
       </div>
     </div>
     <div class="flex flex-col gap-4">
-      {# Quantity – library Input with − / + icons. Reuses the stepper behaviour. #}
+      {# Quantity – library Input field (44 px) with − / + icons. Reuses the stepper behaviour. #}
       <div x-data="initQuantity" data-min="1" data-max="99" data-value="1">
         <label for="{{ p.id }}-qty" class="sr-only">Quantity for {{ p.name }}</label>
-        <div class="flex items-center rounded-[6px] border border-field-border bg-bg focus-ring-within">
-          <button type="button" class="inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-l-[6px] disabled:cursor-not-allowed" @click="decrement" :disabled="atMin" aria-controls="{{ p.id }}-qty">{{ siteIcon('minus', 24) }}<span class="sr-only">Decrease quantity</span></button>
-          <input id="{{ p.id }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" value="1" :value="qty" @input="onInput" @blur="clamp" class="h-11 min-w-0 flex-1 bg-transparent text-center text-base leading-6 text-field-value" />
-          <button type="button" class="inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-r-[6px] disabled:cursor-not-allowed" @click="increment" :disabled="atMax" aria-controls="{{ p.id }}-qty">{{ siteIcon('plus', 24) }}<span class="sr-only">Increase quantity</span></button>
+        <div class="field">
+          <button type="button" class="field-step field-icon" @click="decrement" :disabled="atMin" aria-controls="{{ p.id }}-qty">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
+          <input id="{{ p.id }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" value="1" :value="qty" @input="onInput" @blur="clamp" class="text-center" />
+          <button type="button" class="field-step field-action" @click="increment" :disabled="atMax" aria-controls="{{ p.id }}-qty">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity</span></button>
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3" role="group" aria-label="Add {{ p.name }} to basket">

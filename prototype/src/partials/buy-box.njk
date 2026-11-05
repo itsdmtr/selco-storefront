@@ -19,6 +19,7 @@
   sticky = true adds the mobile sticky action bar (one per page)
 #}
 {% from "partials/icon.njk" import icon %}
+{% from "partials/field.njk" import fieldIcon %}
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/price.njk" import price %}
 {% from "partials/product-tile.njk" import availShort %}
@@ -122,11 +123,11 @@
     {% else %}
       {# Shared quantity #}
       <div>
-        <label for="{{ uid }}-qty" class="mb-1 block font-medium text-ink">Quantity <span class="font-normal text-ink-muted">({{ p.unitPlural or p.uom ~ 's' }})</span></label>
-        <div class="inline-flex items-stretch rounded-md border border-border">
-          <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="decrement" :disabled="atMin" aria-controls="{{ uid }}-qty">{{ icon('minus', 18) }}<span class="sr-only">Decrease quantity</span></button>
-          <input id="{{ uid }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" class="w-16 border-x border-border bg-bg text-center text-base text-ink" value="{{ p.qty or 1 }}" :value="qty" @input="onInput" @blur="clamp" />
-          <button type="button" class="inline-flex size-(--size-target) items-center justify-center text-ink hover:bg-secondary disabled:cursor-not-allowed disabled:text-on-disabled" @click="increment" :disabled="atMax" aria-controls="{{ uid }}-qty">{{ icon('plus', 18) }}<span class="sr-only">Increase quantity</span></button>
+        <label for="{{ uid }}-qty" class="field-label">Quantity <span class="font-normal text-ink-muted">({{ p.unitPlural or p.uom ~ 's' }})</span></label>
+        <div class="field w-40">
+          <button type="button" class="field-step field-icon" @click="decrement" :disabled="atMin" aria-controls="{{ uid }}-qty">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
+          <input id="{{ uid }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" class="text-center" value="{{ p.qty or 1 }}" :value="qty" @input="onInput" @blur="clamp" />
+          <button type="button" class="field-step field-action" @click="increment" :disabled="atMax" aria-controls="{{ uid }}-qty">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity</span></button>
         </div>
       </div>
 
@@ -135,8 +136,8 @@
           <summary class="flex min-h-(--size-target) cursor-pointer list-none items-center justify-between gap-2 px-4 py-2 font-medium text-ink [&::-webkit-details-marker]:hidden">How many do I need?{{ icon('chevron-down', 18, '', 'transition-transform duration-(--duration-fast) ease-out group-open:rotate-180') }}</summary>
           <div class="space-y-3 border-t border-divider p-4">
             <div class="grid grid-cols-2 gap-3">
-              <div><label for="{{ uid }}-len" class="mb-1 block text-sm font-medium text-ink">Length (m)</label><input id="{{ uid }}-len" type="text" inputmode="decimal" class="block min-h-(--size-target) w-full rounded-md border border-border bg-bg px-3 text-base text-ink" data-dim="length" @input="onDimension" /></div>
-              <div><label for="{{ uid }}-wid" class="mb-1 block text-sm font-medium text-ink">Width (m)</label><input id="{{ uid }}-wid" type="text" inputmode="decimal" class="block min-h-(--size-target) w-full rounded-md border border-border bg-bg px-3 text-base text-ink" data-dim="width" @input="onDimension" /></div>
+              <div><label for="{{ uid }}-len" class="field-label">Length (m)</label><input id="{{ uid }}-len" type="text" inputmode="decimal" class="field" data-dim="length" @input="onDimension" /></div>
+              <div><label for="{{ uid }}-wid" class="field-label">Width (m)</label><input id="{{ uid }}-wid" type="text" inputmode="decimal" class="field" data-dim="width" @input="onDimension" /></div>
             </div>
             <p class="text-sm" role="status" x-text="calcText">Enter the area to cover.</p>
             <button type="button" class="{{ buttonClasses('tertiary', true) | trim }}" @click="useCalc" :disabled="calcEmpty" x-text="calcButton">Use this quantity</button>

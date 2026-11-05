@@ -168,6 +168,62 @@
       "zinc-100": {
         "$value": "#f4f4f5",
         "$description": "From Figma: Selco – E-com Platform (Web), 1.2_Homepage - Location 11811:7548"
+      },
+      "slate-400": {
+        "$value": "#94a3b8",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "slate-700": {
+        "$value": "#334155",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "rose-200": {
+        "$value": "#fecdd3",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "rose-400": {
+        "$value": "#fb7185",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "rose-500": {
+        "$value": "#f43f5e",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "rose-600": {
+        "$value": "#e11d48",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308 – not in the library: darker text so feedback messages reach 4.5:1"
+      },
+      "amber-200": {
+        "$value": "#fde68a",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "amber-400": {
+        "$value": "#fbbf24",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "amber-500": {
+        "$value": "#f59e0b",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "amber-700": {
+        "$value": "#b45309",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308 – not in the library: darker text so feedback messages reach 4.5:1"
+      },
+      "emerald-200": {
+        "$value": "#a7f3d0",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "emerald-400": {
+        "$value": "#34d399",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "emerald-500": {
+        "$value": "#10b981",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308"
+      },
+      "emerald-700": {
+        "$value": "#047857",
+        "$description": "From Figma: Selco – Hyvä UI V2.8, Input field 1331:14308 – not in the library: darker text so feedback messages reach 4.5:1"
       }
     },
     "status": {
@@ -445,7 +501,7 @@
       },
       "field-border": {
         "$value": "{color.brand.slate-300}",
-        "$description": "Quantity stepper border, as drawn (decorative: the stepper is identified by its -/+ buttons and value)."
+        "$description": "Input field border (library Input field, Default)."
       },
       "field-value": {
         "$value": "{color.brand.slate-800}",
@@ -498,6 +554,102 @@
       "scrim": {
         "$value": "rgba(0, 0, 0, 0.5)",
         "$description": "Modal backdrop (Darken Overlay)."
+      },
+      "field-border-hover": {
+        "$value": "{color.brand.blue-150}",
+        "$description": "Input field border on hover."
+      },
+      "field-border-active": {
+        "$value": "{color.brand.blue-500}",
+        "$description": "Input field border while pressed (Active)."
+      },
+      "field-border-focus": {
+        "$value": "{color.brand.blue-400}",
+        "$description": "Input field border on focus, with the halo."
+      },
+      "field-halo": {
+        "$value": "{color.brand.blue-tint-200}",
+        "$description": "Input field 4 px focus halo. Used alone (no outline), as designed – like buttons. Under 3:1 on white."
+      },
+      "field-label": {
+        "$value": "{color.brand.slate-700}",
+        "$description": "Input label, Medium 14/20."
+      },
+      "field-hint": {
+        "$value": "{color.brand.slate-500}",
+        "$description": "Input hint text and placeholder."
+      },
+      "field-icon": {
+        "$value": "{color.brand.slate-500}",
+        "$description": "Leading icon in an input."
+      },
+      "field-icon-action": {
+        "$value": "{color.brand.blue-400}",
+        "$description": "Trailing icon in an input (an action, e.g. search or +)."
+      },
+      "field-disabled-bg": {
+        "$value": "{color.brand.slate-50}",
+        "$description": "Disabled input background."
+      },
+      "field-disabled-border": {
+        "$value": "{color.brand.slate-200}",
+        "$description": "Disabled input border."
+      },
+      "field-disabled-text": {
+        "$value": "{color.brand.slate-400}",
+        "$description": "Disabled input text (exempt from contrast, WCAG 1.4.3)."
+      },
+      "field-disabled-icon": {
+        "$value": "{color.brand.slate-300}",
+        "$description": "Disabled input icons."
+      },
+      "field-error": {
+        "$value": "{color.brand.rose-500}",
+        "$description": "Error: input border."
+      },
+      "field-error-icon": {
+        "$value": "{color.brand.rose-400}",
+        "$description": "Error: trailing icon."
+      },
+      "field-error-halo": {
+        "$value": "{color.brand.rose-200}",
+        "$description": "Error: focus halo."
+      },
+      "field-error-text": {
+        "$value": "{color.brand.rose-600}",
+        "$description": "Error message. CHANGED from the library rose-500 (3.6:1) to reach 4.5:1."
+      },
+      "field-warning": {
+        "$value": "{color.brand.amber-500}",
+        "$description": "Warning: input border. Under 3:1 on white (WCAG 1.4.11) – as designed."
+      },
+      "field-warning-icon": {
+        "$value": "{color.brand.amber-400}",
+        "$description": "Warning: trailing icon."
+      },
+      "field-warning-halo": {
+        "$value": "{color.brand.amber-200}",
+        "$description": "Warning: focus halo."
+      },
+      "field-warning-text": {
+        "$value": "{color.brand.amber-700}",
+        "$description": "Warning message. CHANGED from the library amber-500 (2.1:1) to reach 4.5:1."
+      },
+      "field-success": {
+        "$value": "{color.brand.emerald-500}",
+        "$description": "Success: input border. Under 3:1 on white (WCAG 1.4.11) – as designed."
+      },
+      "field-success-icon": {
+        "$value": "{color.brand.emerald-400}",
+        "$description": "Success: trailing icon."
+      },
+      "field-success-halo": {
+        "$value": "{color.brand.emerald-200}",
+        "$description": "Success: focus halo."
+      },
+      "field-success-text": {
+        "$value": "{color.brand.emerald-700}",
+        "$description": "Success message. CHANGED from the library emerald-500 (2.5:1) to reach 4.5:1."
       }
     }
   }

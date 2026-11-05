@@ -46,7 +46,6 @@ document.addEventListener('alpine:init', () => {
     selected: false,
     error: '',
     invalid: 'false',
-    fieldClass: '',
 
     init() {
       // First visit: nothing chosen and not skipped yet.
@@ -126,7 +125,6 @@ document.addEventListener('alpine:init', () => {
     setError(message) {
       this.error = message;
       this.invalid = message ? 'true' : 'false';
-      this.fieldClass = message ? 'border-error!' : '';
     },
 
     // --- actions ---------------------------------------------------------

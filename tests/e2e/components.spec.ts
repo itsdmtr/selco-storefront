@@ -195,3 +195,62 @@ test.describe('buttons match the Hyvä UI library', () => {
       expect(box).toEqual([40, 40]);
   });
 });
+
+test.describe('input fields match the Hyvä UI library (Input field 1331:14308)', () => {
+  // [border, halo] per feedback × state, from Figma.
+  const EXPECTED: Record<string, [string, string]> = {
+    'none-placeholder': ['rgb(203, 213, 225)', 'none'],
+    'none-hover': ['rgb(146, 194, 250)', 'none'],
+    'none-active': ['rgb(35, 113, 209)', 'none'],
+    'none-filled': ['rgb(203, 213, 225)', 'none'],
+    'none-focus': ['rgb(88, 154, 236)', 'rgb(191, 219, 254) 0px 0px 0px 4px'],
+    'none-disabled': ['rgb(226, 232, 240)', 'none'],
+    'error-placeholder': ['rgb(244, 63, 94)', 'none'],
+    'error-focus': ['rgb(244, 63, 94)', 'rgb(254, 205, 211) 0px 0px 0px 4px'],
+    'warning-placeholder': ['rgb(245, 158, 11)', 'none'],
+    'warning-focus': ['rgb(245, 158, 11)', 'rgb(253, 230, 138) 0px 0px 0px 4px'],
+    'success-placeholder': ['rgb(16, 185, 129)', 'none'],
+    'success-focus': ['rgb(16, 185, 129)', 'rgb(167, 243, 208) 0px 0px 0px 4px'],
+  };
+
+  test('borders, halos and the 44 px height per state', async ({ page }) => {
+    await page.goto('/components/form-fields.html');
+    for (const [key, [border, halo]] of Object.entries(EXPECTED)) {
+      const field = page.locator(`[data-field="${key}"]`);
+      await expect(field, key).toHaveCSS('border-top-color', border);
+      await expect(field, key).toHaveCSS('box-shadow', halo);
+      await expect(field, key).toHaveCSS('height', '44px');
+      await expect(field, key).toHaveCSS('border-radius', '6px');
+    }
+    await expect(page.locator('[data-field="none-disabled"]')).toHaveCSS(
+      'background-color',
+      'rgb(248, 250, 252)',
+    );
+    // A design can draw it taller: the postcode modal's field is 56 px.
+    await expect(page.locator('[data-field="tall"]')).toHaveCSS('height', '56px');
+  });
+
+  test('real focus shows the halo without an outline', async ({ page }) => {
+    await page.goto('/components/form-fields.html');
+    await page.locator('#lib-tall-input').focus();
+    const field = page.locator('[data-field="tall"]');
+    await expect(field).toHaveCSS('box-shadow', 'rgb(191, 219, 254) 0px 0px 0px 4px');
+    await expect(page.locator('#lib-tall-input')).toHaveCSS('outline-style', 'none');
+  });
+
+  test('labels and hints use the library type', async ({ page }) => {
+    await page.goto('/components/form-fields.html');
+    const label = page.locator('label[for="lib-none-placeholder"]');
+    await expect(label).toHaveCSS('color', 'rgb(51, 65, 85)');
+    await expect(label).toHaveCSS('font-size', '14px');
+    await expect(page.locator('#lib-none-placeholder-hint')).toHaveCSS(
+      'color',
+      'rgb(100, 116, 139)',
+    );
+    // Messages are darker than the library so they reach 4.5:1.
+    await expect(page.locator('#lib-error-placeholder-hint')).toHaveCSS(
+      'color',
+      'rgb(225, 29, 72)',
+    );
+  });
+});

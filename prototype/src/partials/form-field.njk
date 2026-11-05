@@ -1,20 +1,21 @@
 {#
-  Form fields – no Hyvä UI Library equivalent (it has no form-elements
-  component); follows Hyvä default-theme form markup: label above, hint and
-  error linked by aria-describedby, 16 px text so iOS doesn't zoom.
+  Form fields – Figma "Selco – Hyvä UI V2.8", Input field (1331:14308):
+  `.field` box, label above, hint and error linked by aria-describedby,
+  16 px text so iOS doesn't zoom. Checkboxes aren't part of that component.
   PRD: PR-XCT-04, PR-LOC-01 (postcode), PR-XCT-10 (lookup unavailable).
   States: default | hover | focus | disabled | loading | error | unavailable.
 #}
 {% from "partials/icon.njk" import icon %}
+{% from "partials/field.njk" import fieldIcon %}
 
-{% macro inputClasses() %}block min-h-(--size-target) w-full rounded-md border border-border bg-bg px-3 text-base text-ink placeholder:text-ink-muted hover:border-ink disabled:cursor-not-allowed disabled:bg-disabled disabled:text-on-disabled aria-invalid:border-2 aria-invalid:border-error{% endmacro %}
+{% macro inputClasses() %}field{% endmacro %}
 
 {% macro fieldMessages(id, hint = '', error = '', state = 'default', unavailableText = '') %}
-  {% if hint %}<p id="{{ id }}-hint" class="mt-1 text-sm text-ink-muted">{{ hint }}</p>{% endif %}
+  {% if hint %}<p id="{{ id }}-hint" class="field-hint">{{ hint }}</p>{% endif %}
   {% if state == 'error' and error %}
-    <p id="{{ id }}-error" class="mt-1 flex items-start gap-1.5 text-sm text-error">{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span><span class="font-bold">Error:</span> {{ error }}</span></p>
+    <p id="{{ id }}-error" class="field-hint field-message-error flex items-start gap-1.5">{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span><span class="font-bold">Error:</span> {{ error }}</span></p>
   {% elif state == 'unavailable' %}
-    <p id="{{ id }}-unavailable" class="mt-1 flex items-start gap-1.5 text-sm text-unavailable" role="status">{{ icon('cloud-off', 16, '', 'mt-0.5') }}<span>{{ unavailableText or 'This service is temporarily unavailable.' }}</span></p>
+    <p id="{{ id }}-unavailable" class="field-hint flex items-start gap-1.5 text-unavailable" role="status">{{ icon('cloud-off', 16, '', 'mt-0.5') }}<span>{{ unavailableText or 'This service is temporarily unavailable.' }}</span></p>
   {% endif %}
 {% endmacro %}
 
@@ -23,11 +24,11 @@
 {% macro textField(id, label, type = 'text', value = '', hint = '', error = '', state = 'default', required = false, autocomplete = '', inputmode = '', placeholder = '', unavailableText = '') %}
   {% set db = describedBy(id, hint, state, error) | trim %}
   <div class="max-w-md">
-    <label for="{{ id }}" class="mb-1 block font-medium text-ink">{{ label }}{% if not required %} <span class="font-regular text-ink-muted">(optional)</span>{% endif %}</label>
+    <label for="{{ id }}" class="field-label">{{ label }}{% if not required %} <span class="font-normal text-field-hint">(optional)</span>{% endif %}</label>
     <div class="relative">
       <input
         id="{{ id }}" name="{{ id }}" type="{{ type }}"
-        class="{{ inputClasses() | trim }} {% if state == 'loading' %}pr-10{% endif %}"
+        class="field {% if state == 'loading' %}pr-10{% endif %}"
         {% if value %}value="{{ value }}"{% endif %}
         {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
         {% if required %}required aria-required="true"{% endif %}
@@ -40,7 +41,7 @@
         {% if state == 'hover' %}data-force-state="hover"{% elif state == 'focus' %}data-force-state="focus"{% endif %}
       />
       {% if state == 'loading' %}
-        <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-ink-muted">{{ icon('loader', 18, '', 'animate-spin') }}<span class="sr-only">Checking…</span></span>
+        <span class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-field-icon">{{ icon('loader', 18, '', 'animate-spin') }}<span class="sr-only">Checking…</span></span>
       {% endif %}
     </div>
     {{ fieldMessages(id, hint, error, state, unavailableText) }}
@@ -50,20 +51,18 @@
 {% macro selectField(id, label, options, selected = '', hint = '', error = '', state = 'default', required = true) %}
   {% set db = describedBy(id, hint, state, error) | trim %}
   <div class="max-w-md">
-    <label for="{{ id }}" class="mb-1 block font-medium text-ink">{{ label }}</label>
-    <div class="relative">
-    <select
-      id="{{ id }}" name="{{ id }}"
-      class="{{ inputClasses() | trim }} appearance-none pr-10"
-      {% if required %}required aria-required="true"{% endif %}
-      {% if db %}aria-describedby="{{ db }}"{% endif %}
-      {% if state == 'error' %}aria-invalid="true"{% endif %}
-      {% if state == 'disabled' or state == 'unavailable' %}disabled{% endif %}
-      {% if state == 'hover' %}data-force-state="hover"{% elif state == 'focus' %}data-force-state="focus"{% endif %}
-    >
-      {% for opt in options %}<option value="{{ opt.value }}" {% if opt.value == selected %}selected{% endif %}>{{ opt.label }}</option>{% endfor %}
-    </select>
-    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-ink">{{ icon('chevron-down', 18) }}</span>
+    <label for="{{ id }}" class="field-label">{{ label }}</label>
+    <div class="field" {% if state == 'hover' %}data-force-state="hover"{% elif state == 'focus' %}data-force-state="focus"{% endif %}>
+      <select
+        id="{{ id }}" name="{{ id }}"
+        {% if required %}required aria-required="true"{% endif %}
+        {% if db %}aria-describedby="{{ db }}"{% endif %}
+        {% if state == 'error' %}aria-invalid="true"{% endif %}
+        {% if state == 'disabled' or state == 'unavailable' %}disabled{% endif %}
+      >
+        {% for opt in options %}<option value="{{ opt.value }}" {% if opt.value == selected %}selected{% endif %}>{{ opt.label }}</option>{% endfor %}
+      </select>
+      {{ fieldIcon('chevron-down', 'field-icon pointer-events-none') }}
     </div>
     {{ fieldMessages(id, hint, error, state) }}
   </div>
@@ -95,16 +94,16 @@
 #}
 {% macro postcodeField(id, label = 'Postcode', value = '') %}
   <div class="max-w-md" x-data="initPostcodeField" data-field-id="{{ id }}">
-    <label for="{{ id }}" class="mb-1 block font-medium text-ink">{{ label }}</label>
+    <label for="{{ id }}" class="field-label">{{ label }}</label>
     <input
       id="{{ id }}" name="{{ id }}" type="text"
-      class="{{ inputClasses() | trim }} uppercase"
+      class="field uppercase"
       autocomplete="postal-code" spellcheck="false" autocapitalize="characters"
       {% if value %}value="{{ value }}"{% endif %}
       :value="value" @input="onInput" @blur="validate"
       :aria-invalid="invalid" aria-describedby="{{ id }}-hint {{ id }}-error"
     />
-    <p id="{{ id }}-hint" class="mt-1 text-sm text-ink-muted">For example ZY1 4AB</p>
-    <p id="{{ id }}-error" class="mt-1 flex items-start gap-1.5 text-sm text-error" x-show="invalid" x-cloak>{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span><span class="font-bold">Error:</span> Enter a full UK postcode, like ZY1 4AB</span></p>
+    <p id="{{ id }}-hint" class="field-hint">For example ZY1 4AB</p>
+    <p id="{{ id }}-error" class="field-hint field-message-error flex items-start gap-1.5" x-show="invalid" x-cloak>{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span><span class="font-bold">Error:</span> Enter a full UK postcode, like ZY1 4AB</span></p>
   </div>
 {% endmacro %}
