@@ -514,7 +514,7 @@ html:not([data-vat-mode='inc']) .vat-inc {
 
   /* − / + inside a quantity field: 24 px icon, 32 px target. Both icons in
      the value colour (Figma "Quantity", slate-800), not the generic input
-     icon colours; grey when disabled. */
+     icon colours; grey only when truly disabled (e.g. at the stock limit). */
   .field-step {
     display: inline-flex;
     color: var(--color-field-value);
@@ -536,6 +536,12 @@ html:not([data-vat-mode='inc']) .vat-inc {
   .field-step:disabled {
     color: var(--color-field-disabled-icon);
     cursor: not-allowed;
+  }
+
+  /* − at the minimum (1): drawn like the others, as in Figma "Quantity", but
+     marked aria-disabled so it's announced as unavailable; it does nothing. */
+  .field-step[aria-disabled='true'] {
+    cursor: default;
   }
 
   /* States read the variables, so feedback colours carry through. Hover and

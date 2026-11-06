@@ -59,7 +59,7 @@
             <div>
               <label for="{{ id }}-qty" class="field-label">Quantity</label>
               <div class="field w-40">
-                <button type="button" class="field-step" @click="decrement" :disabled="atMin" aria-controls="{{ id }}-qty">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
+                <button type="button" class="field-step" @click="decrement" :aria-disabled="atMin" aria-controls="{{ id }}-qty">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
                 <input id="{{ id }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" class="text-center" value="1" :value="qty" @input="onInput" @blur="clamp" aria-describedby="{{ id }}-limit" />
                 <button type="button" class="field-step" @click="increment" :disabled="atMax" aria-controls="{{ id }}-qty">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity</span></button>
               </div>
