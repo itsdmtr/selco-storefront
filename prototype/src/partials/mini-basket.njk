@@ -74,7 +74,7 @@
       {% set ctaState = 'unavailable' if state == 'unavailable' else ('disabled' if state == 'disabled' else ('loading' if state == 'loading' else (state if state in ['hover', 'focus'] else 'default'))) %}
       {{ button('Go to checkout', 'primary', ctaState, 'button', id + '-checkout', true) }}
       {% if state == 'disabled' %}<p class="text-sm text-ink-muted">Checkout opens once every line has a valid quantity.</p>{% endif %}
-      <a href="#" class="{{ buttonClasses('transparent', true) | trim }}">View full basket</a>
+      <a href="/design/basket.html" class="{{ buttonClasses('transparent', true) | trim }}">View full basket</a>
     {% endif %}
   </div>
 {% endmacro %}

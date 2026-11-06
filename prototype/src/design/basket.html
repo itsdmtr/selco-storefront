@@ -50,7 +50,8 @@
 
 {% block content %}
   <div x-data="initBasket" data-basket="{{ model | dump }}" @location-change.window="render">
-    {# Review aid – not part of the design. #}
+    {# Review aid – not part of the design; left out of the live (SITE_ONLY) build. #}
+    {% if not siteOnly %}
     <fieldset class="mb-6 rounded-md border-2 border-dashed border-info bg-info-subtle p-3 text-sm text-info">
       <legend class="px-1 font-bold">Scenario (review aid)</legend>
       <div class="flex flex-wrap gap-x-4 gap-y-1">
@@ -59,6 +60,7 @@
         {% endfor %}
       </div>
     </fieldset>
+    {% endif %}
 
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h1 class="text-3xl font-bold">Basket <span class="text-xl font-normal text-ink-muted" x-show="hasLines">(<span x-text="countText"></span>)</span></h1>
@@ -91,7 +93,7 @@
               <h2 id="grp-collect" class="flex items-center gap-2 text-lg font-bold">{{ icon('store', 20) }}<span x-text="collectHeading">Collect from {{ loc.collectionBranch }}</span></h2>
               <p class="text-sm">Usually ready within 1 hour of ordering (placeholder) · Open until 17:00</p>
             </div>
-            <a href="/wireframes/location.html" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change branch</a>
+            <button type="button" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change branch</button>
           </header>
           <ul class="divide-y divide-divider">{{ lineTemplate('collectLines') }}</ul>
           <p class="flex justify-between border-t border-divider p-4 text-sm"><span>Collection subtotal</span><strong class="text-ink" x-text="collectSubtotalText"></strong></p>
@@ -105,7 +107,7 @@
                 <h2 id="grp-deliver" class="flex items-center gap-2 text-lg font-bold">{{ icon('truck', 20) }}<span x-text="deliverHeading">Delivery to {{ loc.deliveryPostcode }}</span></h2>
                 <p class="text-sm">From {{ loc.deliveryBranch }}. Dates are estimates until your order is dispatched.</p>
               </div>
-              <a href="/wireframes/location.html" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change postcode</a>
+              <button type="button" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change postcode</button>
             </div>
             <fieldset>
               <legend class="mb-2 text-sm font-bold text-ink">Delivery option</legend>
@@ -143,7 +145,7 @@
             <div class="flex justify-between gap-4 text-ink-muted" x-show="isInc"><dt>Includes VAT of</dt><dd x-text="vatText"></dd></div>
           </dl>
           <p class="text-sm text-unavailable" x-show="hasUnknown" x-cloak>Total excludes items we can’t price right now.</p>
-          <a href="/wireframes/checkout.html" class="{{ buttonClasses('primary', true) | trim }}" x-show="canCheckout">Go to checkout</a>
+          <a href="/design/checkout.html" class="{{ buttonClasses('primary', true) | trim }}" x-show="canCheckout" @click="toCheckout">Go to checkout</a>
           <button type="button" class="{{ buttonClasses('primary', true) | trim }}" disabled aria-describedby="checkout-reason" x-show="checkoutBlocked" x-cloak>Go to checkout</button>
           <p id="checkout-reason" class="text-sm text-ink-muted" x-show="checkoutBlocked" x-text="checkoutReason"></p>
           <p class="text-center text-xs text-ink-muted">Card payments, and pay on account for trade customers (placeholder).</p>
@@ -158,7 +160,7 @@
     {# Phone sticky bar #}
     <div class="fixed inset-x-0 bottom-0 z-(--z-sticky) flex items-center justify-between gap-3 border-t border-divider bg-bg p-3 shadow-lg lg:hidden" x-show="showBar" x-cloak data-basket-bar>
       <p class="text-sm"><span x-text="totalLabel"></span> <strong class="text-lg text-ink" x-text="totalText"></strong></p>
-      <a href="/wireframes/checkout.html" class="{{ buttonClasses('primary') | trim }}" x-show="canCheckout">Checkout</a>
+      <a href="/design/checkout.html" class="{{ buttonClasses('primary') | trim }}" x-show="canCheckout" @click="toCheckout">Checkout</a>
       <a href="#summary-title" class="{{ buttonClasses('tertiary') | trim }}" x-show="checkoutBlocked">See why</a>
     </div>
 

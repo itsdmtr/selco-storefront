@@ -28,6 +28,8 @@ export const GALLERY_PAGES = [
   '/design/buy-box.html',
   '/design/product.html',
   '/design/basket.html',
+  '/design/checkout.html',
+  '/design/confirmation.html',
   '/site/index.html',
   '/site/listing.html',
 ] as const;

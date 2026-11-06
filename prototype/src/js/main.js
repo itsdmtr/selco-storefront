@@ -15,6 +15,7 @@ import './components/wireframe.js';
 import './components/add-sheet.js';
 import './components/buy-box.js';
 import './components/basket.js';
+import './components/checkout.js';
 import './components/site-header.js';
 import './components/carousel.js';
 import './components/location.js';

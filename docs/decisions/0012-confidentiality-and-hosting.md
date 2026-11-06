@@ -27,10 +27,15 @@ The RFP pack is confidential to invited bidders (RFP §15).
 content="noindex, nofollow">`. Don't share the production URL publicly;
   move to Pro with "All Deployments" protection before sharing client work
   more widely.
+- **What's deployed:** only the customer journey – home, listing, product,
+  basket, checkout and confirmation (`SITE_ONLY=1` in the Vercel build
+  command filters the pages in `vite.config.js`; `/` redirects to the
+  homepage). Galleries, wireframes, the design-drafts index, the data demo
+  and review aids (the draft review bar, the basket's scenario picker) are
+  left out. Local builds and tests still build every page.
 - Still local only: Supabase (no hosted project) and anything that needs
-  credentials or licence keys. The data demo (`/data-demo.html`) needs the
-  local Supabase, so it doesn't work on the deployment (no Supabase settings
-  are set in Vercel, by design).
+  credentials or licence keys, including the data demo (`/data-demo.html`),
+  which isn't deployed.
 - Originally (03/11/2026) everything ran on localhost: no git
   remote, no hosted Supabase, no cloud environments or deploys. Local
   services must bind to 127.0.0.1 only. Supabase's Docker containers publish

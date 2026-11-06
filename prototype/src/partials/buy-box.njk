@@ -45,7 +45,7 @@
     </div>
     <p class="text-sm">
       {% if isC %}From <strong class="text-ink">{{ loc.collectionBranch }}</strong>{% else %}To <strong class="text-ink">{{ loc.deliveryPostcode }}</strong> from {{ loc.deliveryBranch }}{% endif %}
-      <a href="/wireframes/location.html" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Change<span class="sr-only"> {{ 'collection branch' if isC else 'delivery postcode' }}</span></a>
+      <button type="button" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Change<span class="sr-only"> {{ 'collection branch' if isC else 'delivery postcode' }}</span></button>
     </p>
     {% set tone = { 'in_stock': 'text-success', 'always_available': 'text-success', 'low': 'text-warning', 'out_of_stock': 'text-error', 'not_ranged': 'text-ink-muted', 'restricted': 'text-info', 'unavailable': 'text-unavailable' } %}
     {% set stateIcon = { 'in_stock': 'check', 'always_available': 'check', 'low': 'alert', 'out_of_stock': 'ban', 'not_ranged': 'ban', 'restricted': 'info', 'unavailable': 'cloud-off' } %}
@@ -110,7 +110,7 @@
         <h3 id="{{ uid }}-loc-title" class="text-lg font-bold">Where do you want it?</h3>
         <p class="text-sm">Enter your postcode to see the price and stock at your nearest branch, for collection and for delivery.</p>
         {{ postcodeField(uid + '-postcode', 'Your postcode') }}
-        <a href="/wireframes/location.html" class="{{ buttonClasses('primary', true) | trim }}">Check price and stock</a>
+        <button type="button" data-open-postcode class="{{ buttonClasses('primary', true) | trim }}">Check price and stock</button>
         <p class="text-sm text-ink-muted">In stock across our branches.</p>
       </section>
     {% elif notRanged %}
@@ -118,7 +118,7 @@
         <h3 id="{{ uid }}-nr-title" class="text-lg font-bold">Not sold at your branches</h3>
         <p class="text-sm">{% if loc.collectionBranch == loc.deliveryBranch %}{{ loc.collectionBranch }} doesn’t{% else %}{{ loc.collectionBranch }} and {{ loc.deliveryBranch }} don’t{% endif %} stock this item. Another branch may.</p>
         <a href="#stock-finder" class="{{ buttonClasses('primary', true) | trim }}">{{ icon('map-pin', 18) }}Find a branch that sells it</a>
-        <a href="/wireframes/location.html" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change your location</a>
+        <button type="button" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4">Change your location</button>
       </section>
     {% else %}
       {# Shared quantity #}

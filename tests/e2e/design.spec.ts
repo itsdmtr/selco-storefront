@@ -139,7 +139,8 @@ test.describe('PDP buy box (PR-PDP-01, PR-FUL-02)', () => {
   }) => {
     const restricted = page.locator('[data-buy-box="restricted"] [data-panel="delivery"]');
     await expect(restricted).toContainText('age-restricted');
-    await expect(restricted.getByRole('button')).toHaveCount(0);
+    // No way to add it; only the location's Change button.
+    await expect(restricted.locator('button:not([data-open-postcode])')).toHaveCount(0);
 
     const priceNa = page.locator('[data-buy-box="price-na"]');
     for (const name of [/^Collect/, /^Deliver/]) {
@@ -289,7 +290,7 @@ test.describe('draft pages follow the location chosen in the header (PR-LOC-01/0
 
   test('choosing a postcode from the basket updates the page in place', async ({ page }) => {
     await page.goto('/design/basket.html');
-    await page.getByRole('link', { name: 'Change postcode' }).click();
+    await page.getByRole('button', { name: 'Change postcode' }).click();
     const modal = page.getByRole('dialog', { name: 'Enter your postcode' });
     await choosePostcode(page);
     await modal.getByRole('button', { name: 'Confirm' }).click();

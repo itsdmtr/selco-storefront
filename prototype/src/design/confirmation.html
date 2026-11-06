@@ -1,0 +1,64 @@
+{% extends "layouts/design.njk" %}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+{% set title = "Order confirmation" %}
+{% set wireframe = "confirmation" %}
+{% set siteHeader = true %}
+{% set loc = draftLocation %}
+{% set b = basketDesign %}
+{% set model = { thresholdExVat: b.thresholdExVat, options: b.options, lines: b.lines, location: loc } %}
+{#
+  Order confirmation – design draft. No Figma design yet: the wireframe's
+  content (wireframes/confirmation.html) in the final site's components.
+  PR-FUL-09: one order reference however the order is fulfilled; each group
+  says what happens next (PR-CHK-08).
+  PROTOTYPE: the reference, contact and choices come from the checkout page
+  (sessionStorage); a direct visit shows the fixture basket. The reference
+  format is fictional.
+#}
+{% block content %}
+  <div class="mx-auto flex max-w-3xl flex-col gap-8" x-data="initConfirmation" data-checkout="{{ model | dump }}" data-address="Site – 12 Sample Road, {{ loc.deliveryPostcode }}">
+    <div class="flex flex-col items-center gap-3 text-center">
+      <p class="inline-flex size-14 items-center justify-center rounded-full bg-success-subtle text-success">{{ icon('check', 28) }}</p>
+      <h1 class="font-display text-display-lg font-bold text-heading">Thank you, your order is placed</h1>
+      <p class="text-base">Order reference <strong class="font-mono text-ink" x-text="reference" data-reference>TST-ORD-000123</strong></p>
+      <p class="text-sm">We’ve emailed your confirmation to <strong class="text-ink" x-text="email">your email address</strong>.</p>
+    </div>
+
+    <section aria-labelledby="next-title" class="flex flex-col gap-4">
+      <h2 id="next-title" class="font-display text-display-sm font-bold text-ink-strong">What happens next</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="flex flex-col gap-2 rounded-lg border border-border p-4" x-show="hasCollect">
+          <p class="flex items-center gap-2 font-bold text-ink">{{ icon('store', 18) }}<span x-text="collectHeading">Collect from {{ loc.collectionBranch }}</span></p>
+          <p class="text-sm">We’ll email when it’s ready – usually within an hour (placeholder). Bring your order reference, and photo ID for age-restricted items.</p>
+          <p class="text-sm" x-show="hasCollector">Collecting: <span class="text-ink" x-text="collector"></span></p>
+          <a href="#branch" class="inline-flex min-h-(--size-target-min) items-center text-sm font-medium text-link underline underline-offset-4 hover:no-underline">Directions and opening times</a>
+        </div>
+        <div class="flex flex-col gap-2 rounded-lg border border-border p-4" x-show="hasDeliver">
+          <p class="flex items-center gap-2 font-bold text-ink">{{ icon('truck', 18) }}<span x-text="deliverHeading">Delivery to {{ loc.deliveryPostcode }}</span></p>
+          <p class="text-sm">To <span class="text-ink" x-text="address"></span>.</p>
+          <p class="text-sm">Requested date: <span class="text-ink" x-text="dateText"></span>. We’ll confirm the slot when it’s dispatched – it isn’t guaranteed until then.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="paid-title" class="grid gap-4 md:grid-cols-2">
+      <div class="flex flex-col gap-3 rounded-lg border border-border p-4">
+        <h2 id="paid-title" class="text-lg font-bold">Order summary</h2>
+        <dl class="flex flex-col gap-1.5 text-sm">
+          <div class="flex justify-between gap-4" x-show="hasCollect"><dt>Collection items</dt><dd x-text="collectSubtotalText"></dd></div>
+          <div class="flex justify-between gap-4" x-show="hasDeliver"><dt>Delivery items</dt><dd x-text="deliverSubtotalText"></dd></div>
+          <div class="flex justify-between gap-4" x-show="hasDeliver"><dt>Delivery charge</dt><dd x-text="chargeText"></dd></div>
+          <div class="flex justify-between gap-4 border-t border-divider pt-1.5"><dt>Subtotal ex. VAT</dt><dd x-text="subtotalText"></dd></div>
+          <div class="flex justify-between gap-4"><dt>VAT</dt><dd x-text="vatText"></dd></div>
+          <div class="flex justify-between gap-4 border-t border-divider pt-1.5 text-lg font-bold text-ink"><dt x-text="paidLabel">Paid by card</dt><dd x-text="totalText" data-total></dd></div>
+        </dl>
+      </div>
+      <div class="flex flex-col gap-3">
+        <a href="#order" class="{{ buttonClasses('primary', true, 'xl') | trim }}">View order details</a>
+        <a href="/site/index.html" class="{{ buttonClasses('tertiary', true, 'xl') | trim }}">Continue shopping</a>
+        <a href="#project-list" class="{{ buttonClasses('transparent', true, 'xl') | trim }}">Save items as a project list</a>
+      </div>
+    </section>
+  </div>
+{% endblock %}

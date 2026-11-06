@@ -1,0 +1,193 @@
+{% extends "layouts/design.njk" %}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/button.njk" import buttonClasses %}
+{% set title = "Checkout" %}
+{% set wireframe = "checkout" %}
+{% set siteHeader = true %}
+{% set loc = draftLocation %}
+{% set b = basketDesign %}
+{% set model = { thresholdExVat: b.thresholdExVat, options: b.options, lines: b.lines, location: loc } %}
+{#
+  Checkout – design draft. No Figma design yet: the wireframe's content
+  (wireframes/checkout.html) in the final site's components, one page
+  rather than steps so the journey can be walked end to end.
+  PROTOTYPE: guest checkout with simple required-field checks; the basket's
+  lines come over from the basket page (js/components/checkout.js). Card
+  details are never entered here – in production Adyen's hosted fields sit
+  where the placeholder is (PR-XCT-07). Branch and postcode follow the
+  location chosen in the header.
+#}
+
+{% macro textField(id, label, type = 'text', autocomplete = '', hint = '', required = true, inputmode = '') %}
+  <div class="flex flex-col gap-1.5">
+    <label for="{{ id }}" class="field-label">{{ label }}{% if not required %} <span class="font-normal text-field-hint">(optional)</span>{% endif %}</label>
+    {% if hint %}<p id="{{ id }}-hint" class="field-hint">{{ hint }}</p>{% endif %}
+    <div class="field">
+      <input id="{{ id }}" name="{{ id }}" type="{{ type }}" {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %} {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
+        {% if required %}data-required data-label="{{ label | lower }}" aria-required="true"{% endif %}
+        aria-describedby="{{ id }}-error{% if hint %} {{ id }}-hint{% endif %}" @input="onField" />
+    </div>
+    <p id="{{ id }}-error" class="field-hint field-message-error" hidden></p>
+  </div>
+{% endmacro %}
+
+{% macro section(n, id, heading) %}
+  <section class="rounded-lg border border-border" aria-labelledby="{{ id }}">
+    <h2 id="{{ id }}" class="flex items-center gap-3 border-b border-divider bg-surface p-4 text-lg font-bold text-ink">
+      <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm text-on-primary" aria-hidden="true">{{ n }}</span>{{ heading }}
+    </h2>
+    <div class="flex flex-col gap-4 p-4">{{ caller() }}</div>
+  </section>
+{% endmacro %}
+
+{% macro summaryGroup(show, heading, list, subtotalLabel, subtotal) %}
+  <div class="flex flex-col gap-2" x-show="{{ show }}">
+    <h3 class="text-sm font-bold text-ink" x-text="{{ heading }}"></h3>
+    <ul class="flex flex-col gap-2 text-sm">
+      <template x-for="line in {{ list }}" :key="line.id">
+        <li class="flex justify-between gap-4">
+          <span class="min-w-0"><span class="block text-ink" x-text="line.name"></span><span class="block text-ink-muted" x-text="line.qtyText"></span></span>
+          <span class="shrink-0 text-ink" x-text="line.totalText"></span>
+        </li>
+      </template>
+    </ul>
+  </div>
+{% endmacro %}
+
+{% block content %}
+  <div x-data="initCheckout" data-checkout="{{ model | dump }}" @location-change.window="render">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h1 class="font-display text-display-lg font-bold text-heading">Checkout</h1>
+      <a href="/design/basket.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4 hover:no-underline">Back to basket</a>
+    </div>
+
+    {# Direct visit with an emptied basket. #}
+    <section class="mt-8 max-w-lg space-y-3 rounded-lg border border-divider p-6" x-show="isEmpty" x-cloak aria-labelledby="empty-title">
+      <h2 id="empty-title" class="text-xl font-bold">There’s nothing to check out</h2>
+      <p class="text-sm">Your basket is empty, or nothing in it can be ordered right now.</p>
+      <a href="/design/basket.html" class="{{ buttonClasses('primary') | trim }}">Go to basket</a>
+    </section>
+
+    <form id="checkout-form" novalidate @submit.prevent="place" class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" x-show="hasLines">
+      <div class="flex min-w-0 flex-col gap-6">
+        <div class="flex items-start gap-2 rounded-md bg-error-subtle p-3 text-sm text-error" role="alert" x-show="hasErrors" x-cloak>{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span x-text="errorText"></span></div>
+
+        {% call section(1, 'step-details', 'Your details') %}
+          <p class="flex flex-wrap items-center gap-2 text-sm">{{ icon('user', 16) }}<span>Have a trade account? <a href="#sign-in" class="font-medium text-link underline underline-offset-4 hover:no-underline">Sign in</a> for your account prices and to pay on account. Your basket is kept.</span></p>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {{ textField('name', 'Full name', 'text', 'name') }}
+            {{ textField('phone', 'Mobile number', 'tel', 'tel', 'For updates about this order', true, 'tel') }}
+          </div>
+          {{ textField('email', 'Email address', 'email', 'email', 'We’ll send your order confirmation here') }}
+        {% endcall %}
+
+        {% call section(2, 'step-collect', 'Collection') %}
+          <div x-show="hasCollect" class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p class="flex items-center gap-2 font-bold text-ink">{{ icon('store', 18) }}<span x-text="collectHeading">Collect from {{ loc.collectionBranch }}</span></p>
+                <p class="text-sm">Usually ready within 1 hour (placeholder) · Open until 17:00 · We’ll email when it’s ready</p>
+              </div>
+              <button type="button" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4 hover:no-underline">Change branch</button>
+            </div>
+            {{ textField('collector', 'Who’s collecting?', 'text', 'name', 'Leave blank if it’s you', false) }}
+          </div>
+          <p class="text-sm" x-show="isNoCollect">Nothing to collect in this order.</p>
+        {% endcall %}
+
+        {% call section(3, 'step-deliver', 'Delivery') %}
+          <div x-show="hasDeliver" class="flex flex-col gap-5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p class="flex items-center gap-2 font-bold text-ink">{{ icon('truck', 18) }}<span x-text="deliverHeading">Delivery to {{ loc.deliveryPostcode }}</span></p>
+                <p class="text-sm"><span x-text="optionText"></span> from {{ loc.deliveryBranch }}</p>
+              </div>
+              <button type="button" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4 hover:no-underline">Change postcode</button>
+            </div>
+
+            <fieldset>
+              <legend class="mb-2 text-sm font-bold text-ink">Delivery address</legend>
+              {# PROTOTYPE: fictional addresses in the chosen postcode (PR-CHK-07: the address starts from the postcode already given). #}
+              <div class="grid gap-2 sm:grid-cols-2">
+                {% for a in [['Site – 12 Sample Road', 'Saved address'], ['Unit 3, Example Park', 'Used in branch']] %}
+                  <label class="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-bg p-3 text-sm has-checked:border-2 has-checked:border-ink">
+                    <input type="radio" name="address" value="{{ loop.index0 }}" data-address="{{ a[0] }}, {{ loc.deliveryPostcode }}" class="size-6 shrink-0 accent-primary" {% if loop.first %}checked{% endif %} />
+                    <span><span class="block font-bold text-ink">{{ a[0] }}</span><span class="block">{{ loc.deliveryPostcode }}</span><span class="block text-ink-muted">{{ a[1] }}</span></span>
+                  </label>
+                {% endfor %}
+              </div>
+              <a href="#new-address" class="mt-2 inline-flex min-h-(--size-target-min) items-center text-sm font-medium text-link underline underline-offset-4 hover:no-underline">Add a new address</a>
+            </fieldset>
+
+            <fieldset>
+              <legend class="mb-1 text-sm font-bold text-ink">Delivery date</legend>
+              <p class="mb-2 text-sm">The earliest date allows for the branch’s lead time. We’ll confirm your slot when it’s dispatched – until then the date isn’t guaranteed.</p>
+              <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                <template x-for="d in dates" :key="d.id">
+                  <label class="flex cursor-pointer flex-col items-center rounded-md border border-border bg-bg px-1 py-2 text-center text-sm has-checked:border-2 has-checked:border-ink has-checked:font-bold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+                    <input type="radio" name="delivery-date" class="sr-only" :value="d.value" :checked="d.first" />
+                    <span class="text-ink" x-text="d.day"></span><span x-text="d.date"></span>
+                  </label>
+                </template>
+              </div>
+            </fieldset>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="access" class="field-label">Site access notes <span class="font-normal text-field-hint">(optional)</span></label>
+              <p id="access-hint" class="field-hint">For example a gate code or vehicle restrictions</p>
+              <div class="field"><textarea id="access" name="access" rows="2" aria-describedby="access-hint"></textarea></div>
+            </div>
+          </div>
+          <p class="text-sm" x-show="isNoDeliver">Nothing to deliver in this order.</p>
+        {% endcall %}
+
+        {% call section(4, 'step-payment', 'Payment') %}
+          <fieldset>
+            <legend class="sr-only">Payment method</legend>
+            <div class="grid gap-2 sm:grid-cols-2">
+              {% for m in [['card', 'Card', 'Debit or credit card'], ['account', 'Trade account', 'Pay on your Selco account (placeholder: sign in needed)']] %}
+                <label class="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-bg p-3 text-sm has-checked:border-2 has-checked:border-ink">
+                  <input type="radio" name="payment" value="{{ m[0] }}" class="size-6 shrink-0 accent-primary" @change="onPayment" {% if loop.first %}checked{% endif %} />
+                  <span><span class="block font-bold text-ink">{{ m[1] }}</span><span class="block text-ink-muted">{{ m[2] }}</span></span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          {# PR-XCT-07: card data never enters Selco systems – Adyen's hosted fields go here. #}
+          <div class="flex flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-border bg-surface p-6 text-center text-sm" x-show="isCard">
+            <p class="font-bold text-ink">Secure card payment</p>
+            <p class="text-ink-muted">Placeholder for Adyen’s hosted card fields. Nothing is charged in this prototype.</p>
+          </div>
+          <p class="text-sm" x-show="isAccount" x-cloak>We check your available credit against the whole order when you place it (placeholder).</p>
+        {% endcall %}
+
+        <div class="flex flex-col gap-2 lg:hidden">
+          <button type="submit" class="{{ buttonClasses('primary', true, 'xl') | trim }}" :aria-busy="placing" x-text="placeText">Place order</button>
+          <p class="text-center text-xs text-ink-muted">We check prices and stock again when you place your order.</p>
+        </div>
+      </div>
+
+      {# Summary – sticky on desktop. #}
+      <aside class="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start" aria-labelledby="summary-title" data-summary>
+        <div class="flex flex-col gap-4 rounded-lg border border-border p-4">
+          <h2 id="summary-title" class="text-lg font-bold">Order summary <span class="text-sm font-normal text-ink-muted">(<span x-text="countText"></span>)</span></h2>
+          {{ summaryGroup('hasCollect', 'collectHeading', 'collectLines') }}
+          {{ summaryGroup('hasDeliver', 'deliverHeading', 'deliverLines') }}
+          <dl class="flex flex-col gap-1.5 border-t border-divider pt-3 text-sm">
+            <div class="flex justify-between gap-4" x-show="hasCollect"><dt>Collection items</dt><dd x-text="collectSubtotalText"></dd></div>
+            <div class="flex justify-between gap-4" x-show="hasDeliver"><dt>Delivery items</dt><dd x-text="deliverSubtotalText"></dd></div>
+            <div class="flex justify-between gap-4" x-show="hasDeliver"><dt>Delivery charge</dt><dd x-text="chargeText"></dd></div>
+            <div class="flex justify-between gap-4 font-medium text-price-saving" x-show="hasSavings"><dt>Savings included</dt><dd x-text="savingsText"></dd></div>
+            <div class="flex justify-between gap-4 border-t border-divider pt-1.5"><dt>Subtotal ex. VAT</dt><dd x-text="subtotalText"></dd></div>
+            <div class="flex justify-between gap-4"><dt>VAT</dt><dd x-text="vatText"></dd></div>
+            <div class="flex justify-between gap-4 border-t border-divider pt-1.5 text-lg font-bold text-ink"><dt>Total</dt><dd x-text="totalText" data-total></dd></div>
+          </dl>
+          <div class="hidden flex-col gap-2 lg:flex">
+            <button type="submit" class="{{ buttonClasses('primary', true, 'xl') | trim }}" :aria-busy="placing" x-text="placeText">Place order</button>
+            <p class="text-center text-xs text-ink-muted">We check prices and stock again when you place your order.</p>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </div>
+{% endblock %}

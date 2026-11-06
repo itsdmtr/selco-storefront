@@ -13,7 +13,7 @@ const src = resolve(here, 'src');
 const fixture = (name) => JSON.parse(readFileSync(resolve(src, 'fixtures', name), 'utf8'));
 
 // Every .html file in src/, src/components/, src/wireframes/, src/design/ and src/site/ is a page.
-const pages = Object.fromEntries(
+const allPages = Object.fromEntries(
   [
     src,
     resolve(src, 'components'),
@@ -30,6 +30,22 @@ const pages = Object.fromEntries(
   ),
 );
 
+// SITE_ONLY=1 (the Vercel build): only the customer journey – final designs
+// and the draft pages that complete it – with no galleries, wireframes or
+// review aids. Locally and in tests every page is built.
+const siteOnly = process.env.SITE_ONLY === '1';
+const JOURNEY = [
+  'site/index',
+  'site/listing',
+  'design/product',
+  'design/basket',
+  'design/checkout',
+  'design/confirmation',
+];
+const pages = siteOnly
+  ? Object.fromEntries(Object.entries(allPages).filter(([name]) => JOURNEY.includes(name)))
+  : allPages;
+
 export default defineConfig({
   root: src,
   publicDir: resolve(here, 'public'),
@@ -39,6 +55,7 @@ export default defineConfig({
       templatesDir: src,
       // Getters: fixtures are re-read on every render, so edits show on reload.
       context: {
+        siteOnly,
         get fixtures() {
           return fixture('gallery.json');
         },

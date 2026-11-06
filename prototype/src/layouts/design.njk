@@ -8,7 +8,8 @@
 {% from "partials/add-sheet.njk" import addSheet %}
 {% from "partials/mini-basket.njk" import miniBasket %}
 {% block body %}
-  {# Review bar – not part of the design. #}
+  {# Review bar – not part of the design; left out of the live (SITE_ONLY) build. #}
+  {% if not siteOnly %}
   <div class="border-b-2 border-dashed border-info bg-info-subtle">
     <div class="container-page flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm text-info">
       <a href="/design/index.html" class="inline-flex min-h-(--size-target-min) items-center font-bold underline underline-offset-4">Design drafts</a>
@@ -17,6 +18,7 @@
       {% if wireframe %}<a href="/wireframes/{{ wireframe }}.html" class="ml-auto inline-flex min-h-(--size-target-min) items-center underline underline-offset-4">Wireframe</a>{% endif %}
     </div>
   </div>
+  {% endif %}
   {# Final header and footer (Figma 1.1_Homepage), as on /site/. #}
   {% if siteHeader %}{{ finalHeader(site) }}{% endif %}
   {# data-loc-*: the location this page is rendered with; js/components/location.js

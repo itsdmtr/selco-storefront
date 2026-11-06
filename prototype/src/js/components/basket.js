@@ -7,6 +7,7 @@ import { lineExVat, lineIncVat, isOverStock, moveLine, totals } from '../../lib/
 import { formatPrice } from '../../lib/format.ts';
 import { addVat } from '../../lib/vat.ts';
 import { localise } from '../location-store.js';
+import { handOff } from './checkout.js';
 
 const METHOD_WORD = { collection: 'collection', delivery: 'delivery' };
 
@@ -302,6 +303,11 @@ document.addEventListener('alpine:init', () => {
       this.announceText =
         l.exVat === null ? 'Still unavailable.' : `Price confirmed for ${l.name}.`;
       this.render();
+    },
+
+    /** The checkout page picks up these lines and the delivery option. */
+    toCheckout() {
+      handOff(this.lines, this.optionId);
     },
 
     chooseOption(event) {
