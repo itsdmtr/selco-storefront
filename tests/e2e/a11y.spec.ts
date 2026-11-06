@@ -20,7 +20,9 @@ for (const path of GALLERY_PAGES) {
       const small = await page.locator(INTERACTIVE).evaluateAll((els) =>
         els
           .filter((el) => {
-            const r = el.getBoundingClientRect();
+            // A control inside its <label>: the label is the target (a click on it activates the control).
+            const target = el.matches('input') ? (el.closest('label') ?? el) : el;
+            const r = target.getBoundingClientRect();
             const style = getComputedStyle(el);
             if (r.width === 0 || r.height === 0 || style.visibility === 'hidden') return false;
             // Visually hidden until focused (skip link) – checked when focused instead.

@@ -1,0 +1,155 @@
+{#
+  Product listing – Figma "Selco – E-com Platform (Web)": desktop 11822:9577
+  (1600 px), mobile top part and card 11844:9216 (402 px). Hyvä boundary:
+  Magento_Catalog::category/view + layered navigation.
+
+  PROTOTYPE: always the Cement listing – every category link lands here –
+  with the designer's 11 products (fixtures/plp.json). Filters are live as
+  controls (ticks, chips, Clear all, groups open and close) but don't narrow
+  the products yet; sorting reorders them. Groups the design draws closed
+  have ASSUMED options.
+
+  Cards are 634 px tall from 640 px (fixed in the design, buttons aligned).
+  Desktop: breadcrumb, 40/48 title, "22 items" and Sort by; a rule; the
+  filter column (350 : 1130 of the 1520 px design) beside a 4-column grid of
+  product cards (24 px apart, 40 px between rows). 1024–1199 px: 3 columns.
+  Below 1024 px "Sort & Filter" opens the filters full screen (slides in
+  from the right, ease-out) – ASSUMPTION, the mobile design shows the button
+  only. Below 640 px the cards are the horizontal list card.
+#}
+{% from "partials/site/product-item.njk" import productItem %}
+{% from "partials/site/ui-icon.njk" import uiIcon %}
+{% from "partials/button.njk" import buttonClasses %}
+
+{# Breadcrumb (library ui_breadcrumb_a_simple). Phones: one line that scrolls, showing its end. #}
+{% macro breadcrumb(items) %}
+  <nav aria-label="Breadcrumb" class="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" data-breadcrumb>
+    <ol class="flex items-center gap-1 text-sm leading-5 whitespace-nowrap">
+      {% for item in items %}
+        <li class="flex items-center gap-1">
+          {% if not loop.first %}{{ uiIcon('chevron-right', 12, 'text-field-hint') }}{% endif %}
+          {% if loop.last %}<span aria-current="page" class="text-field-hint">{{ item }}</span>
+          {% else %}<a href="{{ '/site/index.html' if loop.first else '/site/listing.html' }}" class="-my-0.5 inline-flex min-h-6 items-center text-modal-text underline-offset-4 hover:underline">{{ item }}</a>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+{% endmacro %}
+
+{# A filter group: heading row that opens and closes it, then the options. #}
+{% macro filterGroup(g) %}
+  {% set visible = 5 %}
+  <div class="border-b border-rule py-4" x-data="initFilterGroup" data-open="{{ 'true' if g.open else 'false' }}" data-filter-group="{{ g.label }}">
+    <h3>
+      <button type="button" class="flex w-full items-center justify-between gap-8 text-left text-base leading-6 font-medium text-ink-strong" aria-expanded="{{ 'true' if g.open else 'false' }}" :aria-expanded="expanded" aria-controls="filter-{{ g.id }}" @click="toggle">
+        {{ g.label }}
+        <span class="text-link transition-transform duration-(--duration-base) ease-out" :class="chevronClass">{{ uiIcon('chevron-down', 20) }}</span>
+      </button>
+    </h3>
+    <div id="filter-{{ g.id }}" class="filter-panel" :class="panelClass" {% if not g.open %}data-closed{% endif %}>
+      <div class="min-h-0 overflow-hidden">
+        {# Rows 24 px (the label is the target) and 8 px apart: the design's 32 px pitch. #}
+        <ul class="flex flex-col gap-2 pt-2.5">
+          {% for o in g.options %}
+            <li class="{{ 'hidden' if loop.index > visible }}" {% if loop.index > visible %}data-more{% endif %}>
+              <label class="flex min-h-6 items-center gap-1.5 text-sm leading-5">
+                <input type="checkbox" class="checkbox" value="{{ o.label }}" data-group="{{ g.label }}" {% if o.checked %}checked{% endif %} />
+                <span class="flex-1 text-field-value">{{ o.label }}</span>
+                <span class="text-field-hint"><span class="sr-only">(</span>{{ o.count }}<span class="sr-only"> products)</span></span>
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+        {% if g.options | length > visible %}
+          <button type="button" class="mt-1 inline-flex min-h-9 items-center text-sm leading-5 font-medium text-link underline-offset-4 hover:underline" @click="toggleMore" :aria-expanded="moreShown" aria-expanded="false" x-text="moreLabel">Show all</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{# Filters – desktop column; on phones moved into the Sort & Filter panel (js). #}
+{% macro filters(plp) %}
+  <div data-plp-filters>
+    <div class="border-b border-rule pb-4" x-data="initFilterGroup" data-open="true" data-active-filters>
+      <h2>
+        <button type="button" class="flex w-full items-center justify-between gap-8 text-left text-base leading-6 font-medium text-ink-strong" aria-expanded="true" :aria-expanded="expanded" aria-controls="active-filters" @click="toggle">
+          Active Filtering
+          <span class="text-link transition-transform duration-(--duration-base) ease-out" :class="chevronClass">{{ uiIcon('chevron-down', 20) }}</span>
+        </button>
+      </h2>
+      <div id="active-filters" class="filter-panel" :class="panelClass">
+        <div class="min-h-0 overflow-hidden">
+          {# Chips are built from the ticked boxes (js). #}
+          <ul class="flex flex-wrap gap-2 pt-3" aria-label="Active filters" data-chips></ul>
+          <p class="pt-3 text-sm leading-5 text-field-hint" data-no-filters hidden>No filters applied.</p>
+        </div>
+      </div>
+    </div>
+    {% for g in plp.filters %}{{ filterGroup(g) }}{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro sortSelect(plp, id, cls = "") %}
+  {# field-sizing: as wide as the chosen option, as in the design. #}
+  <select id="{{ id }}" class="appearance-none bg-transparent pr-8 text-base leading-6 text-ink-strong [field-sizing:content] {{ cls }}" @change="onSort" data-sort>
+    {% for s in plp.sort %}<option>{{ s }}</option>{% endfor %}
+  </select>
+{% endmacro %}
+
+{% macro plpPage(plp) %}
+  <div class="container-site pt-8 pb-20 lg:pt-10" x-data="initPlp" data-plp>
+    {{ breadcrumb(plp.breadcrumb) }}
+    <h1 class="mt-6 font-display text-display-xl font-bold text-heading">{{ plp.title }}</h1>
+    {# Phones: the 44 px Sort & Filter button sits 6 px under the title (Figma mobile). #}
+    <div class="mt-1.5 flex items-center justify-between gap-4 lg:mt-4">
+      <p class="text-base leading-6 text-ink-strong" data-count>{{ plp.count }} items</p>
+      {# Desktop: Sort by. #}
+      <div class="hidden items-center gap-4 lg:flex">
+        <label for="plp-sort" class="text-base leading-6 font-medium text-ink-strong">Sort by:</label>
+        <span aria-hidden="true" class="h-6 w-px bg-rule"></span>
+        <div class="relative flex items-center">
+          {{ sortSelect(plp, 'plp-sort') }}
+          {{ uiIcon('chevron-down', 20, 'pointer-events-none absolute right-0 text-ink-strong') }}
+        </div>
+      </div>
+      {# Below 1024 px: Sort & Filter (Figma mobile 11844:9216). #}
+      <button type="button" class="-mr-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-base leading-6 font-medium text-link lg:hidden" @click="openFilters" aria-haspopup="dialog" aria-controls="plp-filter-dialog" data-sort-filter>
+        {{ uiIcon('filter', 20) }}Sort &amp; Filter
+      </button>
+    </div>
+    <div class="mt-4 border-t border-rule"></div>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[350fr_1130fr]">
+      <aside aria-label="Filters" class="hidden lg:block" data-filters-slot>{{ filters(plp) }}</aside>
+      <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-4" aria-label="{{ plp.title }}" data-plp-grid>
+        {% for p in plp.products %}
+          <li class="grid min-w-0 grid-cols-1" data-index="{{ loop.index0 }}" data-price="{{ p.price.exVat }}" data-rating="{{ p.rating or 0 }}" data-name="{{ p.name }}">{{ productItem(p, '', 'list') }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {# Sort & Filter panel (below 1024 px): full screen, from the right. #}
+    <dialog id="plp-filter-dialog" x-ref="filterDialog" aria-labelledby="plp-filter-title" data-state="closed"
+      class="plp-filter-dialog m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink-strong backdrop:bg-scrim"
+      @cancel="onFilterCancel" @close="onFilterClose">
+      <div class="flex h-full flex-col">
+        <div class="flex items-center justify-between gap-4 border-b border-rule p-4">
+          <h2 id="plp-filter-title" class="font-display text-display-sm font-bold text-ink-strong">Sort &amp; Filter</h2>
+          <button type="button" class="{{ buttonClasses('primary', false, 'xl', 'only') | trim }}" @click="closeFilters" x-ref="filterClose">{{ uiIcon('x', 24) }}<span class="sr-only">Close</span></button>
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+          <label for="plp-sort-mobile" class="text-base leading-6 font-medium text-ink-strong">Sort by</label>
+          <div class="field mt-1.5 mb-6">
+            {{ sortSelect(plp, "plp-sort-mobile", "min-w-0 flex-1 pr-0") }}
+            {{ uiIcon('chevron-down', 20, 'pointer-events-none text-ink-strong') }}
+          </div>
+          <div data-filters-dialog-slot></div>
+        </div>
+        <div class="border-t border-rule bg-modal-footer p-4">
+          <button type="button" class="{{ buttonClasses('primary', true, 'xl') | trim }}" @click="closeFilters">Show {{ plp.count }} results</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+{% endmacro %}

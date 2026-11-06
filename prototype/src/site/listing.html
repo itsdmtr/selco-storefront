@@ -1,0 +1,8 @@
+{% extends "layouts/site.njk" %}
+{% from "partials/site/plp.njk" import plpPage %}
+{% from "partials/site/home-sections.njk" import tradeCardPromo %}
+{% set title = "Cement Products" %}
+{% block content %}
+  {{ plpPage(plp) }}
+  {{ tradeCardPromo(home.tradeCard) }}
+{% endblock %}

@@ -1,0 +1,104 @@
+// Product listing (Figma 11822:9577 desktop, 11844:9216 mobile). Always the
+// Cement listing in the prototype; every category link lands here.
+import { expect, test } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('selco-location')) localStorage.setItem('selco-location', 'skipped');
+  });
+});
+
+test('category links on the homepage land on the Cement listing', async ({ page, isMobile }) => {
+  await page.goto('/site/index.html');
+  const link = isMobile
+    ? page.locator('[data-home-section="categories"] a').first()
+    : page.locator('nav[aria-label="Categories"] a').filter({ visible: true }).first();
+  await link.click();
+  await expect(page).toHaveURL(/\/site\/listing\.html$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Cement Products' })).toBeVisible();
+  await expect(page.locator('[data-product-item]')).toHaveCount(11);
+});
+
+test('desktop layout matches the design at 1600 px', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('/site/listing.html');
+  const box = (sel: string) =>
+    page
+      .locator(sel)
+      .first()
+      .evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return [Math.round(r.left), Math.round(r.width * 2) / 2];
+      });
+  expect(await box('[data-filters-slot]')).toEqual([40, 350]);
+  const cards = page.locator('[data-product-item]');
+  expect(await cards.nth(0).evaluate((e) => Math.round(e.getBoundingClientRect().left))).toBe(430);
+  expect(
+    await cards.nth(0).evaluate((e) => Math.round(e.getBoundingClientRect().width * 2) / 2),
+  ).toBe(264.5);
+  expect(await cards.nth(0).evaluate((e) => Math.round(e.getBoundingClientRect().height))).toBe(
+    634,
+  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-size', '40px');
+  await expect(page.getByText('22 items')).toBeVisible();
+  await expect(page.getByLabel('Sort by:')).toHaveValue('Relevance');
+});
+
+test('filters: ticks and chips stay in step; Clear all; groups open and close', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'desktop column; phones use the Sort & Filter panel (below)');
+  await page.goto('/site/listing.html');
+  const chips = page.getByRole('list', { name: 'Active filters' });
+  await expect(chips.getByRole('button', { name: /^Remove filter/ })).toHaveCount(3);
+  await chips.getByRole('button', { name: 'Remove filter: Product Type: Premium Cement' }).click();
+  await expect(page.getByRole('checkbox', { name: /Premium Cement/ })).not.toBeChecked();
+  const brand = page.getByRole('button', { name: 'Brand' });
+  await expect(brand).toHaveAttribute('aria-expanded', 'false');
+  await brand.click();
+  await expect(brand).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('checkbox', { name: /Rugby/ }).check();
+  await expect(chips.getByRole('button', { name: 'Remove filter: Brand: Rugby' })).toBeVisible();
+  await chips.getByRole('button', { name: 'Clear all' }).click();
+  await expect(chips.getByRole('button')).toHaveCount(0);
+  await expect(page.getByText('No filters applied.')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all' }).first().click();
+  await expect(page.getByRole('checkbox', { name: /Rapid Hardening Cement/ })).toBeVisible();
+});
+
+test('sorting reorders the products', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop control; phones sort in the panel (below)');
+  await page.goto('/site/listing.html');
+  await page.getByLabel('Sort by:').selectOption('Price: high to low');
+  await expect(page.locator('[data-plp-grid] > li').first()).toHaveAttribute('data-price', '23.46');
+  await page.getByLabel('Sort by:').selectOption('Relevance');
+  await expect(page.locator('[data-plp-grid] > li').first()).toHaveAttribute('data-index', '0');
+});
+
+test('phones: list cards and the Sort & Filter panel (Figma 11844:9216)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'phone layout');
+  await page.goto('/site/listing.html');
+  const card = page.locator('[data-product-item]').first();
+  const img = (await card.locator('img').first().boundingBox())!;
+  expect([Math.round(img.width), Math.round(img.height)]).toEqual([80, 80]);
+  await expect(card.getByText('Customers Favourite').filter({ visible: true })).toBeVisible();
+  const width = page.viewportSize()!.width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  // Sort & Filter: the filters move into a full-screen panel, sliding in from the right.
+  const opener = page.getByRole('button', { name: 'Sort & Filter' });
+  await opener.click();
+  const panel = page.getByRole('dialog', { name: 'Sort & Filter' });
+  await expect(panel).toHaveAttribute('data-state', 'open');
+  await expect(panel.getByRole('button', { name: 'Close' })).toBeFocused();
+  await expect(panel.getByRole('checkbox', { name: /General Purpose Cement/ })).toBeChecked();
+  await panel.getByLabel('Sort by').selectOption('Price: low to high');
+  await panel.getByRole('button', { name: 'Show 22 results' }).click();
+  await expect(panel).toBeHidden();
+  await expect(opener).toBeFocused();
+  await expect(page.locator('[data-plp-grid] > li').first()).toHaveAttribute('data-price', '5.63');
+});

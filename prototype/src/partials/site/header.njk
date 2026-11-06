@@ -217,14 +217,14 @@
         {# Placeholder panel until the mega menu design arrives. #}
         <div id="all-categories" class="absolute inset-x-0 top-full z-(--z-dropdown) border-b border-accent-line/25 bg-bg shadow-md" x-show="open" x-cloak>
           <ul class="container-site grid gap-x-6 gap-y-1 py-4 sm:grid-cols-2 lg:grid-cols-5">
-            {% for c in categories %}<li><a href="/design/listing.html" class="inline-flex min-h-(--size-target) items-center text-sm font-medium text-primary underline-offset-4 hover:underline">{{ c | join(' ') }}</a></li>{% endfor %}
+            {% for c in categories %}<li><a href="/site/listing.html" class="inline-flex min-h-(--size-target) items-center text-sm font-medium text-primary underline-offset-4 hover:underline">{{ c | join(' ') }}</a></li>{% endfor %}
           </ul>
         </div>
       </div>
       <span aria-hidden="true" class="h-10 w-px shrink-0 bg-primary/20"></span>
       <ul class="flex min-w-0 flex-1 items-center justify-between gap-6 overflow-x-auto">
         {% for c in categories %}
-          <li class="shrink-0"><a href="/design/listing.html" class="block text-center text-sm leading-5 font-medium text-primary underline hover:no-underline">{{ c[0] }}<br />{{ c[1] }}</a></li>
+          <li class="shrink-0"><a href="/site/listing.html" class="block text-center text-sm leading-5 font-medium text-primary underline hover:no-underline">{{ c[0] }}<br />{{ c[1] }}</a></li>
         {% endfor %}
       </ul>
     </div>

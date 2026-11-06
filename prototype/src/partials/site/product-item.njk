@@ -19,7 +19,12 @@
   Price shows ex. VAT first; with the header's VAT switch on INC, inc. VAT
   leads instead (PS-GLB-10).
 
-  p = { id, name, sku, img?, href?, badge?, badgeKind?: deal|sharp|favourite,
+  layout 'list' (product listing, Figma mobile 11844:9216): below 640 px a
+  horizontal card – 80 px image beside the badge, name, code, rating and
+  price; quantity, buttons and the two availability lines full width under
+  it, a rule below. From 640 px the same card as everywhere else.
+
+  p = { id, name, sku, img?, href?, badge?, badgeKind?: deal|sharp|favourite|customer,
         rating?, reviews?,
         price: { status: available|loading|unavailable, exVat,
                  standardExVat?, byMethod?: { collection, delivery },
@@ -34,12 +39,13 @@
 
 {% macro siteIcon(name, size, class = '') %}<img src="/site/icons/{{ name }}.svg" width="{{ size }}" height="{{ size }}" alt="" class="shrink-0 {{ class }}" />{% endmacro %}
 
-{# Badges: deal (red), sharp (navy, yellow text), favourite (green). #}
+{# Badges: deal (red), sharp (navy, yellow text), favourite (green), customer (yellow, navy text – "Customers Favourite", Figma PLP 11822:9577). #}
 {% macro badge(kind, label, size = 'md') %}
   {% set tone = {
     deal: 'bg-badge-deal text-on-badge-deal',
     sharp: 'bg-primary text-accent',
-    favourite: 'bg-badge-favourite text-on-badge-favourite'
+    favourite: 'bg-badge-favourite text-on-badge-favourite',
+    customer: 'bg-accent text-primary'
   } %}
   <span class="inline-flex items-center rounded-md px-2 py-0.5 {{ 'text-sm leading-5 font-bold' if size == 'md' else 'text-xs leading-4' }} {{ tone[kind] or tone.deal }}">{{ label }}</span>
 {% endmacro %}
@@ -147,7 +153,8 @@
   {% endif %}
 {% endmacro %}
 
-{% macro productItem(p, prefix = '') %}
+{% macro productItem(p, prefix = '', layout = 'card') %}
+  {% set list = layout == 'list' %}
   {% set uid = prefix ~ p.id %}
   {% set href = p.href or '/design/product.html' %}
   {% set buyable = ['in_stock', 'low', 'always_available'] %}
@@ -158,20 +165,22 @@
   {% set needsPostcode = p.collection.status == 'company_level' %}
   {% set checking = p.price.status == 'loading' or p.collection.status == 'loading' or p.delivery.status == 'loading' %}
   {% set reason = 'Checking price and stock…' if checking else ('Can’t be added until we can confirm the price.' if p.price.status == 'unavailable' else '') %}
-  <article class="flex h-full flex-col justify-between gap-4" aria-labelledby="{{ uid }}-name" data-product-item data-sku="{{ p.sku }}">
-    <div class="flex flex-col gap-4">
-      <div class="relative aspect-square overflow-hidden bg-surface">
+  <article class="flex h-full flex-col justify-between gap-4 {{ 'max-sm:h-auto max-sm:justify-start max-sm:border-b max-sm:border-rule max-sm:pb-6 sm:min-h-[634px]' if list }}" aria-labelledby="{{ uid }}-name" data-product-item data-sku="{{ p.sku }}">
+    <div class="flex flex-col gap-4 {{ 'max-sm:flex-row' if list }}">
+      <div class="relative aspect-square overflow-hidden bg-surface {{ 'max-sm:size-20 max-sm:shrink-0' if list }}">
         {% if p.img %}
           <img src="/site/img/products/{{ p.img }}.jpg" width="544" height="544" alt="" loading="lazy" class="size-full object-cover" />
         {% else %}
           {# No product photo in the demo data – neutral placeholder. #}
           <svg viewBox="0 0 1 1" width="544" height="544" class="size-full text-divider" aria-hidden="true"><rect width="1" height="1" fill="currentColor"/></svg>
         {% endif %}
-        {% if p.badge %}<span class="absolute top-3 left-3">{{ badge(p.badgeKind or 'deal', p.badge) }}</span>{% endif %}
+        {% if p.badge %}<span class="absolute top-3 left-3 {{ 'max-sm:hidden' if list }}">{{ badge(p.badgeKind or 'deal', p.badge) }}</span>{% endif %}
       </div>
-      <div class="flex flex-col gap-3">
+      <div class="flex flex-col gap-3 {{ 'max-sm:min-w-0 max-sm:flex-1' if list }}">
+        {# List layout on phones: the badge sits above the name, not on the 80 px image. #}
+        {% if list and p.badge %}<span class="flex sm:hidden">{{ badge(p.badgeKind or 'deal', p.badge) }}</span>{% endif %}
         <div class="flex flex-col gap-2">
-          {{ rating(p) }}
+          <div class="{{ 'max-sm:order-1' if list }}">{{ rating(p) }}</div>
           <div class="flex flex-col gap-1">
             <h3 id="{{ uid }}-name" class="text-base leading-6 font-medium text-ink-strong"><a href="{{ href }}" class="line-clamp-2 underline-offset-4 hover:underline">{{ p.name }}</a></h3>
             <p class="text-sm leading-5 text-ink-subtle"><span class="sr-only">Item code </span>{{ p.sku }}</p>
@@ -206,7 +215,7 @@
               {% else %}disabled aria-describedby="{{ uid }}-{{ 'reason' if reason else m.word }}"{% endif %}>{{ m.label }}<span class="sr-only"> {{ p.name }}</span></button>
           {% endfor %}
         </div>
-        <div class="flex flex-col gap-1 text-sm leading-5">
+        <div class="flex flex-col gap-1 text-sm leading-5 {{ 'max-sm:grid max-sm:grid-cols-2' if list }}">
           <div id="{{ uid }}-delivery">{{ deliveryLine(p.delivery) }}</div>
           <div id="{{ uid }}-collection">{{ collectionLine(p.collection) }}</div>
           {% if reason %}<p id="{{ uid }}-reason" class="{{ 'text-ink-subtle' if checking else 'text-unavailable' }}">{{ reason }}</p>{% endif %}

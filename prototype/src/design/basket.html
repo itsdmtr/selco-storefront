@@ -62,7 +62,7 @@
 
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h1 class="text-3xl font-bold">Basket <span class="text-xl font-normal text-ink-muted" x-show="hasLines">(<span x-text="countText"></span>)</span></h1>
-      <a href="/design/listing.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4 hover:no-underline">Continue shopping</a>
+      <a href="/site/listing.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline underline-offset-4 hover:no-underline">Continue shopping</a>
     </div>
 
     <p class="sr-only" role="status" x-text="announceText"></p>
@@ -77,7 +77,7 @@
     <section class="mt-8 max-w-lg space-y-3 rounded-lg border border-divider p-6" x-show="isEmpty" x-cloak aria-labelledby="empty-title">
       <h2 id="empty-title" class="text-xl font-bold">Your basket is empty</h2>
       <p class="text-sm">Find what you need by category, or reorder from past purchases once you’ve signed in.</p>
-      <div class="flex flex-wrap gap-2"><a href="/design/listing.html" class="{{ buttonClasses('primary') | trim }}">Shop categories</a><a href="#" class="{{ buttonClasses('tertiary') | trim }}">Buy it again</a></div>
+      <div class="flex flex-wrap gap-2"><a href="/site/listing.html" class="{{ buttonClasses('primary') | trim }}">Shop categories</a><a href="#" class="{{ buttonClasses('tertiary') | trim }}">Buy it again</a></div>
     </section>
 
     <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" x-show="hasLines">

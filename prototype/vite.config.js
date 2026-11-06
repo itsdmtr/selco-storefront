@@ -61,6 +61,9 @@ export default defineConfig({
             deliveryBranch: c.branch,
           };
         },
+        get plp() {
+          return fixture('plp.json');
+        },
         get basketDesign() {
           return fixture('basket-design.json');
         },

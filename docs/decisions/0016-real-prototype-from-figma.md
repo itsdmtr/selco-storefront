@@ -179,6 +179,27 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
       product search. Trade card promo and footer as before; Trustpilot and
       social centred when the footer stacks (below 1200 px).
 
+17. **Product listing** (`/site/listing.html`, 06/11/2026) – Figma desktop
+    11822:9577, mobile top part and card 11844:9216. PROTOTYPE: always the
+    Cement listing; every category and subcategory link (header, banners,
+    homepage sections, menu, search, draft product and basket pages) lands
+    here. The 11 products are the design's (fixtures/plp.json).
+    - Desktop: breadcrumb, 40/48 title, "22 items", Sort by; filter column
+      350 : 1130 beside 4 columns of 634 px cards; 3 columns below 1200 px.
+    - Phones: breadcrumb scrolls to its end; "Sort & Filter" opens the
+      filters full screen, sliding in from the right (no design yet –
+      ASSUMPTION); below 640 px the horizontal list card (`productItem`
+      layout 'list').
+    - Filters work as controls (ticks ↔ chips, Clear all, groups open and
+      close, Show all) but don't narrow the products yet – the design's
+      default ticks would leave one product. Sorting reorders them. Groups
+      the design draws closed, and two extra options behind "Show all",
+      are ASSUMPTIONS.
+    - New: "Customers Favourite" badge (yellow, navy text), tokens
+      `display-xl`, `link`, `checkbox-checked`, `filter-chip`. Filter counts
+      use slate-500, not the design's slate-400 (2.6:1 on white). Checkbox
+      labels are 24 px rows so the whole label meets SC 2.5.8.
+
 ## Consequences and open points
 
 - **Fonts:** Inter isn't self-hosted yet (needs a dependency or font files);

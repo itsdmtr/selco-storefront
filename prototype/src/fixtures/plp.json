@@ -1,0 +1,573 @@
+{
+  "_note": "Product listing (Figma 11822:9577 desktop, 11844:9216 mobile). Always the Cement listing in the prototype: every category link lands here. Products, prices, ratings and filter counts are the designer's placeholder copy; 'facets' only drive the prototype's sorting/filter labels. Groups the design draws closed have ASSUMED options. 'Show all' reveals two ASSUMED extra options in Product Type and Application.",
+  "breadcrumb": ["Home", "Products", "Building Materials", "Cement Products", "Cement"],
+  "title": "Cement Products",
+  "count": 22,
+  "sort": [
+    "Relevance",
+    "Price: low to high",
+    "Price: high to low",
+    "Customer rating",
+    "Name: A to Z"
+  ],
+  "filters": [
+    {
+      "id": "brand",
+      "label": "Brand",
+      "open": false,
+      "showAll": false,
+      "options": [
+        {
+          "label": "Rugby",
+          "count": 12,
+          "checked": false
+        },
+        {
+          "label": "Carlton",
+          "count": 4,
+          "checked": false
+        },
+        {
+          "label": "Jetcem",
+          "count": 4,
+          "checked": false
+        },
+        {
+          "label": "Bostik",
+          "count": 2,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "product-type",
+      "label": "Product Type",
+      "open": true,
+      "showAll": true,
+      "options": [
+        {
+          "label": "General Purpose Cement",
+          "count": 12,
+          "checked": true
+        },
+        {
+          "label": "Premium Cement",
+          "count": 5,
+          "checked": true
+        },
+        {
+          "label": "White Cement",
+          "count": 19,
+          "checked": false
+        },
+        {
+          "label": "Fast Setting Cement",
+          "count": 2,
+          "checked": false
+        },
+        {
+          "label": "Postcrete / Post Mix",
+          "count": 2,
+          "checked": false
+        },
+        {
+          "label": "Rapid Hardening Cement",
+          "count": 3,
+          "checked": false
+        },
+        {
+          "label": "Sulphate Resisting Cement",
+          "count": 1,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "label": "Application",
+      "open": true,
+      "showAll": true,
+      "options": [
+        {
+          "label": "General Building",
+          "count": 24,
+          "checked": false
+        },
+        {
+          "label": "Bricklaying & Blockwork",
+          "count": 8,
+          "checked": false
+        },
+        {
+          "label": "Fence Post Installation",
+          "count": 1,
+          "checked": false
+        },
+        {
+          "label": "Concrete Work",
+          "count": 12,
+          "checked": true
+        },
+        {
+          "label": "Mortar & Rendering",
+          "count": 4,
+          "checked": false
+        },
+        {
+          "label": "Repairs & Patching",
+          "count": 5,
+          "checked": false
+        },
+        {
+          "label": "Floor Screeding",
+          "count": 3,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "bag-size",
+      "label": "Bag Size / Weight",
+      "open": false,
+      "showAll": false,
+      "options": [
+        {
+          "label": "3kg",
+          "count": 3,
+          "checked": false
+        },
+        {
+          "label": "6kg",
+          "count": 1,
+          "checked": false
+        },
+        {
+          "label": "10kg",
+          "count": 2,
+          "checked": false
+        },
+        {
+          "label": "20kg",
+          "count": 4,
+          "checked": false
+        },
+        {
+          "label": "25kg",
+          "count": 12,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "setting-time",
+      "label": "Setting Time",
+      "open": false,
+      "showAll": false,
+      "options": [
+        {
+          "label": "Standard",
+          "count": 15,
+          "checked": false
+        },
+        {
+          "label": "Rapid",
+          "count": 7,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "packaging",
+      "label": "Packaging",
+      "open": false,
+      "showAll": false,
+      "options": [
+        {
+          "label": "Bag",
+          "count": 18,
+          "checked": false
+        },
+        {
+          "label": "Tub",
+          "count": 4,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "label": "Price",
+      "open": false,
+      "showAll": false,
+      "options": [
+        {
+          "label": "Under £10",
+          "count": 9,
+          "checked": false
+        },
+        {
+          "label": "£10 – £20",
+          "count": 11,
+          "checked": false
+        },
+        {
+          "label": "£20 and over",
+          "count": 2,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "rating",
+      "label": "Customer Rating",
+      "open": false,
+      "showAll": false,
+      "options": [
+        {
+          "label": "5 stars",
+          "count": 6,
+          "checked": false
+        },
+        {
+          "label": "4 stars & up",
+          "count": 18,
+          "checked": false
+        },
+        {
+          "label": "3 stars & up",
+          "count": 20,
+          "checked": false
+        }
+      ]
+    },
+    {
+      "id": "availability",
+      "label": "Availability",
+      "open": false,
+      "showAll": false,
+      "options": [
+        {
+          "label": "Available for delivery",
+          "count": 17,
+          "checked": false
+        },
+        {
+          "label": "Available for collection",
+          "count": 19,
+          "checked": false
+        },
+        {
+          "label": "Free delivery",
+          "count": 7,
+          "checked": false
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": "plp-rugby-premium",
+      "name": "Rugby Premium Cement 25kg",
+      "sku": "547930627",
+      "img": "rugby-premium-cement",
+      "badge": "Customers Favourite",
+      "badgeKind": "customer",
+      "rating": 5.0,
+      "reviews": 685,
+      "price": {
+        "status": "available",
+        "exVat": 5.63
+      },
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 5
+      },
+      "facets": {
+        "brand": "Rugby",
+        "productType": "Premium Cement",
+        "application": "General Building",
+        "bagSize": "25kg",
+        "settingTime": "Standard",
+        "packaging": "Bag"
+      }
+    },
+    {
+      "id": "plp-carlton-postcrete",
+      "name": "Carlton Rapid Set Fence Post Concrete 20kg",
+      "sku": "547940415",
+      "img": "carlton-fence-post-concrete",
+      "rating": 4.8,
+      "reviews": 169,
+      "price": {
+        "status": "available",
+        "exVat": 5.63
+      },
+      "delivery": {
+        "status": "out_of_stock"
+      },
+      "collection": {
+        "status": "always_available"
+      },
+      "facets": {
+        "brand": "Carlton",
+        "productType": "Postcrete / Post Mix",
+        "application": "Fence Post Installation",
+        "bagSize": "20kg",
+        "settingTime": "Rapid",
+        "packaging": "Bag"
+      }
+    },
+    {
+      "id": "plp-rugby-fastset",
+      "name": "Rugby Fastset Cement 25kg",
+      "sku": "547930651",
+      "img": "rugby-fastset-cement",
+      "badge": "Real Deals",
+      "badgeKind": "deal",
+      "rating": 4.8,
+      "reviews": 28,
+      "price": {
+        "status": "available",
+        "exVat": 13.0
+      },
+      "delivery": {
+        "status": "in_stock",
+        "free": true,
+        "promise": "Delivery in 1-2 days"
+      },
+      "collection": {
+        "status": "always_available"
+      },
+      "facets": {
+        "brand": "Rugby",
+        "productType": "Fast Setting Cement",
+        "application": "Concrete Work",
+        "bagSize": "25kg",
+        "settingTime": "Rapid",
+        "packaging": "Bag"
+      }
+    },
+    {
+      "id": "plp-rugby-lime",
+      "name": "Rugby Hydrated Lime 25kg",
+      "sku": "547930657",
+      "img": "rugby-hydrated-lime",
+      "badge": "Customers Favourite",
+      "badgeKind": "customer",
+      "rating": 5.0,
+      "reviews": 34,
+      "price": {
+        "status": "available",
+        "exVat": 13.0
+      },
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 20
+      },
+      "facets": {
+        "brand": "Rugby",
+        "productType": "General Purpose Cement",
+        "application": "Mortar & Rendering",
+        "bagSize": "25kg",
+        "settingTime": "Standard",
+        "packaging": "Bag"
+      }
+    },
+    {
+      "id": "plp-jetcem-mortar",
+      "name": "Jetcem Sand & Cement Mortar 6kg",
+      "sku": "547930026",
+      "img": "jetcem-sand-cement-mortar",
+      "rating": 4.8,
+      "reviews": 20,
+      "price": {
+        "status": "available",
+        "exVat": 10.47
+      },
+      "delivery": {
+        "status": "in_stock",
+        "free": true,
+        "promise": "Delivery in 1-2 days"
+      },
+      "collection": {
+        "status": "always_available"
+      },
+      "facets": {
+        "brand": "Jetcem",
+        "productType": "General Purpose Cement",
+        "application": "Bricklaying & Blockwork",
+        "bagSize": "6kg",
+        "settingTime": "Standard",
+        "packaging": "Bag"
+      }
+    },
+    {
+      "id": "plp-rugby-white",
+      "name": "Rugby White Cement 25kg",
+      "sku": "547930645",
+      "img": "rugby-white-cement",
+      "badge": "Real Deals",
+      "badgeKind": "deal",
+      "rating": 4.5,
+      "reviews": 15,
+      "price": {
+        "status": "available",
+        "exVat": 13.0
+      },
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "always_available"
+      },
+      "facets": {
+        "brand": "Rugby",
+        "productType": "White Cement",
+        "application": "General Building",
+        "bagSize": "25kg",
+        "settingTime": "Standard",
+        "packaging": "Bag"
+      }
+    },
+    {
+      "id": "plp-jetcem-waterproof",
+      "name": "Jetcem Waterproofing Rapid Setting Cement 3kg",
+      "sku": "547930029",
+      "img": "jetcem-waterproofing-cement",
+      "badge": "Customers Favourite",
+      "badgeKind": "customer",
+      "rating": 5.0,
+      "reviews": 14,
+      "price": {
+        "status": "available",
+        "exVat": 6.5
+      },
+      "delivery": {
+        "status": "out_of_stock"
+      },
+      "collection": {
+        "status": "always_available"
+      },
+      "facets": {
+        "brand": "Jetcem",
+        "productType": "Fast Setting Cement",
+        "application": "Concrete Work",
+        "bagSize": "3kg",
+        "settingTime": "Rapid",
+        "packaging": "Tub"
+      }
+    },
+    {
+      "id": "plp-rugby-high-strength",
+      "name": "Rugby High Strength Cement 25kg",
+      "sku": "547930633",
+      "img": "rugby-high-strength-cement",
+      "badge": "Real Deals",
+      "badgeKind": "deal",
+      "rating": 4.2,
+      "reviews": 2,
+      "price": {
+        "status": "available",
+        "exVat": 9.0
+      },
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "always_available"
+      },
+      "facets": {
+        "brand": "Rugby",
+        "productType": "Premium Cement",
+        "application": "Concrete Work",
+        "bagSize": "25kg",
+        "settingTime": "Standard",
+        "packaging": "Bag"
+      }
+    },
+    {
+      "id": "plp-jetcem-rapid",
+      "name": "Jetcem Rapid Setting Cement 3kg",
+      "sku": "547930025",
+      "img": "jetcem-rapid-setting-cement",
+      "price": {
+        "status": "available",
+        "exVat": 12.38
+      },
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "out_of_stock"
+      },
+      "facets": {
+        "brand": "Jetcem",
+        "productType": "Fast Setting Cement",
+        "application": "General Building",
+        "bagSize": "3kg",
+        "settingTime": "Rapid",
+        "packaging": "Tub"
+      }
+    },
+    {
+      "id": "plp-bostik-rapid",
+      "name": "Bostik Rapid Setting Cement Grey 10kg",
+      "sku": "547930035",
+      "img": "bostik-rapid-setting-cement",
+      "rating": 4.0,
+      "reviews": 3,
+      "price": {
+        "status": "available",
+        "exVat": 23.46
+      },
+      "delivery": {
+        "status": "in_stock",
+        "free": true,
+        "promise": "Delivery in 1-2 days"
+      },
+      "collection": {
+        "status": "always_available"
+      },
+      "facets": {
+        "brand": "Bostik",
+        "productType": "Fast Setting Cement",
+        "application": "Concrete Work",
+        "bagSize": "10kg",
+        "settingTime": "Rapid",
+        "packaging": "Tub"
+      }
+    },
+    {
+      "id": "plp-carlton-mortar",
+      "name": "Carlton Mortar Mix 20kg Midlands, Wales & London Branches",
+      "sku": "547940416",
+      "img": "carlton-mortar-mix",
+      "rating": 4.8,
+      "reviews": 42,
+      "price": {
+        "status": "available",
+        "exVat": 10.75
+      },
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "out_of_stock"
+      },
+      "facets": {
+        "brand": "Carlton",
+        "productType": "General Purpose Cement",
+        "application": "Mortar & Rendering",
+        "bagSize": "20kg",
+        "settingTime": "Standard",
+        "packaging": "Bag"
+      }
+    }
+  ]
+}

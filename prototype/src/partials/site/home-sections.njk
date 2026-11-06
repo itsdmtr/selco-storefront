@@ -42,7 +42,7 @@
         {% if o.body2 %}<p class="mt-1">{{ o.body2 }}</p>{% endif %}
       </div>
     </div>
-    <a href="/design/listing.html" class="relative mt-auto {{ buttonClasses('secondary', false, 'm') | trim }}">Shop Now<span class="sr-only">: {{ o.title }}</span></a>
+    <a href="/site/listing.html" class="relative mt-auto {{ buttonClasses('secondary', false, 'm') | trim }}">Shop Now<span class="sr-only">: {{ o.title }}</span></a>
   </article>
 {% endmacro %}
 
@@ -87,7 +87,7 @@
     <ul class="rail [--rail-item:8.125rem] max-lg:gap-6 lg:flex lg:items-start lg:gap-x-6">
       {% for c in cats %}
         <li class="min-w-0 lg:flex-1">
-          <a href="/design/listing.html" class="flex flex-col items-center gap-2 pb-2 text-center text-sm leading-5 font-medium whitespace-nowrap text-primary underline hover:no-underline">
+          <a href="/site/listing.html" class="flex flex-col items-center gap-2 pb-2 text-center text-sm leading-5 font-medium whitespace-nowrap text-primary underline hover:no-underline">
             <img src="/site/img/categories/{{ c.img }}.png" width="80" height="80" alt="" loading="lazy" class="size-20" />
             <span>{{ c.label[0] }}<br />{{ c.label[1] }}</span>
           </a>

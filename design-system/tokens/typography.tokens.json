@@ -98,6 +98,10 @@
       "display-lg": {
         "$value": "2rem",
         "$description": "Figma homepage 11790:97: banner headline (Gibson 32/36)."
+      },
+      "display-xl": {
+        "$value": "2.5rem",
+        "$description": "Figma PLP 11822:9577: page title (Gibson 40/48)."
       }
     },
     "line-height": {
@@ -142,6 +146,9 @@
       },
       "display-lg": {
         "$value": 1.125
+      },
+      "display-xl": {
+        "$value": 1.2
       }
     }
   }

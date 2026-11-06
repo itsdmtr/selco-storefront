@@ -19,13 +19,13 @@
     {% set _ = items.push({ label: p.name, img: '/site/img/products/' ~ p.img ~ '.jpg', href: '/design/product.html' }) %}
   {% endfor %}
   {% for c in site.categories %}
-    {% set _ = items.push({ label: c | join(' '), href: '/design/listing.html' }) %}
+    {% set _ = items.push({ label: c | join(' '), href: '/site/listing.html' }) %}
   {% endfor %}
   <dialog id="site-search-sheet" x-data="initSearchSheet" x-ref="dialog" aria-label="Search"
     class="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink"
     @open-site-search.window="open" @close="onClose" data-suggestions="{{ items | dump }}" data-search-sheet>
     <div class="flex h-full flex-col">
-      <form role="search" action="/design/listing.html" class="flex items-center gap-3 bg-accent px-4 py-3" @submit="onSubmit">
+      <form role="search" action="/site/listing.html" class="flex items-center gap-3 bg-accent px-4 py-3" @submit="onSubmit">
         <label for="site-search-mobile" class="sr-only">Search everything at Selco online and in store</label>
         <div class="focus-ring-within flex h-12 min-w-0 flex-1 items-center gap-1 rounded-full bg-bg py-1.5 pr-1.5 pl-5">
           <input id="site-search-mobile" x-ref="input" name="q" type="search" role="combobox" autocomplete="off" enterkeyhint="search"
@@ -43,7 +43,7 @@
           <h2 id="popular-searches-title" class="text-base font-bold text-heading">Popular searches</h2>
           <ul class="relative -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {% for term in ['Cement', 'Plasterboard', 'Timber', 'Sharp sand', 'Insulation', 'Paint'] %}
-              <li class="shrink-0"><a href="/design/listing.html?q={{ term | urlencode }}" class="inline-flex min-h-10 items-center rounded-full border border-primary px-4 text-sm font-medium text-primary hover:bg-brand-subtle">{{ term }}</a></li>
+              <li class="shrink-0"><a href="/site/listing.html?q={{ term | urlencode }}" class="inline-flex min-h-10 items-center rounded-full border border-primary px-4 text-sm font-medium text-primary hover:bg-brand-subtle">{{ term }}</a></li>
             {% endfor %}
           </ul>
         </section>

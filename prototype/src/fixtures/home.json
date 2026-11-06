@@ -2,7 +2,7 @@
   "_note": "Homepage content below the banners, from Figma (Selco – E-com Platform (Web), 1.1_Homepage 11698:12356). Product names, codes, prices, ratings and promo copy are the designer's placeholder copy, used only to match the design – not catalogue data and never seeded. Prices are ex. VAT; the inc. VAT line is calculated (20%), so it can differ from the design where the design's figure was inconsistent.",
   "realDeals": {
     "title": "Discover Real Deals",
-    "href": "/design/listing.html",
+    "href": "/site/listing.html",
     "products": [
       {
         "id": "deal-boots",
@@ -164,7 +164,7 @@
   },
   "patio": {
     "title": "Save On Patio & Garden",
-    "href": "/design/listing.html",
+    "href": "/site/listing.html",
     "promo": {
       "title": "Big Savings for the Great Outdoors",
       "body": "Everything you need to transform outdoor spaces, from fencing to landscaping essentials.",
@@ -234,7 +234,7 @@
   },
   "trending": {
     "title": "Trending Tools",
-    "href": "/design/listing.html",
+    "href": "/site/listing.html",
     "promo": {
       "title": "The Right Tools for Every Job",
       "body": "From powerful drills to precision nail guns, discover reliable tools from leading brands. Whether you're tackling everyday tasks or demanding projects, find the right equipment to get the job done.",

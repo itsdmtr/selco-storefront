@@ -654,6 +654,18 @@
       "field-success-text": {
         "$value": "{color.brand.emerald-700}",
         "$description": "Success message. CHANGED from the library emerald-500 (2.5:1) to reach 4.5:1."
+      },
+      "link": {
+        "$value": "{color.brand.blue-700}",
+        "$description": "Text actions on white – Clear all, Show all, Sort & Filter (Figma PLP 11822:9577)."
+      },
+      "checkbox-checked": {
+        "$value": "{color.brand.blue-500}",
+        "$description": "Checked checkbox (library Base/_CheckRadio, Figma PLP 11822:9577)."
+      },
+      "filter-chip": {
+        "$value": "{color.brand.slate-200}",
+        "$description": "Active filter chip background (Figma PLP 11822:9577)."
       }
     }
   }

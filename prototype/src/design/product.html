@@ -19,7 +19,7 @@
   <nav aria-label="Breadcrumb">
     <ol class="flex flex-wrap items-center gap-x-1 text-sm">
       {% for b in ['Home', 'Building materials', 'Cement and aggregates', 'Cement'] %}
-        <li class="inline-flex items-center gap-1"><a href="{{ '/design/listing.html' if loop.last else '#' }}" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">{{ b }}</a>{{ icon('chevron-right', 14, '', 'text-ink-muted') }}</li>
+        <li class="inline-flex items-center gap-1"><a href="{{ '/site/listing.html' if loop.last else '#' }}" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">{{ b }}</a>{{ icon('chevron-right', 14, '', 'text-ink-muted') }}</li>
       {% endfor %}
       <li><span aria-current="page" class="text-ink-muted">{{ main.name }}</span></li>
     </ol>
@@ -89,7 +89,7 @@
 
   {# Product rail as on the homepage (Figma 1.1_Homepage "Discover Real Deals"). #}
   <section aria-labelledby="related-title" class="mt-12 flex flex-col gap-6 border-t border-rule pt-10">
-    {{ sectionTitle('related-title', 'You may also need', '/design/listing.html') }}
+    {{ sectionTitle('related-title', 'You may also need', '/site/listing.html') }}
     <ul class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3 xl:grid-cols-5 xl:gap-10">
       {% for i in [2, 6, 8, 11, 12] %}<li>{{ productItem(listing.products[i - 1], 'rel-') }}</li>{% endfor %}
     </ul>
