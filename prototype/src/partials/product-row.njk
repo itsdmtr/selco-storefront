@@ -26,7 +26,7 @@
   {% set maxD = 99 if t.delivery.status == 'always_available' else (t.delivery.qty or 0) %}
   {% set maxQ = maxC if maxC > maxD else maxD %}
   {% set href = t.href or '/wireframes/product.html' %}
-  <article class="grid grid-cols-[72px_minmax(0,1fr)] gap-3 rounded-lg border border-divider bg-bg p-3 sm:grid-cols-[112px_minmax(0,1fr)_15rem] sm:gap-4" aria-labelledby="{{ uid }}-name" data-sku="{{ t.sku }}" data-row>
+  <article class="card-link grid grid-cols-[72px_minmax(0,1fr)] gap-3 rounded-lg border border-divider bg-bg p-3 sm:grid-cols-[112px_minmax(0,1fr)_15rem] sm:gap-4" aria-labelledby="{{ uid }}-name" data-sku="{{ t.sku }}" data-row>
     <div class="relative">
       <a href="{{ href }}" tabindex="-1" aria-hidden="true" class="block overflow-hidden rounded-md bg-surface">
         <svg viewBox="0 0 1 1" width="112" height="112" class="h-auto w-full text-divider"><rect width="1" height="1" fill="currentColor"/></svg>
@@ -37,7 +37,7 @@
       <div>
         {% if t.badge %}<p class="mb-1 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-on-primary">{{ icon('tag', 12) }}{{ t.badge }}</p>{% endif %}
         <h3 id="{{ uid }}-name" class="font-medium leading-snug">
-          <a href="{{ href }}" class="inline-flex min-h-(--size-target-min) items-center text-ink underline-offset-4 hover:underline">{{ t.name }}</a>
+          <a href="{{ href }}" class="inline-flex min-h-(--size-target-min) items-center text-ink underline-offset-4 hover:underline" data-card-link>{{ t.name }}</a>
         </h3>
         <p class="font-mono text-xs text-ink-muted"><span class="sr-only">Item code </span>{{ t.sku }}</p>
       </div>

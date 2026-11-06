@@ -129,3 +129,29 @@ test('phones: list cards and the Sort & Filter panel (Figma 11844:9216)', async 
   await expect(opener).toBeFocused();
   await expect(page.locator('[data-plp-grid] > li').first()).toHaveAttribute('data-price', '5.63');
 });
+
+test('anywhere on a product card opens the product page; its controls still work', async ({
+  page,
+}) => {
+  for (const path of ['/site/index.html', '/site/listing.html']) {
+    await page.goto(path);
+    const card = page.locator('[data-product-item]').first();
+    // A point on the image (the stretched name link covers it, as intended).
+    await card.click({ position: { x: 60, y: 60 } });
+    await expect(page).toHaveURL(/\/design\/product\.html$/);
+  }
+  await page.goto('/site/listing.html');
+  const card = page.locator('[data-product-item]').first();
+  await card.getByRole('button', { name: 'Increase quantity' }).click();
+  await expect(card.getByRole('textbox', { name: /Quantity/ })).toHaveValue('2');
+  await card.getByRole('button', { name: /^Deliver/ }).click();
+  await expect(page).toHaveURL(/\/site\/listing\.html$/);
+  // Older draft cards too (list view row).
+  await page.goto('/design/listing.html');
+  await page.getByRole('button', { name: 'List view' }).click();
+  const row = page.locator('[data-view-list="list"] article').first();
+  const sku = (await row.locator('.font-mono').boundingBox())!;
+  const box = (await row.boundingBox())!;
+  await row.click({ position: { x: sku.x - box.x + 4, y: sku.y - box.y + 4 } });
+  await expect(page).toHaveURL(/\/wireframes\/product\.html$/);
+});

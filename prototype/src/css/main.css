@@ -301,6 +301,32 @@
   translate: 0 0;
 }
 
+/* Product cards: anywhere on the card opens the product page (06/11/2026).
+   The name's link ([data-card-link]) stretches over the card; the card's own
+   controls sit above it, so they keep working. One link per card for screen
+   readers. Hovering the card underlines the name. */
+@layer components {
+  .card-link {
+    position: relative;
+  }
+
+  .card-link [data-card-link]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card-link :is(a, button, input, select, textarea, .field):not([data-card-link]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-link:hover [data-card-link] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
 /* VAT basis (PS-GLB-10): prices render both ways; the header's VAT switch
    sets <html data-vat-mode>. Ex. VAT leads by default, as designed. */
 [data-vat-mode='inc'] .vat-ex,

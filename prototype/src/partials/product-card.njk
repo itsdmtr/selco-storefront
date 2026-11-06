@@ -25,7 +25,7 @@
   {% set dataUnknown = c.price.status == 'unavailable' or c.collection.status == 'unavailable' or c.delivery.status == 'unavailable' %}
   {% set notRanged = c.collection.status == 'not_ranged' and c.delivery.status == 'not_ranged' %}
   {% set maxQty = c.collection.qty or c.delivery.qty or 99 %}
-  <article class="flex h-full flex-col gap-3 rounded-lg border border-divider bg-bg p-3" aria-labelledby="{{ c.id }}-name" data-sku="{{ c.sku }}" data-card-state="{{ c.state or 'default' }}">
+  <article class="card-link flex h-full flex-col gap-3 rounded-lg border border-divider bg-bg p-3" aria-labelledby="{{ c.id }}-name" data-sku="{{ c.sku }}" data-card-state="{{ c.state or 'default' }}">
     <div class="relative overflow-hidden rounded-md bg-surface">
       {# Placeholder image with fixed intrinsic size to avoid layout shift (CLS). #}
       <svg viewBox="0 0 4 3" width="400" height="300" class="h-auto w-full text-divider" role="img" aria-label="Product image placeholder"><rect width="4" height="3" fill="currentColor"/></svg>
@@ -35,7 +35,7 @@
     </div>
     <div>
       <h3 id="{{ c.id }}-name" class="text-base font-medium">
-        <a href="{{ c.href or '#' }}" class="inline-flex min-h-(--size-target-min) items-center text-ink hover:underline hover:underline-offset-4" {% if c.state == 'hover' %}data-force-state="hover"{% elif c.state == 'focus' %}data-force-state="focus"{% endif %}>{{ c.name }}</a>
+        <a href="{{ c.href or '/wireframes/product.html' }}" class="inline-flex min-h-(--size-target-min) items-center text-ink hover:underline hover:underline-offset-4" data-card-link {% if c.state == 'hover' %}data-force-state="hover"{% elif c.state == 'focus' %}data-force-state="focus"{% endif %}>{{ c.name }}</a>
       </h3>
       <p class="mt-0.5 font-mono text-xs text-ink-muted">Item code {{ c.sku }}</p>
     </div>
