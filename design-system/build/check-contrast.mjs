@@ -71,6 +71,7 @@ const pairs = [
   [S('ink-strong'), S('accent'), TEXT],
   [S('ink-subtle'), S('bg'), TEXT],
   [S('on-badge-deal'), S('badge-deal'), TEXT],
+  [S('price-deal'), S('bg'), TEXT],
   [S('on-badge-favourite'), S('badge-favourite'), TEXT],
   [S('availability-good'), S('bg'), TEXT],
   [S('availability-none'), S('bg'), TEXT],

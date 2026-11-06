@@ -348,6 +348,10 @@
         "$value": "{color.status.success}",
         "$description": "Saving vs standard price (PR-PRC-11). Never colour alone. TODO: from Figma"
       },
+      "price-deal": {
+        "$value": "{color.brand.red-600}",
+        "$description": "Lead price on products with the Real Deals badge (Figma 11842:9021)."
+      },
       "focus-inverse": {
         "$value": "{color.brand.yellow-400}",
         "$description": "Focus ring on blue and navy bars."

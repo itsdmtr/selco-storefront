@@ -221,6 +221,19 @@ test.describe('homepage sections below the banners (Figma 11698:12356)', () => {
     });
   }
 
+  test('Real Deals products lead with a red price; others stay blue (Figma 11842:9021)', async ({
+    page,
+  }) => {
+    await page.goto('/site/index.html');
+    const lead = (name: RegExp) =>
+      page
+        .getByRole('article', { name })
+        .locator('[data-price-status] .text-xl')
+        .filter({ visible: true });
+    await expect(lead(/Rugby Fastset Cement/)).toHaveCSS('color', 'rgb(220, 38, 38)');
+    await expect(lead(/Dulux Trade Vinyl Matt/)).toHaveCSS('color', 'rgb(0, 68, 149)');
+  });
+
   test('product items: two separate actions; an unavailable method is disabled and says why (PR-NAV-02, PR-LOC-14)', async ({
     page,
   }) => {

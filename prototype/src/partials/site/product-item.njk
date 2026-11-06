@@ -62,12 +62,14 @@
 {% endmacro %}
 
 {# One price line pair; `lead` is the basis shown large. #}
-{% macro priceLines(exVat, lead) %}
+{# deal: products with the Real Deals badge lead in red (Figma 11842:9021). #}
+{% macro priceLines(exVat, lead, deal = false) %}
+  {% set leadColour = 'text-price-deal' if deal else 'text-primary' %}
   {% if lead == 'ex' %}
-    <p class="flex items-baseline gap-1.5"><span class="text-xl leading-7 font-bold text-primary">{{ exVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">ex. VAT</span></p>
+    <p class="flex items-baseline gap-1.5"><span class="text-xl leading-7 font-bold {{ leadColour }}">{{ exVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">ex. VAT</span></p>
     <p class="text-sm leading-5 text-ink-subtle">{{ exVat | incVat | gbp }} inc. VAT</p>
   {% else %}
-    <p class="flex items-baseline gap-1.5"><span class="text-xl leading-7 font-bold text-primary">{{ exVat | incVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">inc. VAT</span></p>
+    <p class="flex items-baseline gap-1.5"><span class="text-xl leading-7 font-bold {{ leadColour }}">{{ exVat | incVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">inc. VAT</span></p>
     <p class="text-sm leading-5 text-ink-subtle">{{ exVat | gbp }} ex. VAT</p>
   {% endif %}
 {% endmacro %}
@@ -90,7 +92,7 @@
         <div class="vat-{{ basis }} flex flex-col gap-0.5">
           {% if pr.byMethod %}<p class="sr-only">Collection price:</p>{% endif %}
           {% if pr.standardExVat and pr.standardExVat > pr.exVat %}<p class="sr-only">Your price:</p>{% endif %}
-          {{ priceLines(lead, basis) }}
+          {{ priceLines(lead, basis, p.badgeKind == 'deal') }}
           {% if pr.byMethod %}
             <p class="text-sm leading-5 text-ink-subtle">Delivery {{ (pr.byMethod.delivery if basis == 'ex' else pr.byMethod.delivery | incVat) | gbp }} {{ basis }}. VAT</p>
           {% endif %}
