@@ -92,9 +92,21 @@
   }
 }
 
-/* Real-prototype pages (src/site): full width with 40 px margins up to
-   1600 px (the Figma frame), centred beyond. Bars run full width; content
-   sits in here. Design decision, 04/11/2026. */
+/* Shared by container-site and container-fluid (see below). */
+:root {
+  --site-margin: clamp(
+    var(--ds-spacing-gutter-desktop-min),
+    20vw - 13.5rem,
+    var(--ds-spacing-gutter-xl)
+  );
+}
+
+/* Real-prototype pages (src/site): full width up to 1600 px (the Figma
+   frame), centred beyond. Bars run full width; content sits in here.
+   Design decision, 04/11/2026.
+   Side margin from 1024 px: 24 px up to a 1200 px window, growing to the
+   design's 40 px at 1280 px and staying there – as walmart.com at 1200 px
+   (06/11/2026). 20vw − 13.5rem is 24 px at 1200 px and 40 px at 1280 px. */
 @utility container-site {
   margin-inline: auto;
   width: 100%;
@@ -102,7 +114,7 @@
   padding-inline: var(--ds-spacing-gutter);
 
   @variant lg {
-    padding-inline: var(--ds-spacing-gutter-xl);
+    padding-inline: var(--site-margin);
   }
 }
 
@@ -113,7 +125,7 @@
   padding-inline: var(--ds-spacing-gutter);
 
   @variant lg {
-    padding-inline: var(--ds-spacing-gutter-xl);
+    padding-inline: var(--site-margin);
   }
 }
 

@@ -4,13 +4,13 @@
   24 px gaps. Business-managed content in production (PR-CMS-01): each banner
   is a CMS block; images, copy and links are data.
 
-  From 1280 px the block scales as one unit from its 1520 px design width:
+  From 1200 px the block scales as one unit from its 1520 px design width:
   --s = (block width / 1520) multiplies every gap, inner padding and text-box
   width, and each banner keeps its Figma aspect ratio. Type stays at its
   design size. Image crops are percentages of the banner, so the art sits
   where the designer put it at any width. NOTE: the block uses 24 px gaps and
   doesn't snap to the 12-column grid (40 px gutters) – kept as drawn,
-  confirmed by design (ADR 0016). Below 1280 px the banners stack
+  confirmed by design (ADR 0016). Below 1200 px the banners stack
   (wide and thin at 16:9 from 640 px) – ASSUMPTION until the mobile design arrives.
 #}
 
@@ -29,7 +29,7 @@
   <div class="relative flex h-full flex-col items-start text-on-primary {{ 'p-6 xl:p-[calc(24*var(--s))]' if small else 'p-6 sm:p-10 xl:p-[calc(40*var(--s))]' }}">
     <h2 class="w-full font-display font-bold text-on-primary {{ 'text-display-sm' if small else 'text-display-lg' }}">{{ b.title }}</h2>
     <p class="mt-4 w-full text-sm leading-5 font-medium" data-banner-body>{{ b.body }}</p>
-    {# One-line labels. Small banners are ~186 px wide from 1280 px, so below 1536 px their button padding drops to 12 px to fit "Shop Landscaping" (20 px as designed from 1536 px). #}
+    {# One-line labels. Small banners are ~176–186 px wide at 1200–1280 px, so below 1536 px their button padding drops to 12 px to fit "Shop Landscaping" (20 px as designed from 1536 px). #}
     <a href="{{ b.href }}" class="mt-auto whitespace-nowrap {{ buttonClasses('secondary', false, 'm' if small else 'xl') | trim }} {{ 'xl:[--btn-px:12px] 2xl:[--btn-px:20px]' if small }}">{{ b.cta }}</a>
   </div>
 {% endmacro %}

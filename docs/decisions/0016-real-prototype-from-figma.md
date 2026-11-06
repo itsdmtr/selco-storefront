@@ -37,9 +37,10 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
    and the utility bar (account links, VAT switch) and main header bar
    (logo, location, search) keep their content full width at any size (design decision, 04/11/2026; was 1920 px). `?grid` overlays
    the columns. Below 1024 px the grid is an ASSUMPTION (4/8 columns, 16 px).
-   The **minimum desktop content width is 1200 px**, so the desktop layout
-   starts at 1280 px (`xl`) and scales down to it as one unit (design
-   decision, 05/11/2026). The **footer and the trade card promo** run full
+   The desktop layout starts at a **1200 px window** (`xl`) and scales down
+   to it as one unit, with 24 px side margins at 1200 px growing to the
+   design's 40 px at 1280 px – as walmart.com does at 1200 px (design
+   decision, 06/11/2026; was 1280 px with 40 px margins, 05/11/2026). The **footer and the trade card promo** run full
    width like the header bars: the footer keeps the Figma 504 : 1096 split
    and its link columns scale with the window.
 6. **Hero banners scale as one block** from their 1520 px design width:
@@ -128,6 +129,16 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
     serves both collection and delivery for the chosen postcode, since the
     modal sets a single branch – so "X and Y don't stock these" becomes
     "X doesn't stock these".
+
+15. **Desktop from a 1200 px window, like walmart.com** (06/11/2026):
+    at 1200 px Walmart keeps its full desktop layout – one header row,
+    banners side by side, full product rows, 24 px margins, no sideways
+    scroll. The `xl` breakpoint moved from 1280 to 1200 px and the site
+    margin is fluid (`--site-margin`: 24 px at 1200 px → 40 px at 1280 px),
+    so 1280 px and up are unchanged. At 1200 px content is 1152 px. The
+    header category links scroll sideways when they don't fit, as Walmart's
+    category pills do. `xl` is a design-system token, so drafts and gallery
+    pages switch 80 px earlier too.
 
 ## Consequences and open points
 

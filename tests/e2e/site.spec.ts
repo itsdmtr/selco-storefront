@@ -49,7 +49,7 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1600
     thin: 356 / 618,
   };
 
-  for (const width of [1280, 1600, 2560]) {
+  for (const width of [1200, 1280, 1600, 2560]) {
     test(`banners keep their ratios and scale padding at ${width}px`, async ({
       page,
       browserName,
@@ -57,7 +57,9 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1600
       test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
       await page.setViewportSize({ width, height: 1000 });
       await page.goto('/site/index.html');
-      const content = Math.min(width, 1600) - 80; // 40 px margins, 1600 max
+      // Side margin: 24 px at 1200 px, growing to 40 px at 1280 px (as walmart.com).
+      const margin = Math.min(40, Math.max(24, width * 0.2 - 216));
+      const content = Math.min(width, 1600) - 2 * margin; // 1600 max
       const scale = content / 1520;
       const offset = (width - Math.min(width, 1600)) / 2;
       const banners = await page.locator('[data-banner]').evaluateAll((els) =>
@@ -73,7 +75,7 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1600
         }),
       );
       const wide = banners.find((b) => b.kind === 'wide')!;
-      expect(wide.left).toBeCloseTo(offset + 40, 0);
+      expect(wide.left).toBeCloseTo(offset + margin, 0);
       expect(wide.w).toBeCloseTo(620 * scale, 0);
       for (const b of banners) {
         expect(b.w / b.h).toBeCloseTo(RATIOS[b.kind]!, 2);
@@ -172,31 +174,53 @@ test.describe('homepage sections below the banners (Figma 11698:12356)', () => {
     expect(await box('[data-site-footer] > div:first-child')).toEqual([5241, 0, 504, footer[3]]);
   });
 
-  test('the desktop layout holds at its 1200 px minimum content width', async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/site/index.html');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
-    const rows = await page.evaluate(() => {
-      const tops = (sel: string) =>
-        new Set(
-          [...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().top)),
-        ).size;
-      return {
-        deals: tops('[data-home-section="real-deals"] [data-product-item]'),
-        patio: tops('[data-home-section="patio"] [data-product-item]'),
-        categories: tops('[data-home-section="categories"] li'),
-        services: tops('[data-home-section="services"] li'),
-        width: document.querySelector('main > .container-site > div')!.getBoundingClientRect()
-          .width,
-      };
+  // Like walmart.com at 1200 px: the desktop layout holds down to a 1200 px
+  // window with 24 px margins; from 1280 px the design's 40 px margins.
+  for (const [width, content] of [
+    [1200, 1152],
+    [1280, 1200],
+  ] as const) {
+    test(`the desktop layout holds in a ${width} px window`, async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/site/index.html');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const rows = await page.evaluate(() => {
+        const tops = (sel: string) =>
+          new Set(
+            [...document.querySelectorAll(sel)].map((e) =>
+              Math.round(e.getBoundingClientRect().top),
+            ),
+          ).size;
+        const mid = (sel: string) => {
+          const r = document.querySelector(sel)!.getBoundingClientRect();
+          return Math.round(r.top + r.height / 2);
+        };
+        return {
+          deals: tops('[data-home-section="real-deals"] [data-product-item]'),
+          patio: tops('[data-home-section="patio"] [data-product-item]'),
+          categories: tops('[data-home-section="categories"] li'),
+          services: tops('[data-home-section="services"] li'),
+          // Logo and search share one header row.
+          headerRow:
+            Math.abs(
+              mid('header a.shrink-0[href="/site/index.html"]') - mid('header form[role="search"]'),
+            ) < 4,
+          width: document.querySelector('main > .container-site > div')!.getBoundingClientRect()
+            .width,
+        };
+      });
+      // Same single rows as the 1600 px design.
+      expect(rows).toEqual({
+        deals: 1,
+        patio: 1,
+        categories: 1,
+        services: 1,
+        headerRow: true,
+        width: content,
+      });
     });
-    // Same single rows as the 1600 px design, inside 1200 px of content.
-    expect(rows).toEqual({ deals: 1, patio: 1, categories: 1, services: 1, width: 1200 });
-  });
+  }
 
   test('product items: two separate actions; an unavailable method is disabled and says why (PR-NAV-02, PR-LOC-14)', async ({
     page,
@@ -458,8 +482,8 @@ test('banners: white titles over a navy gradient, no highlight box (Figma 11811:
   for (const o of overlays) expect(o).toContain('linear-gradient');
 });
 
-test('every banner shows its copy above the button, down to 1280 px', async ({ page }) => {
-  for (const width of [1280, 1600]) {
+test('every banner shows its copy above the button, down to 1200 px', async ({ page }) => {
+  for (const width of [1200, 1280, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/site/index.html');
     const gaps = await page.locator('[data-banner]').evaluateAll((els) =>

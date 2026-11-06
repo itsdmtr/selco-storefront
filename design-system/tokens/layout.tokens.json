@@ -13,6 +13,10 @@
       "$value": "2rem",
       "$description": "Page side gutter from lg. TODO: from Figma"
     },
+    "gutter-desktop-min": {
+      "$value": "1.5rem",
+      "$description": "Side margin at a 1200 px window (as walmart.com), growing to gutter-xl at 1280 px. Design decision, 06/11/2026."
+    },
     "gutter-xl": {
       "$value": "2.5rem",
       "$description": "Figma grid: 40 px margin and 40 px gutter from 1024 px."
@@ -81,8 +85,8 @@
       "$value": "64rem"
     },
     "xl": {
-      "$value": "80rem",
-      "$description": "Desktop layout from 1280 px: the minimum desktop content width is 1200 px (+ 40 px margins). Design decision, 05/11/2026."
+      "$value": "75rem",
+      "$description": "Desktop layout from a 1200 px window, as on walmart.com: the Figma layout scales down, with 24 px side margins at 1200 px growing to the design's 40 px at 1280 px. Design decision, 06/11/2026 (was 1280 px)."
     },
     "2xl": {
       "$value": "90rem"
