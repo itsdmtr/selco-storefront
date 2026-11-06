@@ -48,9 +48,17 @@ document.addEventListener('alpine:init', () => {
           const label = `${box.dataset.group}: ${box.value}`;
           const li = el('li', {
             class:
-              'flex items-center gap-1 rounded-[6px] bg-filter-chip py-2 pr-2 pl-3 text-sm leading-5 text-ink-strong',
+              'flex items-center gap-1 rounded-[6px] bg-filter-chip py-2 pr-2 pl-3 text-sm leading-5',
           });
-          li.append(el('span', {}, label));
+          // Two tones as in Figma: the filter name lighter, the chosen value darker
+          // (slate-700). The name uses slate-600, not the design's slate-500, which
+          // is 3.9:1 on the chip – under 4.5:1.
+          const text = el('span');
+          text.append(
+            el('span', { class: 'text-modal-text' }, `${box.dataset.group}: `),
+            el('span', { class: 'text-ink-secondary' }, box.value),
+          );
+          li.append(text);
           const remove = el('button', {
             type: 'button',
             class:

@@ -165,8 +165,16 @@
   {% set needsPostcode = p.collection.status == 'company_level' %}
   {% set checking = p.price.status == 'loading' or p.collection.status == 'loading' or p.delivery.status == 'loading' %}
   {% set reason = 'Checking price and stock…' if checking else ('Can’t be added until we can confirm the price.' if p.price.status == 'unavailable' else '') %}
-  <article class="flex h-full flex-col justify-between gap-4 {{ 'max-sm:h-auto max-sm:justify-start max-sm:border-b max-sm:border-rule max-sm:pb-6 sm:min-h-[634px]' if list }}" aria-labelledby="{{ uid }}-name" data-product-item data-sku="{{ p.sku }}">
-    <div class="flex flex-col gap-4 {{ 'max-sm:flex-row' if list }}">
+  {# @container: the top part's minimum height follows the card's width (below). #}
+  <article class="@container flex h-full flex-col justify-between gap-4 {{ 'max-sm:h-auto max-sm:justify-start max-sm:gap-6 max-sm:border-b max-sm:border-rule max-sm:pb-6' if list }}" aria-labelledby="{{ uid }}-name" data-product-item data-sku="{{ p.sku }}">
+    {#
+      Every card the same height whatever the name's length: the image and
+      details take at least the room of a two-line name – square image
+      (100cqw) + 16 px + 162 px of rating, name, code and price (Figma
+      "Product Item"). A one-line name leaves the extra space above the
+      quantity, as designed. Not on the phone list card (horizontal).
+    #}
+    <div class="flex flex-col gap-4 {{ 'max-sm:flex-row sm:min-h-[calc(100cqw+178px)]' if list else 'min-h-[calc(100cqw+178px)]' }}">
       <div class="relative aspect-square overflow-hidden bg-surface {{ 'max-sm:size-20 max-sm:shrink-0' if list }}">
         {% if p.img %}
           <img src="/site/img/products/{{ p.img }}.jpg" width="544" height="544" alt="" loading="lazy" class="size-full object-cover" />

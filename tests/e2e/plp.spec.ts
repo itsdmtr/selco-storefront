@@ -15,7 +15,7 @@ test('category links on the homepage land on the Cement listing', async ({ page,
     : page.locator('nav[aria-label="Categories"] a').filter({ visible: true }).first();
   await link.click();
   await expect(page).toHaveURL(/\/site\/listing\.html$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Cement Products' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cement' })).toBeVisible();
   await expect(page.locator('[data-product-item]')).toHaveCount(11);
 });
 
@@ -37,12 +37,35 @@ test('desktop layout matches the design at 1600 px', async ({ page, browserName 
   expect(
     await cards.nth(0).evaluate((e) => Math.round(e.getBoundingClientRect().width * 2) / 2),
   ).toBe(264.5);
-  expect(await cards.nth(0).evaluate((e) => Math.round(e.getBoundingClientRect().height))).toBe(
-    634,
+  // Every card the same height, one- or two-line name (two-line card: 16 px above the quantity).
+  const heights = await cards.evaluateAll((els) =>
+    els.map((e) => Math.round(e.getBoundingClientRect().height)),
   );
+  expect(new Set(heights)).toEqual(new Set([627]));
   await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-size', '40px');
   await expect(page.getByText('22 items')).toBeVisible();
   await expect(page.getByLabel('Sort by:')).toHaveValue('Relevance');
+});
+
+test('1200 px: filter column kept, 3 cards a row, all the same height', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'geometry checked once, in Chromium');
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto('/site/listing.html');
+  const aside = (await page.locator('[data-filters-slot]').boundingBox())!;
+  expect(aside.width).toBeGreaterThan(250);
+  const cards = page.locator('[data-product-item]');
+  const tops = await cards.evaluateAll((els) =>
+    els.slice(0, 4).map((e) => Math.round(e.getBoundingClientRect().top)),
+  );
+  expect(new Set(tops.slice(0, 3)).size).toBe(1);
+  expect(tops[3]).toBeGreaterThan(tops[0]);
+  const heights = await cards.evaluateAll((els) =>
+    els.map((e) => Math.round(e.getBoundingClientRect().height)),
+  );
+  expect(new Set(heights).size).toBe(1);
 });
 
 test('filters: ticks and chips stay in step; Clear all; groups open and close', async ({
@@ -53,6 +76,10 @@ test('filters: ticks and chips stay in step; Clear all; groups open and close', 
   await page.goto('/site/listing.html');
   const chips = page.getByRole('list', { name: 'Active filters' });
   await expect(chips.getByRole('button', { name: /^Remove filter/ })).toHaveCount(3);
+  // Two tones: the filter name lighter than the chosen value (Figma).
+  const first = chips.locator('li').first();
+  await expect(first.getByText('Product Type:')).toHaveCSS('color', 'rgb(71, 85, 105)');
+  await expect(first.getByText('General Purpose Cement')).toHaveCSS('color', 'rgb(51, 65, 85)');
   await chips.getByRole('button', { name: 'Remove filter: Product Type: Premium Cement' }).click();
   await expect(page.getByRole('checkbox', { name: /Premium Cement/ })).not.toBeChecked();
   const brand = page.getByRole('button', { name: 'Brand' });

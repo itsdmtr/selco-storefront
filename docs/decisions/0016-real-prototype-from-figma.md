@@ -184,8 +184,15 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
     Cement listing; every category and subcategory link (header, banners,
     homepage sections, menu, search, draft product and basket pages) lands
     here. The 11 products are the design's (fixtures/plp.json).
-    - Desktop: breadcrumb, 40/48 title, "22 items", Sort by; filter column
-      350 : 1130 beside 4 columns of 634 px cards; 3 columns below 1200 px.
+    - Desktop: breadcrumb, 40/48 title ("Cement"), "22 items", Sort by;
+      filter column 350 : 1130 beside 4 columns from 1536 px, 3 from
+      1200 px, 2 from 1024 px. Every card is the same height whatever the
+      name length: the top part reserves a two-line name (square image +
+      178 px), so a one-line name leaves the space above the quantity
+      (627 px at 265 px wide; the design fixes 634, i.e. 23 px instead of 16
+      above the quantity on two-line cards).
+    - Active filter chips: filter name slate-600 (the design's slate-500 is
+      3.9:1 on the chip), value slate-700, as designed.
     - Phones: breadcrumb scrolls to its end; "Sort & Filter" opens the
       filters full screen, sliding in from the right (no design yet –
       ASSUMPTION); below 640 px the horizontal list card (`productItem`

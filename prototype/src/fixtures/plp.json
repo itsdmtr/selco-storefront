@@ -1,7 +1,7 @@
 {
   "_note": "Product listing (Figma 11822:9577 desktop, 11844:9216 mobile). Always the Cement listing in the prototype: every category link lands here. Products, prices, ratings and filter counts are the designer's placeholder copy; 'facets' only drive the prototype's sorting/filter labels. Groups the design draws closed have ASSUMED options. 'Show all' reveals two ASSUMED extra options in Product Type and Application.",
   "breadcrumb": ["Home", "Products", "Building Materials", "Cement Products", "Cement"],
-  "title": "Cement Products",
+  "title": "Cement",
   "count": 22,
   "sort": [
     "Relevance",

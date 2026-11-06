@@ -9,10 +9,11 @@
   the products yet; sorting reorders them. Groups the design draws closed
   have ASSUMED options.
 
-  Cards are 634 px tall from 640 px (fixed in the design, buttons aligned).
+  Cards are all the same height (see product-item.njk), buttons aligned.
   Desktop: breadcrumb, 40/48 title, "22 items" and Sort by; a rule; the
   filter column (350 : 1130 of the 1520 px design) beside a 4-column grid of
-  product cards (24 px apart, 40 px between rows). 1024–1199 px: 3 columns.
+  product cards (24 px apart, 40 px between rows) from 1536 px; 3 columns
+  from 1200 px, 2 from 1024 px.
   Below 1024 px "Sort & Filter" opens the filters full screen (slides in
   from the right, ease-out) – ASSUMPTION, the mobile design shows the button
   only. Below 640 px the cards are the horizontal list card.
@@ -23,13 +24,14 @@
 
 {# Breadcrumb (library ui_breadcrumb_a_simple). Phones: one line that scrolls, showing its end. #}
 {% macro breadcrumb(items) %}
-  <nav aria-label="Breadcrumb" class="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" data-breadcrumb>
-    <ol class="flex items-center gap-1 text-sm leading-5 whitespace-nowrap">
+  {# The end padding sits on the list, so a scrolled breadcrumb stops 16 px from the edge (Figma mobile). #}
+  <nav aria-label="Breadcrumb" class="relative -mx-4 overflow-x-auto pl-4 [scrollbar-width:none] sm:mx-0 sm:pl-0 [&::-webkit-scrollbar]:hidden" data-breadcrumb>
+    <ol class="flex w-max items-center gap-1 pr-4 text-sm leading-5 whitespace-nowrap sm:pr-0">
       {% for item in items %}
         <li class="flex items-center gap-1">
           {% if not loop.first %}{{ uiIcon('chevron-right', 12, 'text-field-hint') }}{% endif %}
           {% if loop.last %}<span aria-current="page" class="text-field-hint">{{ item }}</span>
-          {% else %}<a href="{{ '/site/index.html' if loop.first else '/site/listing.html' }}" class="-my-0.5 inline-flex min-h-6 items-center text-modal-text underline-offset-4 hover:underline">{{ item }}</a>{% endif %}
+          {% else %}<a href="{{ '/site/index.html' if loop.first else '/site/listing.html' }}" class="-my-0.5 inline-flex min-h-6 items-center text-ink-secondary underline-offset-4 hover:underline">{{ item }}</a>{% endif %}
         </li>
       {% endfor %}
     </ol>
@@ -120,9 +122,11 @@
     </div>
     <div class="mt-4 border-t border-rule"></div>
 
-    <div class="mt-10 grid gap-10 lg:grid-cols-[350fr_1130fr]">
+    {# minmax(0, …): the cards never squeeze the filter column. Phones: 24 px below the rule (Figma mobile). #}
+    <div class="mt-6 grid gap-10 sm:mt-10 lg:grid-cols-[minmax(0,350fr)_minmax(0,1130fr)]">
       <aside aria-label="Filters" class="hidden lg:block" data-filters-slot>{{ filters(plp) }}</aside>
-      <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-4" aria-label="{{ plp.title }}" data-plp-grid>
+      {# Columns: 1 phone · 2 · 3 tablet · 2 beside the filters (1024) · 3 (1200) · 4 (1536, as designed). #}
+      <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-label="{{ plp.title }}" data-plp-grid>
         {% for p in plp.products %}
           <li class="grid min-w-0 grid-cols-1" data-index="{{ loop.index0 }}" data-price="{{ p.price.exVat }}" data-rating="{{ p.rating or 0 }}" data-name="{{ p.name }}">{{ productItem(p, '', 'list') }}</li>
         {% endfor %}

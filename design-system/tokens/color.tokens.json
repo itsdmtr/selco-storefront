@@ -666,6 +666,10 @@
       "filter-chip": {
         "$value": "{color.brand.slate-200}",
         "$description": "Active filter chip background (Figma PLP 11822:9577)."
+      },
+      "ink-secondary": {
+        "$value": "{color.brand.slate-700}",
+        "$description": "Secondary text – breadcrumb links, active filter values (Figma PLP 11822:9577)."
       }
     }
   }
