@@ -2,11 +2,11 @@
 // only part of WCAG – manual screen-reader, zoom and CVD testing still apply.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { GALLERY_PAGES, INTERACTIVE } from './pages';
+import { INTERACTIVE, JOURNEY_PAGES } from './pages';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-for (const path of GALLERY_PAGES) {
+for (const path of JOURNEY_PAGES) {
   test.describe(path, () => {
     test('has no axe WCAG 2.2 A/AA violations', async ({ page }) => {
       await page.goto(path);

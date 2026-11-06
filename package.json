@@ -16,6 +16,7 @@
     "tokens:check": "pnpm --filter @selco/design-system check",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:all": "ALL_BROWSERS=1 playwright test",
     "test:a11y": "playwright test tests/e2e/a11y.spec.ts",
     "lhci": "lhci autorun",
     "lint": "eslint . && stylelint \"**/*.css\" && prettier --check .",

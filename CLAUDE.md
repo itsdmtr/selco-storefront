@@ -43,7 +43,8 @@ pnpm build                   # tokens + static prototype build
 pnpm tokens:build            # rebuild tokens for both layers
 pnpm tokens:check            # WCAG contrast check on token pairs
 pnpm test                    # unit tests (Vitest)
-pnpm test:e2e                # Playwright, all browsers/viewports
+pnpm test:e2e                # Playwright: desktop Chrome + iPhone Safari (journey pages)
+pnpm test:e2e:all            # …plus Firefox, desktop Safari, Android Chrome
 pnpm test:a11y               # axe + focus/target-size/reduced-motion
 pnpm lhci                    # Lighthouse CI (mobile budgets)
 pnpm lint / pnpm format      # ESLint + Stylelint + Prettier

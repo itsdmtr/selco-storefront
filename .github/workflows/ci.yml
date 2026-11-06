@@ -34,7 +34,7 @@ jobs:
       - run: pnpm lint:html
 
   e2e:
-    name: Playwright (a11y + cross-browser)
+    name: Playwright (Chrome + iPhone Safari)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

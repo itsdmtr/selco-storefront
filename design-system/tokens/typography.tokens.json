@@ -13,7 +13,7 @@
           "Arial",
           "sans-serif"
         ],
-        "$description": "Figma: Inter. Not self-hosted yet – falls back to system fonts until added."
+        "$description": "Figma: Inter. Self-hosted in the prototype (public/fonts, SIL OFL)."
       },
       "display": {
         "$value": [
@@ -27,7 +27,7 @@
           "Arial",
           "sans-serif"
         ],
-        "$description": "Figma: Gibson Bold for banner headlines. Licensed font – not included; needs Selco’s font files."
+        "$description": "Figma: Gibson Bold for headings. Licensed font – not included; Inter (same sizes and weights) stands in until Gibson is loaded, e.g. via Adobe Fonts."
       },
       "mono": {
         "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],

@@ -7,7 +7,7 @@ import { isHardReload, RESET_SET_COOKIE } from './hard-reload-rule.js';
 
 export const config = {
   // Pages only – never the built assets or images.
-  matcher: ['/', '/((?!assets/|site/img/|site/icons/).*)'],
+  matcher: ['/', '/((?!assets/|fonts/|site/img/|site/icons/).*)'],
 };
 
 export default function middleware(request) {

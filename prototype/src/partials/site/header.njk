@@ -234,7 +234,7 @@
 {% macro uspStrip(usps) %}
   <section aria-label="Ways to shop" class="border-y border-accent-line/25 bg-accent-subtle">
     {# Below 768 px (Figma mobile "USP Section"): one row that scrolls sideways, 16 px padding and gaps, items on one line split by rules.
-       From 1200 px the items may shrink and wrap, so a wider fallback font (no Inter or Gibson installed) never widens the page. #}
+       From 1200 px the items may shrink and wrap, so a wider fallback font never widens the page. #}
     <ul class="relative container-site flex gap-4 overflow-x-auto py-4 [scrollbar-width:none] md:grid md:grid-cols-3 md:gap-6 md:overflow-visible xl:flex xl:items-center xl:justify-center xl:gap-10 [&::-webkit-scrollbar]:hidden">
       {% for u in usps %}
         <li class="flex shrink-0 items-center gap-4 whitespace-nowrap md:whitespace-normal xl:min-w-0 xl:shrink {{ 'border-l border-accent-line pl-4 md:border-0 md:pl-0 xl:border-l xl:border-accent-line/50 xl:pl-10' if not loop.first }}">
