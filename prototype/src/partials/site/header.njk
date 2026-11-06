@@ -232,7 +232,7 @@
 {% endmacro %}
 
 {% macro uspStrip(usps) %}
-  <section aria-label="Ways to shop" class="border-y border-accent-line/25 bg-accent-subtle">
+  <section aria-label="Ways to shop" class="border-y border-accent-line/25 bg-accent-subtle lg:border-t-transparent">
     {# Below 768 px (Figma mobile "USP Section"): one row that scrolls sideways, 16 px padding and gaps, items on one line split by rules.
        From 1200 px the items may shrink and wrap, so a wider fallback font never widens the page. #}
     <ul class="relative container-site flex gap-4 overflow-x-auto py-4 [scrollbar-width:none] md:grid md:grid-cols-3 md:gap-6 md:overflow-visible xl:flex xl:items-center xl:justify-center xl:gap-10 [&::-webkit-scrollbar]:hidden">
