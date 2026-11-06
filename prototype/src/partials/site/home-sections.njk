@@ -7,8 +7,10 @@
   Desktop (from a 1200 px window, as walmart.com – ADR 0016): the Figma layout,
   with columns as fractions of the 1520 px design so everything scales down
   to 1152 px of content as one unit. Type stays at its design size. Below 1200 px there
-  is no design yet – rails drop to 2–3 columns and promos stack (ASSUMPTION
-  until the tablet and mobile designs arrive).
+  is no design yet: 1024–1199 px rails drop to 3 columns and promos stack;
+  below 1024 px product rows, categories and services scroll sideways with
+  the next item peeking in, as walmart.com on phones (06/11/2026).
+  ASSUMPTION until the tablet and mobile designs arrive.
 #}
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/field.njk" import fieldIcon %}
@@ -45,7 +47,7 @@
 {% macro realDeals(s) %}
   <section aria-labelledby="real-deals-title" class="flex flex-col gap-6 py-10" data-home-section="real-deals">
     {{ sectionTitle('real-deals-title', s.title, s.href) }}
-    <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3 xl:grid-cols-5 xl:gap-10">
+    <div class="rail [--rail-item:10rem] sm:[--rail-item:12.5rem] lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10 xl:grid-cols-5 xl:gap-10">
       {% for p in s.products %}{{ productItem(p) }}{% endfor %}
     </div>
   </section>
@@ -75,7 +77,7 @@
 {# 3. Shop by category – ten 80 px images with two-line labels. #}
 {% macro shopCategories(cats) %}
   <section aria-label="Shop by category" class="py-10" data-home-section="categories">
-    <ul class="grid grid-cols-5 gap-x-6 gap-y-8 lg:flex lg:items-start">
+    <ul class="rail [--rail-item:6.5rem] lg:flex lg:items-start lg:gap-x-6">
       {% for c in cats %}
         <li class="min-w-0 lg:flex-1">
           <a href="/design/listing.html" class="flex flex-col items-center gap-2 pb-2 text-center text-sm leading-5 font-medium whitespace-nowrap text-primary underline hover:no-underline">
@@ -94,9 +96,10 @@
 #}
 {% macro productsWithPromo(id, s, side) %}
   <section aria-labelledby="{{ id }}-title" class="grid gap-10 py-10 {{ 'xl:grid-cols-[896fr_584fr]' if side == 'end' else 'xl:grid-cols-[584fr_896fr]' }}" data-home-section="{{ id }}">
-    <div class="flex flex-col gap-6 {{ 'xl:order-last' if side == 'start' }}">
+    {# min-w-0: the product rail scrolls inside the column instead of widening it. #}
+    <div class="flex min-w-0 flex-col gap-6 {{ 'xl:order-last' if side == 'start' }}">
       {{ sectionTitle(id + '-title', s.title, s.href) }}
-      <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3 xl:gap-10">
+      <div class="rail [--rail-item:10rem] sm:[--rail-item:12.5rem] lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10 xl:gap-10">
         {% for p in s.products %}{{ productItem(p) }}{% endfor %}
       </div>
     </div>
@@ -107,7 +110,7 @@
 {# 6. Services – four cards. #}
 {% macro services(items) %}
   <section aria-label="Our services" class="pt-10 pb-20" data-home-section="services">
-    <ul class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    <ul class="rail [--rail-item:16rem] lg:grid lg:grid-cols-2 lg:gap-6 xl:grid-cols-4">
       {% for s in items %}
         {# The whole card is the link (a 362 × 341 target). #}
         <li>

@@ -1,0 +1,68 @@
+{#
+  Mobile search – below 1024 px the header shows a search pill that opens
+  this full-screen search, as walmart.com does on phones (06/11/2026): the
+  field across the top with Cancel, popular searches as chips, and
+  suggestions while typing (typed text regular, the rest bold; an arrow
+  copies a suggestion into the field). ASSUMPTION until the mobile design
+  arrives.
+
+  PROTOTYPE: suggestions come from the homepage products and the categories;
+  popular searches are placeholder terms. In production both come from the
+  search service (PS-GLB-02). Search results aren't built, so searching goes
+  to the listing draft.
+#}
+{% from "partials/site/ui-icon.njk" import uiIcon %}
+
+{% macro searchSheet(site, home) %}
+  {% set items = [] %}
+  {% for p in home.realDeals.products.concat(home.patio.products, home.trending.products) %}
+    {% set _ = items.push({ label: p.name, img: '/site/img/products/' ~ p.img ~ '.jpg', href: '/design/product.html' }) %}
+  {% endfor %}
+  {% for c in site.categories %}
+    {% set _ = items.push({ label: c | join(' '), href: '/design/listing.html' }) %}
+  {% endfor %}
+  <dialog id="site-search-sheet" x-data="initSearchSheet" x-ref="dialog" aria-label="Search"
+    class="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink"
+    @open-site-search.window="open" @close="onClose" data-suggestions="{{ items | dump }}" data-search-sheet>
+    <div class="flex h-full flex-col">
+      <form role="search" action="/design/listing.html" class="flex items-center gap-3 bg-accent px-4 py-3" @submit="onSubmit">
+        <label for="site-search-mobile" class="sr-only">Search everything at Selco online and in store</label>
+        <div class="focus-ring-within flex h-12 min-w-0 flex-1 items-center gap-1 rounded-full bg-bg py-1.5 pr-1.5 pl-5">
+          <input id="site-search-mobile" x-ref="input" name="q" type="search" role="combobox" autocomplete="off" enterkeyhint="search"
+            aria-autocomplete="list" aria-controls="site-search-options" aria-expanded="false" :aria-expanded="expanded" :aria-activedescendant="activeId"
+            placeholder="Search Selco" :value="query" @input="onInput" @keydown="onKeydown"
+            class="min-w-0 flex-1 self-stretch bg-transparent text-base text-primary placeholder:text-primary [&::-webkit-search-cancel-button]:hidden" />
+          <button type="button" class="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-primary" x-show="hasQuery" x-cloak @click="clear">{{ uiIcon('x', 20) }}<span class="sr-only">Clear search</span></button>
+          <button type="submit" class="btn btn-primary btn-s btn-icon-only shrink-0"><img src="/site/icons/search-white.svg" width="20" height="20" alt="" /><span class="sr-only">Search</span></button>
+        </div>
+        <button type="button" class="inline-flex min-h-(--size-target) shrink-0 items-center text-base font-medium text-primary underline hover:no-underline" @click="close">Cancel</button>
+      </form>
+
+      <div class="min-h-0 flex-1 overflow-y-auto">
+        <section aria-labelledby="popular-searches-title" class="px-4 py-4" x-show="noQuery">
+          <h2 id="popular-searches-title" class="text-base font-bold text-heading">Popular searches</h2>
+          <ul class="relative -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {% for term in ['Cement', 'Plasterboard', 'Timber', 'Sharp sand', 'Insulation', 'Paint'] %}
+              <li class="shrink-0"><a href="/design/listing.html?q={{ term | urlencode }}" class="inline-flex min-h-10 items-center rounded-full border border-primary px-4 text-sm font-medium text-primary hover:bg-brand-subtle">{{ term }}</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <ul id="site-search-options" role="listbox" aria-label="Search suggestions" class="px-4" x-show="expanded" x-cloak>
+          <template x-for="s in shown" :key="s.id">
+            <li role="option" :id="s.id" :aria-selected="s.selected" class="flex min-h-14 items-center gap-3 border-b border-rule" :class="s.rowClass">
+              <a :href="s.href" class="flex min-w-0 flex-1 items-center gap-3 py-2 text-base text-ink" tabindex="-1">
+                <img :src="s.img" width="40" height="40" alt="" class="size-10 shrink-0 object-contain" x-show="s.hasImg" />
+                <span class="flex size-10 shrink-0 items-center justify-center text-ink-subtle" x-show="s.noImg">{{ uiIcon('search', 18) }}</span>
+                <span class="line-clamp-2 min-w-0"><span class="font-bold" x-text="s.pre"></span><span x-text="s.hit"></span><span class="font-bold" x-text="s.post"></span></span>
+              </a>
+              <button type="button" class="inline-flex size-(--size-target) shrink-0 items-center justify-center rounded-md text-ink hover:bg-secondary" tabindex="-1" :data-label="s.label" @click="fill" :aria-label="s.fillLabel">{{ uiIcon('arrow-up-left', 20) }}</button>
+            </li>
+          </template>
+        </ul>
+        <p class="px-4 py-6 text-base text-ink-subtle" x-show="noMatches" x-cloak>No suggestions. Press Search to search for “<span x-text="query"></span>”.</p>
+        <p class="sr-only" role="status" x-text="status"></p>
+      </div>
+    </div>
+  </dialog>
+{% endmacro %}

@@ -55,6 +55,14 @@ document.addEventListener('alpine:init', () => {
       write(VAT_KEY, this.incVat ? 'inc' : 'ex');
     },
 
+    // Another switch (desktop bar or mobile menu) changed the mode.
+    onVatMode(event) {
+      const inc = event.detail.mode === 'inc';
+      if (inc === this.incVat) return;
+      this.incVat = inc;
+      this.knobClass = inc ? 'translate-x-4' : '';
+    },
+
     set(inc) {
       this.incVat = inc;
       this.knobClass = inc ? 'translate-x-4' : '';

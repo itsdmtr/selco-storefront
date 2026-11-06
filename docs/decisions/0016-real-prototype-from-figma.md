@@ -140,6 +140,28 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
     category pills do. `xl` is a design-system token, so drafts and gallery
     pages switch 80 px earlier too.
 
+16. **Phones and small tablets follow walmart.com** (06/11/2026), below
+    1024 px, until the mobile design arrives (ASSUMPTION):
+    - **Header:** one sticky row – menu, logo, search pill, basket (icon and
+      count on phones) – over a full-width location bar ("Where do you want
+      your items?", then postcode · branch). Utility links, Log In,
+      Branches and the VAT switch move into the menu. Categories become a
+      row of chips that scrolls sideways; its grid button opens the menu at
+      All Categories. The three ways-to-shop scroll sideways below 768 px.
+    - **Menu** (`mobile-menu.njk`): drawer from the left, Log in first,
+      grouped rows, All Categories as a second level with "Back to main
+      menu". No third level – the site data has no subcategories.
+    - **Search** (`search-sheet.njk`): full screen with Cancel, popular
+      searches (placeholder terms) and suggestions while typing (typed
+      text regular, the rest bold; an arrow copies one into the field).
+      Suggestions come from the homepage products and categories.
+    - **Postcode modal:** our own design, not Walmart's panel – on phones
+      it's full width and pinned to the top so the keyboard doesn't cover
+      it; smaller image, stacked buttons.
+    - **Homepage:** banners, product rows, categories and services scroll
+      sideways (`rail` utility), the next item peeking in; all banners the
+      same height. 1024–1199 px keeps the earlier fallback.
+
 ## Consequences and open points
 
 - **Fonts:** Inter isn't self-hosted yet (needs a dependency or font files);

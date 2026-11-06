@@ -2,6 +2,8 @@
 {% from "partials/site/header.njk" import siteHeader as finalHeader %}
 {% from "partials/site/footer.njk" import siteFooter %}
 {% from "partials/site/postcode-modal.njk" import postcodeModal %}
+{% from "partials/site/mobile-menu.njk" import mobileMenu %}
+{% from "partials/site/search-sheet.njk" import searchSheet %}
 {% from "partials/alert.njk" import toastRegion %}
 {% from "partials/add-sheet.njk" import addSheet %}
 {% from "partials/mini-basket.njk" import miniBasket %}
@@ -24,6 +26,7 @@
   </main>
   {% if siteHeader %}{{ siteFooter(home.footer) }}{% endif %}
   {{ postcodeModal(site.locationChoice, false) }}
+  {% if siteHeader %}{{ mobileMenu(site) }}{{ searchSheet(site, home) }}{% endif %}
   {{ addSheet() }}
   {# The mini basket's gallery copy names the gallery's two branches. #}
   <div data-loc-scope data-loc-postcode="{{ fixtures.location.deliveryPostcode }}" data-loc-branch="{{ fixtures.location.collectionBranch }}|{{ fixtures.location.deliveryBranch }}">{{ miniBasket(fixtures.basket) }}</div>

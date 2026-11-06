@@ -1,6 +1,7 @@
 // Behaviour of the listing design drafts (ADR 0013): tile → method sheet,
 // list view quick add, view toggle.
 import { expect, test, type Page } from '@playwright/test';
+import { closeMenu, vatSwitch } from './header';
 
 test.describe('listing grid uses the final product card (PR-NAV-02, PR-FUL-02)', () => {
   test.beforeEach(async ({ page }) => {
@@ -60,7 +61,8 @@ test.describe('listing grid uses the final product card (PR-NAV-02, PR-FUL-02)',
     const cement = card(page, 'Sample cement 25 kg');
     const lead = cement.locator('[data-price-status] .text-xl').filter({ visible: true });
     await expect(lead).toHaveText('£5.95');
-    await page.getByRole('switch', { name: 'VAT Setting: INC' }).click();
+    await (await vatSwitch(page)).click();
+    await closeMenu(page);
     await expect(lead).toHaveText('£7.14');
   });
 });

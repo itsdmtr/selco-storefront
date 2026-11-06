@@ -3,15 +3,36 @@
   homepage 11790:97 (desktop). Hyvä boundary: Magento_Theme::html/header.phtml
   plus header/notification, header/links, header/menu.
 
-  Desktop follows the Figma frame. Below 1200 px there is no design yet: search moves to its
-  own row (and below 1024 px the location pill too), and the category row
-  scrolls – ASSUMPTION until the mobile design arrives.
+  Desktop follows the Figma frame. 1024–1199 px: search moves to its own row
+  and the category row scrolls. Below 1024 px (phones, small tablets) the
+  header follows walmart.com on phones (06/11/2026): one sticky row – menu,
+  logo, search pill, basket – over a full-width location bar; the utility
+  links, Log In, Branches and the VAT switch move into the menu
+  (mobile-menu.njk); search opens full screen (search-sheet.njk); categories
+  become a row of chips. ASSUMPTION until the mobile design arrives.
 
   PRD / parity: PS-GLB-01/02/04 (header, search, account), PS-GLB-10 (VAT
   toggle), PR-LOC-02/03 (both contexts named, changeable), PR-CHK-01 (basket
   preview), PR-NAV-01 (categories).
 #}
+{% from "partials/site/ui-icon.njk" import uiIcon %}
 {% macro siteIcon(name, size, class = '') %}<img src="/site/icons/{{ name }}.svg" width="{{ size }}" height="{{ size }}" alt="" class="shrink-0 {{ class }}" />{% endmacro %}
+
+{#
+  VAT basis switch (parity PS-GLB-10). Name = "VAT Setting: INC", state on/off.
+  In the utility bar on desktop and in the mobile menu; both stay in step.
+#}
+{% macro vatSwitch(id = '') %}
+  {% set sfx = '-' ~ id if id else '' %}
+  <div class="flex items-center gap-1.5 font-medium" x-data="initVatToggle" @vat-mode.window="onVatMode">
+    <span id="vat-label{{ sfx }}">VAT Setting:</span>
+    <button type="button" role="switch" aria-checked="false" :aria-checked="incVat" aria-labelledby="vat-label{{ sfx }} vat-inc{{ sfx }}" class="inline-flex min-h-(--size-target-min) items-center gap-1 rounded-sm" @click="toggle" data-vat-toggle="{{ id }}">
+      <span aria-hidden="true">EX</span>
+      <span class="relative h-4 w-8 overflow-hidden rounded-full bg-brand-muted" aria-hidden="true"><span class="absolute top-0.5 left-0.5 size-3 rounded-full bg-primary transition-transform duration-(--duration-fast) ease-out" :class="knobClass"></span></span>
+      <span id="vat-inc{{ sfx }}">INC</span>
+    </button>
+  </div>
+{% endmacro %}
 
 {% macro announcement(a) %}
   <div role="region" aria-label="Announcement" class="focus-inverse relative bg-brand-deep text-on-brand-deep" x-data="initAnnouncement" data-announcement-id="trade-rewards-2026" x-show="open">
@@ -36,7 +57,8 @@
 {% endmacro %}
 
 {% macro utilityBar(u) %}
-  <div class="focus-inverse bg-primary text-xs text-on-primary">
+  {# Below 1024 px its links and the VAT switch are in the mobile menu. #}
+  <div class="focus-inverse hidden bg-primary text-xs text-on-primary lg:block">
     {# Full width at any screen size, like the main bar (not capped at 1600 px). #}
     <div class="container-fluid flex items-center justify-between gap-4 py-2">
       <ul class="hidden items-center gap-2 lg:flex" aria-label="Selco sites">
@@ -55,15 +77,7 @@
             <li aria-hidden="true" class="h-4 w-px bg-on-primary/20"></li>
           {% endfor %}
         </ul>
-        {# VAT basis switch (parity PS-GLB-10). Name = "VAT Setting: INC", state on/off. #}
-        <div class="flex items-center gap-1.5 font-medium" x-data="initVatToggle">
-          <span id="vat-label">VAT Setting:</span>
-          <button type="button" role="switch" aria-checked="false" :aria-checked="incVat" aria-labelledby="vat-label vat-inc" class="inline-flex min-h-(--size-target-min) items-center gap-1 rounded-sm" @click="toggle" data-vat-toggle>
-            <span aria-hidden="true">EX</span>
-            <span class="relative h-4 w-8 overflow-hidden rounded-full bg-brand-muted" aria-hidden="true"><span class="absolute top-0.5 left-0.5 size-3 rounded-full bg-primary transition-transform duration-(--duration-fast) ease-out" :class="knobClass"></span></span>
-            <span id="vat-inc">INC</span>
-          </button>
-        </div>
+        {{ vatSwitch() }}
       </div>
     </div>
   </div>
@@ -72,9 +86,10 @@
 {% macro mainBar(basketCount = 0, basketTotal = '£0.00') %}
   <div class="bg-accent">
     {# Full width at any screen size (not capped at 1600 px like the rest). #}
-    <div class="container-fluid flex flex-wrap items-center gap-x-4 gap-y-3 py-3 lg:gap-x-6 lg:py-4 xl:flex-nowrap">
+    <div class="container-fluid flex items-center gap-x-2 py-2 sm:gap-x-4 lg:flex-wrap lg:gap-x-6 lg:gap-y-3 lg:py-4 xl:flex-nowrap">
+      <button type="button" class="-ml-2 inline-flex size-(--size-target) shrink-0 items-center justify-center rounded-md text-primary lg:hidden" x-data="initMenuButton" @click="open" aria-haspopup="dialog" aria-controls="site-menu" data-menu-button>{{ uiIcon('menu', 28) }}<span class="sr-only">Menu</span></button>
       {# Logo PNG has built-in padding; the crop reproduces the Figma frame (193 × 56). #}
-      <a href="/site/index.html" class="relative block h-10 w-[138px] shrink-0 overflow-hidden lg:h-14 lg:w-[193px]">
+      <a href="/site/index.html" class="relative block h-7 w-24 shrink-0 overflow-hidden sm:h-10 sm:w-[138px] lg:h-14 lg:w-[193px]">
         <img src="/site/img/logo.png" width="1498" height="519" alt="Selco Builders Warehouse – home" class="absolute top-[-17.42%] left-[-4.61%] h-[131.06%] w-[109.66%] max-w-none" />
       </a>
 
@@ -84,7 +99,7 @@
         Opens the postcode modal (partials/site/postcode-modal.njk).
       #}
       <button type="button" x-data="initLocation" @location-change.window="onChange" @click="openChooser" aria-haspopup="dialog" aria-controls="postcode-modal"
-        class="focus-inverse order-last flex h-14 w-full min-w-0 items-center gap-3 rounded-full bg-primary py-2.5 pr-3.5 pl-2.5 text-left text-on-primary hover:bg-primary-hover lg:order-none lg:w-auto lg:shrink-0" data-location>
+        class="focus-inverse hidden h-14 min-w-0 shrink-0 items-center gap-3 rounded-full bg-primary py-2.5 pr-3.5 pl-2.5 text-left text-on-primary hover:bg-primary-hover lg:flex" data-location>
         <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-subtle">{{ siteIcon('package-on-light', 24) }}</span>
         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span class="text-sm font-bold">Where do you want your items?</span>
@@ -98,7 +113,13 @@
         {{ siteIcon('chevron-down-white', 24) }}
       </button>
 
-      <form role="search" action="#" class="order-last w-full xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
+      {# Below 1024 px: a pill that opens the full-screen search (search-sheet.njk). #}
+      <button type="button" class="focus-ring-within flex h-11 min-w-0 flex-1 items-center gap-1 rounded-full bg-bg py-1.5 pr-1.5 pl-3 text-left text-sm text-primary sm:text-base lg:hidden" x-data="initSearchButton" @click="open" aria-haspopup="dialog" aria-controls="site-search-sheet" data-search-button>
+        <span class="min-w-0 flex-1 truncate">Search Selco</span>
+        <span class="btn btn-primary btn-s btn-icon-only pointer-events-none shrink-0">{{ siteIcon('search-white', 20) }}</span>
+      </button>
+
+      <form role="search" action="#" class="order-last hidden w-full lg:block xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
         <label for="site-search" class="sr-only">Search everything at Selco online and in store</label>
         <div class="focus-ring-within flex h-14 items-center gap-2 rounded-full bg-bg py-2.5 pr-2.5 pl-6">
           <input id="site-search" name="q" type="search" autocomplete="off" placeholder="Search everything at Selco online and in store..." class="min-w-0 flex-1 self-stretch bg-transparent text-base text-primary placeholder:text-primary lg:text-sm" />
@@ -106,23 +127,54 @@
         </div>
       </form>
 
-      <nav aria-label="Account and basket" class="ml-auto flex items-center gap-3 sm:gap-6 xl:ml-0">
-        <a href="#branches" class="hidden w-16 flex-col items-center text-sm font-medium text-primary underline-offset-4 hover:underline sm:flex">{{ siteIcon('map-search', 32) }}<span>Branches</span></a>
-        <a href="#account" class="flex w-16 flex-col items-center text-sm font-medium text-primary underline-offset-4 hover:underline">{{ siteIcon('user-circle', 32) }}<span>Log In</span></a>
-        <span aria-hidden="true" class="h-10 w-px bg-accent-line"></span>
-        <button type="button" class="relative flex w-16 flex-col items-center text-sm font-medium text-primary underline-offset-4 hover:underline" x-data="initBasketButton" @click="open" aria-haspopup="dialog" data-basket-button>
+      <nav aria-label="Account and basket" class="flex shrink-0 items-center gap-3 sm:gap-6 lg:ml-auto xl:ml-0">
+        <a href="#branches" class="hidden w-16 flex-col items-center text-sm font-medium text-primary underline-offset-4 hover:underline lg:flex">{{ siteIcon('map-search', 32) }}<span>Branches</span></a>
+        <a href="#account" class="hidden w-16 flex-col items-center text-sm font-medium text-primary underline-offset-4 hover:underline lg:flex">{{ siteIcon('user-circle', 32) }}<span>Log In</span></a>
+        <span aria-hidden="true" class="hidden h-10 w-px bg-accent-line lg:block"></span>
+        {# Phones: the cart icon and count only (total in its name), as space is short. #}
+        <button type="button" class="relative flex size-(--size-target) flex-col items-center justify-center text-sm font-medium text-primary underline-offset-4 hover:underline sm:size-auto sm:w-16" x-data="initBasketButton" @click="open" aria-haspopup="dialog" data-basket-button>
           {{ siteIcon('shopping-cart', 32) }}
-          <span><span class="sr-only">Basket, {{ basketCount }} items, </span>{{ basketTotal }}</span>
-          <span aria-hidden="true" class="absolute -top-1 left-9 flex size-4 items-center justify-center rounded-full border-2 border-accent bg-primary text-2xs leading-none font-medium text-on-primary">{{ basketCount }}</span>
+          <span><span class="sr-only">Basket, {{ basketCount }} items, </span><span class="max-sm:sr-only">{{ basketTotal }}</span></span>
+          <span aria-hidden="true" class="absolute top-0 left-6 flex size-4 sm:-top-1 sm:left-9 items-center justify-center rounded-full border-2 border-accent bg-primary text-2xs leading-none font-medium text-on-primary">{{ basketCount }}</span>
         </button>
       </nav>
     </div>
   </div>
 {% endmacro %}
 
+{#
+  Phone location bar (below 1024 px) – full width under the main row, like
+  walmart.com's "Pickup or delivery?" bar. Same button and states as the
+  desktop pill; opens our postcode modal.
+#}
+{% macro locationBar() %}
+  <button type="button" x-data="initLocation" @location-change.window="onChange" @click="openChooser" aria-haspopup="dialog" aria-controls="postcode-modal"
+    class="focus-inverse flex min-h-11 w-full items-center gap-2.5 bg-primary px-4 py-1.5 text-left text-on-primary hover:bg-primary-hover lg:hidden" data-location-bar>
+    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-subtle">{{ siteIcon('package-on-light', 18) }}</span>
+    {# Unset: the question (as walmart.com's "Pickup or delivery?"); chosen: where to. #}
+    <span class="min-w-0 flex-1 truncate text-sm font-bold" x-show="unset">Where do you want your items?<span class="sr-only"> Not specified</span></span>
+    <span class="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-medium" x-show="chosen" x-cloak>
+      <span class="sr-only">Where do you want your items? </span>
+      <span class="flex shrink-0 items-center gap-1">{{ siteIcon('truck-delivery-white', 16) }}<span class="sr-only">Delivery to </span><span x-text="postcode"></span></span>
+      {{ siteIcon('point-filled', 12) }}
+      <span class="flex min-w-0 items-center gap-1">{{ siteIcon('building-warehouse-white', 16) }}<span class="sr-only">Collect from </span><span class="truncate" x-text="branch"></span></span>
+    </span>
+    {{ siteIcon('chevron-down-white', 20) }}
+  </button>
+{% endmacro %}
+
 {% macro categoryMenu(categories) %}
   <nav aria-label="Categories" class="relative border-b border-accent-line/25 bg-bg">
-    <div class="container-site flex items-center gap-6 py-3 lg:h-[71px] lg:py-0">
+    {# Below 1024 px: the grid button opens the menu at All Categories, then the categories as chips that scroll sideways (walmart.com on phones). #}
+    <div class="relative flex items-center gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden" data-category-chips>
+      <button type="button" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-primary/30 text-primary" x-data="initMenuButton" data-level="categories" @click="open" aria-haspopup="dialog" aria-controls="site-menu">{{ siteIcon('layout-grid', 20) }}<span class="sr-only">All Categories</span></button>
+      <ul class="flex shrink-0 gap-2">
+        {% for c in categories %}
+          <li class="shrink-0"><a href="/design/listing.html" class="inline-flex min-h-10 items-center rounded-full border border-primary/30 px-4 text-sm font-medium whitespace-nowrap text-primary hover:bg-brand-subtle">{{ c | join(' ') }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="container-site hidden items-center gap-6 lg:flex lg:h-[71px]">
       <div x-data="initDisclosure" @keydown.escape.window="close" class="shrink-0">
         <button type="button" class="flex min-h-(--size-target) items-center gap-2 text-sm font-medium text-primary" aria-expanded="false" :aria-expanded="open" aria-controls="all-categories" @click="toggle">
           {{ siteIcon('layout-grid', 24) }}<span class="flex items-center gap-1">All Categories{{ siteIcon('chevron-down', 16) }}</span>
@@ -134,8 +186,8 @@
           </ul>
         </div>
       </div>
-      <span aria-hidden="true" class="hidden h-10 w-px shrink-0 bg-primary/20 lg:block"></span>
-      <ul class="hidden min-w-0 flex-1 items-center justify-between gap-6 overflow-x-auto lg:flex">
+      <span aria-hidden="true" class="h-10 w-px shrink-0 bg-primary/20"></span>
+      <ul class="flex min-w-0 flex-1 items-center justify-between gap-6 overflow-x-auto">
         {% for c in categories %}
           <li class="shrink-0"><a href="/design/listing.html" class="block text-center text-sm leading-5 font-medium text-primary underline hover:no-underline">{{ c[0] }}<br />{{ c[1] }}</a></li>
         {% endfor %}
@@ -146,9 +198,10 @@
 
 {% macro uspStrip(usps) %}
   <section aria-label="Ways to shop" class="border-y border-accent-line/25 bg-accent-subtle">
-    <ul class="container-site grid gap-3 py-4 md:grid-cols-3 md:gap-6 xl:flex xl:items-center xl:justify-center xl:gap-10">
+    {# Below 768 px the three scroll sideways in one row. #}
+    <ul class="relative container-site flex snap-x snap-mandatory gap-6 overflow-x-auto py-3 [scrollbar-width:none] md:grid md:snap-none md:grid-cols-3 md:overflow-visible md:py-4 xl:flex xl:items-center xl:justify-center xl:gap-10 [&::-webkit-scrollbar]:hidden">
       {% for u in usps %}
-        <li class="flex items-center gap-4 {{ 'xl:border-l xl:border-accent-line/50 xl:pl-10' if not loop.first }}">
+        <li class="flex w-[80%] shrink-0 snap-start items-center gap-4 md:w-auto {{ 'xl:border-l xl:border-accent-line/50 xl:pl-10' if not loop.first }}">
           {{ siteIcon(u.icon, 32) }}
           <div class="text-sm leading-5 text-ink">
             <p class="font-bold">{{ u.title }}</p>
@@ -162,10 +215,12 @@
 
 {% macro siteHeader(site) %}
   {{ announcement(site.announcement) }}
-  <header id="site-header" tabindex="-1">
+  {# Sticky on phones (main row + location bar), as walmart.com. #}
+  <header id="site-header" tabindex="-1" class="sticky top-0 z-(--z-header) lg:static">
     {{ utilityBar(site.utility) }}
     {{ mainBar() }}
-    {{ categoryMenu(site.categories) }}
+    {{ locationBar() }}
   </header>
+  {{ categoryMenu(site.categories) }}
   {{ uspStrip(site.usps) }}
 {% endmacro %}

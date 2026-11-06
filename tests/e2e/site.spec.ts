@@ -1,7 +1,8 @@
 // Real prototype: homepage from Figma (header/banners 11790:97, full page 11698:12356).
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { closeMenu, location, vatSwitch } from './header';
 
 // The postcode modal opens on the first visit and makes the page behind it
 // inert. Other tests start as a returning visitor who skipped it.
@@ -11,8 +12,6 @@ test.beforeEach(async ({ page }, testInfo) => {
     if (!localStorage.getItem('selco-location')) localStorage.setItem('selco-location', 'skipped');
   });
 });
-
-const location = (page: Page) => page.locator('[data-location]');
 
 test.describe('homepage matches the Figma desktop frame (1600 px)', () => {
   test('section positions and banner sizes', async ({ page, browserName }) => {
@@ -115,7 +114,7 @@ test.describe('full-width layout: 12-col grid, 40 px margins, centred above 1600
     // Everything else centres at 1600 px.
     for (const sel of [
       '[aria-label="Announcement"] > div',
-      'nav[aria-label="Categories"] > div',
+      'nav[aria-label="Categories"] > div.container-site',
       'section[aria-label="Ways to shop"] > ul',
       'section[aria-label="Featured ranges"]',
       'main > .container-site',
@@ -355,7 +354,8 @@ test.describe('postcode modal (Figma 11811:7548)', () => {
     await page.getByRole('combobox', { name: 'Postcode' }).fill('a');
     await page.getByRole('option', { name: /GU1 1LA/ }).click();
     await page.getByRole('button', { name: 'Confirm' }).click();
-    await page.getByRole('switch', { name: 'VAT Setting: INC' }).click();
+    await (await vatSwitch(page)).click();
+    await closeMenu(page);
     await page
       .getByRole('region', { name: 'Announcement' })
       .getByRole('button', { name: 'Dismiss announcement' })
@@ -365,33 +365,26 @@ test.describe('postcode modal (Figma 11811:7548)', () => {
     await page.reload();
     await expect(modal).toBeHidden();
     await expect(location(page)).toContainText('Delivery to GU1 1LA');
-    await expect(page.getByRole('switch', { name: 'VAT Setting: INC' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    await expect(await vatSwitch(page)).toHaveAttribute('aria-checked', 'true');
+    await closeMenu(page);
     await expect(page.getByRole('region', { name: 'Announcement' })).toBeHidden();
 
     // Hard refresh (Cmd+Shift+R / Ctrl+Shift+R) requests the page with no-cache.
     await page.setExtraHTTPHeaders({ 'Cache-Control': 'no-cache', Pragma: 'no-cache' });
     await page.reload();
     await expect(modal).toBeVisible();
+    await page.getByRole('button', { name: 'Continue without postcode' }).click();
     await expect(location(page)).toContainText('Not specified');
-    await expect(page.getByRole('switch', { name: 'VAT Setting: INC' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
+    await expect(await vatSwitch(page)).toHaveAttribute('aria-checked', 'false');
+    await closeMenu(page);
     await expect(page.getByRole('region', { name: 'Announcement' })).toBeVisible();
 
     // The reset happens once: later visits keep new choices. (A new tab,
     // because WebKit keeps the extra headers once set.)
-    await page.getByRole('button', { name: 'Continue without postcode' }).click();
     const next = await page.context().newPage();
     await next.goto('/site/index.html');
     await expect(next.getByRole('dialog', { name: 'Enter your postcode' })).toBeHidden();
-    await expect(next.getByRole('switch', { name: 'VAT Setting: INC' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
+    await expect(await vatSwitch(next)).toHaveAttribute('aria-checked', 'false');
   });
 
   test('continue without postcode: stays "Not specified", not asked again, reopens from the header', async ({
@@ -416,16 +409,13 @@ test.describe('header behaviour', () => {
   });
 
   test('VAT switch toggles, says its state and is remembered (PS-GLB-10)', async ({ page }) => {
-    const vat = page.getByRole('switch', { name: 'VAT Setting: INC' });
+    const vat = await vatSwitch(page);
     await expect(vat).toHaveAttribute('aria-checked', 'false');
     await vat.click();
     await expect(vat).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('html')).toHaveAttribute('data-vat-mode', 'inc');
     await page.reload();
-    await expect(page.getByRole('switch', { name: 'VAT Setting: INC' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    await expect(await vatSwitch(page)).toHaveAttribute('aria-checked', 'true');
   });
 
   test('announcement can be dismissed and stays dismissed', async ({ page }) => {
@@ -447,7 +437,8 @@ test.describe('header behaviour', () => {
     await expect(page.getByRole('dialog', { name: 'Enter your postcode' })).toBeVisible();
   });
 
-  test('All Categories opens and closes with Escape', async ({ page }) => {
+  test('All Categories opens and closes with Escape', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones open the menu at All Categories instead (phone header tests)');
     const button = page.getByRole('button', { name: 'All Categories' });
     await button.click();
     await expect(button).toHaveAttribute('aria-expanded', 'true');

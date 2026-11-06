@@ -6,6 +6,8 @@
 {% from "partials/site/header.njk" import siteHeader %}
 {% from "partials/site/footer.njk" import siteFooter %}
 {% from "partials/site/postcode-modal.njk" import postcodeModal %}
+{% from "partials/site/mobile-menu.njk" import mobileMenu %}
+{% from "partials/site/search-sheet.njk" import searchSheet %}
 {% from "partials/mini-basket.njk" import miniBasket %}
 {% from "partials/alert.njk" import toastRegion %}
 {% block body %}
@@ -16,6 +18,8 @@
   {{ siteFooter(home.footer) }}
   {{ miniBasket(fixtures.basket) }}
   {{ postcodeModal(site.locationChoice) }}
+  {{ mobileMenu(site) }}
+  {{ searchSheet(site, home) }}
   {{ toastRegion() }}
   {# ?grid overlay (review aid): the Figma 12-column grid, from 1024 px. #}
   <div data-grid-overlay aria-hidden="true" class="pointer-events-none fixed inset-0 z-(--z-toast)">

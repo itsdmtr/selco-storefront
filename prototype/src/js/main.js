@@ -18,6 +18,7 @@ import './components/basket.js';
 import './components/site-header.js';
 import './components/carousel.js';
 import './components/location.js';
+import './components/mobile-header.js';
 
 window.Alpine = Alpine;
 Alpine.start();

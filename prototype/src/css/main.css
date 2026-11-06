@@ -147,6 +147,36 @@
   }
 }
 
+/* Rails – below 1024 px a row that scrolls sideways and runs to the screen
+   edge, so the next item peeks in (walmart.com on phones, 06/11/2026).
+   Item width: --rail-item. From 1024 px the element's own grid applies.
+   ASSUMPTION until the mobile design arrives. */
+@utility rail {
+  @variant max-lg {
+    /* Positioned, so absolutely positioned children (sr-only text) scroll
+       with the row instead of widening the page. */
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: calc(-1 * var(--ds-spacing-gutter));
+    padding-inline: var(--ds-spacing-gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--ds-spacing-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    & > * {
+      flex: 0 0 var(--rail-item, 10rem);
+      min-width: 0;
+      scroll-snap-align: start;
+    }
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
 /* VAT basis (PS-GLB-10): prices render both ways; the header's VAT switch
    sets <html data-vat-mode>. Ex. VAT leads by default, as designed. */
 [data-vat-mode='inc'] .vat-ex,
