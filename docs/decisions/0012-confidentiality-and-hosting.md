@@ -16,7 +16,7 @@ The RFP pack is confidential to invited bidders (RFP §15).
 - **Hosting (revised 06/11/2026):** the repo has one remote, the **private**
   GitHub repository `itsdmtr/selco-storefront`, and the static prototype is
   deployed to **Vercel** from it (Hobby plan, connected in the Vercel
-  dashboard; config in `vercel.json`). Pushes to `main` deploy production;
+  dashboard; Root Directory `prototype`, config in `prototype/vercel.json`). Pushes to `main` deploy production;
   other branches and pull requests deploy previews. CI (GitHub Actions) runs
   on push and pull request with read-only permissions and no secrets.
 - **Protection – accepted risk:** on the Hobby plan only preview deployments

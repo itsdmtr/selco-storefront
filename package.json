@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm tokens:build && pnpm --filter @selco/prototype dev",
-    "build": "pnpm tokens:build && pnpm --filter @selco/prototype build",
+    "build": "pnpm --filter @selco/prototype build",
     "preview": "pnpm --filter @selco/prototype preview",
     "tokens:build": "pnpm --filter @selco/design-system build",
     "tokens:check": "pnpm --filter @selco/design-system check",

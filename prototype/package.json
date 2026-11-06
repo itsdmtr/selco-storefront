@@ -6,7 +6,7 @@
   "description": "Layer A – Magento-free prototype using Hyvä's Tailwind and Alpine (CSP) conventions",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "pnpm --filter @selco/design-system build && vite build",
     "preview": "vite preview --port 4173 --strictPort"
   },
   "dependencies": {
