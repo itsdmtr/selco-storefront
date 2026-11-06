@@ -39,25 +39,46 @@ test('header as the Figma mobile design: menu, centred logo, account and basket;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 });
 
-test('the header scrolls with the page (not pinned)', async ({ page }) => {
-  await page.evaluate(() => window.scrollTo(0, 2000));
-  await expect(page.locator('[data-phone-bar]')).not.toBeInViewport();
+test('the header row scrolls away, slides back in on scroll up, and settles at the top', async ({
+  page,
+}) => {
+  const bar = page.locator('[data-phone-bar]');
+  const top = () => bar.evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  const scroll = async (y: number) => {
+    await page.evaluate((v) => window.scrollTo(0, v), y);
+    await page.waitForTimeout(80);
+  };
+  for (const y of [400, 800, 1200, 1600]) await scroll(y);
+  await expect(bar).not.toBeInViewport();
+  await scroll(1500); // scroll up
+  await expect(bar).toHaveAttribute('data-state', 'shown');
+  await expect.poll(top).toBe(0);
+  await scroll(1700); // down again
+  await expect(bar).toHaveAttribute('data-state', 'hidden');
+  await scroll(0);
+  await expect(bar).toHaveAttribute('data-state', 'static');
+  expect(await top()).toBeGreaterThan(0); // back in place under the announcement
 });
 
-test('menu: sign in first, categories as a second level, back and close', async ({ page }) => {
+test('menu (Figma 11831:4569): slides in from the left, ease-out; Escape slides it out', async ({
+  page,
+}) => {
   const menuButton = page.locator('[data-menu-button]');
   await menuButton.click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('link', { name: 'Log in or create account' })).toBeVisible();
-  await expect(menu.getByRole('switch', { name: 'VAT Setting: INC' })).toBeVisible();
-  await menu.getByRole('button', { name: 'All Categories' }).click();
-  const back = menu.getByRole('button', { name: 'Back to main menu' });
-  await expect(back).toBeFocused();
+  await expect(menu).toHaveCSS('transition-timing-function', /cubic-bezier\(0\.22, 1, 0\.36, 1\)/);
+  await expect(menu).toHaveAttribute('data-state', 'open');
+  await expect.poll(() => menu.evaluate((e) => Math.round(e.getBoundingClientRect().left))).toBe(0);
+  await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
+  await expect(menu.getByRole('link', { name: 'Log In' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Get a Trade Card' }).first()).toBeVisible();
+  await expect(menu.getByRole('heading', { name: 'Categories' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Timber & Joinery' })).toBeVisible();
-  await back.click();
-  await expect(menu.getByRole('button', { name: 'All Categories' })).toBeFocused();
+  await expect(menu.getByRole('switch', { name: 'VAT Setting: INC' })).toBeAttached();
+  await expect(menu.getByRole('link', { name: 'All Trade Services' })).toBeAttached();
   await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('data-state', 'closing');
   await expect(menu).toBeHidden();
   await expect(menuButton).toBeFocused();
 });

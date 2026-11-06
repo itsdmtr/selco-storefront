@@ -1,18 +1,34 @@
 // Phone header (below 1024 px), after walmart.com on phones. CSP-safe.
-//   initMenuButton   – opens the menu (data-level="categories" opens it there)
-//   initSiteMenu     – the menu drawer and its two levels
+//   initMenuButton   – opens the menu
+//   initSiteMenu     – the full-screen menu (slides in from the left)
+//   initPhoneBar     – header row: hides on scroll down, slides in on scroll up
 //   initSearchButton – opens the full-screen search
 //   initSearchSheet  – full-screen search: popular searches, suggestions
 const MAX_SUGGESTIONS = 8;
 
-/** Focus an element once x-show has revealed it (WebKit can lag a frame). */
-function focusWhenShown(find, tries = 15) {
-  const el = find();
-  if ((el && el.getClientRects().length > 0) || tries === 0) {
-    el?.focus();
+/** Run `done` once the element's transition ends (at once if it has none). */
+function afterTransition(el, done) {
+  const ms = Math.max(
+    ...getComputedStyle(el)
+      .transitionDuration.split(',')
+      .map((d) => parseFloat(d) * (d.trim().endsWith('ms') ? 1 : 1000)),
+  );
+  if (!ms) {
+    done();
     return;
   }
-  requestAnimationFrame(() => focusWhenShown(find, tries - 1));
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    el.removeEventListener('transitionend', onEnd);
+    done();
+  };
+  const onEnd = (event) => {
+    if (event.target === el) finish();
+  };
+  el.addEventListener('transitionend', onEnd);
+  setTimeout(finish, ms + 50); // in case transitionend doesn't fire
 }
 
 /** Split a label around the first match so the typed part can stay regular. */
@@ -32,52 +48,98 @@ document.addEventListener('alpine:init', () => {
 
   Alpine.data('initMenuButton', () => ({
     open() {
-      const level = this.$el.dataset.level || 'main';
-      window.dispatchEvent(
-        new CustomEvent('open-site-menu', { detail: { level, opener: this.$el } }),
-      );
+      window.dispatchEvent(new CustomEvent('open-site-menu', { detail: { opener: this.$el } }));
     },
   }));
 
+  // Mobile menu (Figma 11831:4569): slides in from the left and back out.
+  // The slide is CSS (.site-menu, ease-out); closing waits for it to finish.
   Alpine.data('initSiteMenu', () => ({
-    level: 'main',
-    isMain: true,
-    isCategories: false,
-
     open(event) {
       // Safari doesn't focus a clicked button, so remember it for onClose.
       this.opener = event.detail?.opener ?? null;
-      this.setLevel(event.detail?.level ?? 'main');
-      if (!this.$refs.dialog.open) this.$refs.dialog.showModal();
-      if (this.isCategories) focusWhenShown(() => this.$refs.back);
+      const dialog = this.$refs.dialog;
+      if (!dialog.open) dialog.showModal();
+      this.$refs.closeButton.focus();
+      // Two frames: the closed position is painted before the slide starts.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          dialog.dataset.state = 'open';
+        }),
+      );
     },
 
     close() {
-      this.$refs.dialog.close();
+      const dialog = this.$refs.dialog;
+      if (!dialog.open || dialog.dataset.state === 'closing') return;
+      dialog.dataset.state = 'closing';
+      afterTransition(dialog, () => dialog.close());
     },
 
-    onBackdropClick(event) {
-      if (event.target === this.$refs.dialog) this.close();
+    // Escape: slide out instead of closing at once.
+    onCancel(event) {
+      event.preventDefault();
+      this.close();
     },
 
     onClose() {
+      this.$refs.dialog.dataset.state = 'closed';
       this.opener?.focus();
     },
+  }));
 
-    setLevel(level) {
-      this.level = level;
-      this.isMain = level === 'main';
-      this.isCategories = level === 'categories';
+  // Phone header row: scrolls away with the page; scrolling up slides it
+  // back in from the top (.phone-bar, ease-out); at the top of the page it
+  // settles back into its place. Below 1024 px only.
+  Alpine.data('initPhoneBar', () => ({
+    init() {
+      this.bar = this.$root.querySelector('[data-phone-bar]');
+      this.lastY = window.scrollY;
+      this.phone = window.matchMedia('(max-width: 63.99rem)');
+      let queued = false;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            this.update();
+          });
+        },
+        { passive: true },
+      );
     },
 
-    showCategories() {
-      this.setLevel('categories');
-      focusWhenShown(() => this.$refs.back);
+    setState(state, instant = false) {
+      if (this.bar.dataset.state === state) return;
+      if (instant) this.bar.style.transition = 'none';
+      this.bar.dataset.state = state;
+      if (instant) {
+        void this.bar.offsetHeight; // apply without animating
+        this.bar.style.transition = '';
+      }
     },
 
-    showMain() {
-      this.setLevel('main');
-      focusWhenShown(() => this.$root.querySelector('[data-menu-categories]'));
+    update() {
+      const y = window.scrollY;
+      const dy = y - this.lastY;
+      this.lastY = y;
+      const top = this.$root.getBoundingClientRect().top + y; // slot's place on the page
+      const below = y > top + this.$root.offsetHeight; // the slot is off screen
+      if (!this.phone.matches || y <= top) {
+        this.setState('static', true);
+        return;
+      }
+      if (Math.abs(dy) < 4) return;
+      const state = this.bar.dataset.state;
+      if (dy > 0) {
+        if (state !== 'static') this.setState('hidden');
+        else if (below) this.setState('hidden', true);
+      } else if (state !== 'static' || below) {
+        if (state === 'static') this.setState('hidden', true);
+        this.setState('shown');
+      }
     },
   }));
 

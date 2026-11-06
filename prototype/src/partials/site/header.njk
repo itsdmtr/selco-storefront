@@ -22,13 +22,19 @@
   VAT basis switch (parity PS-GLB-10). Name = "VAT Setting: INC", state on/off.
   In the utility bar on desktop and in the mobile menu; both stay in step.
 #}
-{% macro vatSwitch(id = '') %}
+{#
+  size 's' (utility bar, 32 × 16) or 'l' (mobile menu, Figma 64 × 32 with a
+  24 px knob; the menu shows its own "VAT Settings" heading, so the label is
+  for screen readers). The knob moves by --vat-knob (js sets the class).
+#}
+{% macro vatSwitch(id = '', size = 's') %}
   {% set sfx = '-' ~ id if id else '' %}
-  <div class="flex items-center gap-1.5 font-medium" x-data="initVatToggle" @vat-mode.window="onVatMode">
-    <span id="vat-label{{ sfx }}">VAT Setting:</span>
-    <button type="button" role="switch" aria-checked="false" :aria-checked="incVat" aria-labelledby="vat-label{{ sfx }} vat-inc{{ sfx }}" class="inline-flex min-h-(--size-target-min) items-center gap-1 rounded-sm" @click="toggle" data-vat-toggle="{{ id }}">
+  {% set l = size == 'l' %}
+  <div class="flex items-center font-medium {{ 'gap-3 text-base leading-6 text-primary [--vat-knob:2rem]' if l else 'gap-1.5 [--vat-knob:1rem]' }}" x-data="initVatToggle" @vat-mode.window="onVatMode">
+    <span id="vat-label{{ sfx }}" class="{{ 'sr-only' if l }}">VAT Setting:</span>
+    <button type="button" role="switch" aria-checked="false" :aria-checked="incVat" aria-labelledby="vat-label{{ sfx }} vat-inc{{ sfx }}" class="inline-flex min-h-(--size-target-min) items-center rounded-sm {{ 'gap-3' if l else 'gap-1' }}" @click="toggle" data-vat-toggle="{{ id }}">
       <span aria-hidden="true">EX</span>
-      <span class="relative h-4 w-8 overflow-hidden rounded-full bg-brand-muted" aria-hidden="true"><span class="absolute top-0.5 left-0.5 size-3 rounded-full bg-primary transition-transform duration-(--duration-fast) ease-out" :class="knobClass"></span></span>
+      <span class="relative overflow-hidden rounded-full bg-brand-muted {{ 'h-8 w-16' if l else 'h-4 w-8' }}" aria-hidden="true"><span class="absolute rounded-full bg-primary transition-transform duration-(--duration-base) ease-out {{ 'top-1 left-1 size-6' if l else 'top-0.5 left-0.5 size-3' }}" :class="knobClass"></span></span>
       <span id="vat-inc{{ sfx }}">INC</span>
     </button>
   </div>
@@ -139,11 +145,15 @@
 {#
   Phone header row (below 1024 px) – Figma mobile 11824:12503: 80 px, 16 px
   padding; menu (left), Selco oval logo (centred, 81 × 48), account and
-  basket (right, 24 px apart). 32 px icons in 44 px targets. Not pinned –
-  it scrolls with the page (design decision, 06/11/2026).
+  basket (right, 24 px apart). 32 px icons in 44 px targets. It scrolls
+  away with the page; scrolling up slides it back in from the top, and it
+  settles back in place at the top of the page (design decision,
+  06/11/2026) – initPhoneBar in js/components/mobile-header.js.
 #}
 {% macro phoneBar(basketCount = 0, basketTotal = '£0.00') %}
-  <div class="relative flex h-20 items-center justify-between bg-accent px-4 lg:hidden" data-phone-bar>
+  {# The slot keeps the row's space; the row itself leaves it while it slides in on scroll up. #}
+  <div class="h-20 lg:hidden" x-data="initPhoneBar" data-phone-bar-slot>
+  <div class="phone-bar relative flex h-20 items-center justify-between bg-accent px-4" data-phone-bar data-state="static">
     <button type="button" class="-ml-1.5 inline-flex size-(--size-target) items-center justify-center rounded-md text-primary" x-data="initMenuButton" @click="open" aria-haspopup="dialog" aria-controls="site-menu" data-menu-button>{{ uiIcon('menu', 32) }}<span class="sr-only">Menu</span></button>
     {# Crop of the oval logo as placed in Figma (image 29). #}
     <a href="/site/index.html" class="absolute top-1/2 left-1/2 block h-12 w-[81px] -translate-x-1/2 -translate-y-1/2 overflow-hidden" data-phone-logo>
@@ -157,6 +167,7 @@
         <span aria-hidden="true" class="absolute top-0.5 left-[26px] flex size-4 items-center justify-center rounded-full border-2 border-accent bg-primary text-2xs leading-none font-medium text-on-primary">{{ basketCount }}</span>
       </button>
     </nav>
+  </div>
   </div>
 {% endmacro %}
 

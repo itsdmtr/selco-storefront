@@ -1,75 +1,63 @@
 {#
-  Mobile menu – below 1024 px, opened from the header's menu button and the
-  category row's grid button. No design yet: follows walmart.com on phones
-  (06/11/2026) – a drawer from the left with sign in first, grouped rows, and
-  categories as a second level that replaces the first ("Back to main menu").
-  ASSUMPTION until the mobile design arrives. The site data has no
-  subcategories, so categories link straight to the listing (no third level).
+  Mobile menu – below 1024 px, from the header's menu button. Figma
+  1.1_Homepage - Menu - Mobile 11831:4569: full screen; logo and a round
+  close button; Log In and Get a Trade Card; Categories (56 px image, label,
+  chevron); VAT Settings with the large switch; Services.
 
-  Holds what the desktop header shows but the phone header has no room for:
-  Log In, Branches, the trade links, the VAT switch and the Selco sites.
+  Slides in from the left and back out (ease-out, --duration-slow; none with
+  reduced motion) – js/components/mobile-header.js.
+
+  PROTOTYPE: categories link to the listing draft (no subcategories in the
+  data yet, though the design shows chevrons); service links are anchors.
 #}
 {% from "partials/site/ui-icon.njk" import uiIcon %}
 {% from "partials/button.njk" import buttonClasses %}
-{% from "partials/site/header.njk" import siteIcon, vatSwitch %}
+{% from "partials/site/header.njk" import vatSwitch %}
 
-{% macro menuRow(href, label, icon = null) %}
-  <li><a href="{{ href }}" class="flex min-h-12 items-center gap-3 text-base text-ink underline-offset-4 hover:underline">{% if icon %}{{ siteIcon(icon, 24) }}{% endif %}<span>{{ label }}</span></a></li>
-{% endmacro %}
-
-{% macro mobileMenu(site) %}
-  <dialog id="site-menu" x-data="initSiteMenu" x-ref="dialog" aria-label="Menu"
-    class="m-0 h-dvh max-h-none w-[320px] max-w-[85vw] bg-bg p-0 text-ink shadow-modal backdrop:bg-scrim"
-    @click="onBackdropClick" @close="onClose" @open-site-menu.window="open" data-site-menu>
+{% macro mobileMenu(site, home) %}
+  <dialog id="site-menu" x-data="initSiteMenu" x-ref="dialog" aria-label="Menu" data-state="closed"
+    class="site-menu m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink-strong backdrop:bg-scrim"
+    @cancel="onCancel" @close="onClose" @open-site-menu.window="open" data-site-menu>
     <div class="flex h-full flex-col">
-      {# Level 1 – main menu #}
-      <div class="flex min-h-0 flex-1 flex-col" x-show="isMain" data-menu-level="main">
-        <div class="flex items-center justify-between gap-3 px-4 pt-4">
-          <a href="/site/index.html" class="relative block h-8 w-[110px] shrink-0 overflow-hidden">
-            <img src="/site/img/logo.png" width="1498" height="519" alt="Selco Builders Warehouse – home" class="absolute top-[-17.42%] left-[-4.61%] h-[131.06%] w-[109.66%] max-w-none" />
-          </a>
-          <button type="button" class="inline-flex size-(--size-target) items-center justify-center rounded-md text-ink hover:bg-secondary" @click="close">{{ uiIcon('x') }}<span class="sr-only">Close menu</span></button>
-        </div>
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
-          <a href="#account" class="mt-4 w-full {{ buttonClasses('primary', true, 'l') | trim }}">Log in or create account</a>
-          <nav aria-label="Menu" class="mt-2 divide-y divide-rule">
-            <ul class="py-2">
-              <li>
-                <button type="button" class="flex min-h-12 w-full items-center gap-3 text-left text-base font-medium text-ink" @click="showCategories" aria-controls="site-menu-categories" data-menu-categories>
-                  {{ siteIcon('layout-grid', 24) }}<span class="flex-1">All Categories</span>{{ uiIcon('chevron-right', 20) }}
-                </button>
-              </li>
-            </ul>
-            <ul class="py-2">
-              {{ menuRow('#branches', 'Branches', 'map-search') }}
-              {% for l in site.utility.right %}{{ menuRow(l.href, l.label) }}{% endfor %}
-            </ul>
-            <div class="flex min-h-12 items-center py-2 text-base">{{ vatSwitch('menu') }}</div>
-            <ul class="py-2" aria-label="Selco sites">
-              {% for l in site.utility.left %}
-                {% if l.current %}<li><a href="/site/index.html" aria-current="page" class="flex min-h-12 items-center text-base font-medium text-ink">{{ l.label }}</a></li>
-                {% else %}{{ menuRow(l.href, l.label) }}{% endif %}
-              {% endfor %}
-            </ul>
-          </nav>
-        </div>
+      <div class="flex items-center justify-between p-4">
+        {# The cut-out oval from the design (Figma "Intersect"), no yellow behind it. #}
+        <a href="/site/index.html" class="block">
+          <img src="/site/img/logo-oval-cutout.png" width="81" height="48" alt="Selco Builders Warehouse – home" />
+        </a>
+        <button type="button" x-ref="closeButton" class="{{ buttonClasses('primary', false, 'xl', 'only') | trim }}" @click="close">{{ uiIcon('x', 24) }}<span class="sr-only">Close menu</span></button>
       </div>
 
-      {# Level 2 – categories #}
-      <div id="site-menu-categories" class="flex min-h-0 flex-1 flex-col" x-show="isCategories" x-cloak data-menu-level="categories">
-        <div class="px-4 pt-4">
-          <button type="button" x-ref="back" class="flex min-h-12 w-full items-center gap-2 border-b border-rule text-left text-base text-ink" @click="showMain">{{ uiIcon('chevron-left', 20) }}Back to main menu</button>
+      <nav aria-label="Menu" class="min-h-0 flex-1 overflow-y-auto border-t border-rule px-4 py-6">
+        <div class="flex flex-col gap-4 border-b border-rule pb-6">
+          <a href="#account" class="{{ buttonClasses('primary', true, 'xl') | trim }}">Log In</a>
+          <a href="#trade-card" class="{{ buttonClasses('tertiary', true, 'xl') | trim }}">Get a Trade Card</a>
         </div>
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
-          <div class="flex items-center justify-between gap-3 border-b border-rule py-4">
-            <h2 class="text-lg font-bold text-heading">All Categories</h2>
-            <a href="/design/listing.html" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink underline hover:no-underline">See all</a>
-          </div>
-          <ul class="divide-y divide-rule">
-            {% for c in site.categories %}{{ menuRow('/design/listing.html', c | join(' ')) }}{% endfor %}
-          </ul>
+
+        <h2 class="pt-6 pb-4 font-display text-display-sm font-bold text-ink-strong">Categories</h2>
+        <ul class="border-b border-rule pb-4">
+          {% for c in home.shopCategories %}
+            <li class="{{ 'border-b border-rule' if not loop.last }}">
+              <a href="/design/listing.html" class="group flex items-center gap-3 py-2 text-sm leading-5 font-medium text-primary">
+                <img src="/site/img/categories/{{ c.img }}.png" width="80" height="80" alt="" loading="lazy" class="size-14 shrink-0" />
+                <span class="flex-1 underline group-hover:no-underline">{{ c.label | join(' ') }}</span>
+                {{ uiIcon('chevron-right', 20, 'text-ink-subtle') }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="flex items-center justify-between gap-2 border-b border-rule py-6">
+          <h2 class="font-display text-display-sm font-bold text-ink-strong" aria-hidden="true">VAT Settings</h2>
+          {{ vatSwitch('menu', 'l') }}
         </div>
-      </div>
+
+        <h2 class="pt-6 pb-4 font-display text-display-sm font-bold text-ink-strong">Services</h2>
+        <ul class="flex flex-col gap-2">
+          {% for s in [['Get a Trade Card', '#trade-card'], ['Trade Account Explained', '#trade-accounts'], ['Click & Collect', '#click-collect'], ['Click & Deliver', '#click-deliver'], ['Dial & Deliver', '#dial-deliver'], ['All Trade Services', '#trade-services']] %}
+            <li><a href="{{ s[1] }}" class="inline-flex min-h-7 items-center pb-2 text-sm leading-5 font-medium text-primary underline hover:no-underline">{{ s[0] }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
     </div>
   </dialog>
 {% endmacro %}

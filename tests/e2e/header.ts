@@ -14,10 +14,20 @@ export async function openMenuIfPhone(page: Page) {
   if (!open) await button.click();
 }
 
-/** Closes the phone menu if it's open. */
+/** Closes the phone menu if it's open, and waits for it to slide out. */
 export async function closeMenu(page: Page) {
-  const open = await page.locator('#site-menu').evaluate((d) => (d as HTMLDialogElement).open);
-  if (open) await page.keyboard.press('Escape');
+  const menu = page.locator('#site-menu');
+  const open = await menu.evaluate((d) => (d as HTMLDialogElement).open);
+  if (!open) return;
+  await page.keyboard.press('Escape');
+  await menu.evaluate(
+    (d) =>
+      new Promise<void>((resolve) => {
+        const check = () =>
+          (d as HTMLDialogElement).open ? requestAnimationFrame(check) : resolve();
+        check();
+      }),
+  );
 }
 
 /** The VAT switch – in the menu on phones, which this opens first. */

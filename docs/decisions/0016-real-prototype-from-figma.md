@@ -144,8 +144,9 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
     1024 px (06/11/2026; replaces the walmart.com-based version):
     - **Header:** announcement lead only; an 80 px row – menu, Selco oval
       logo centred, account and basket; a 56 px search pill; a two-line
-      56 px location bar. Nothing is pinned – the header scrolls with the
-      page (design decision, 06/11/2026). No
+      56 px location bar. The header row scrolls away with the page;
+      scrolling up slides it back in from the top, and it settles into its
+      place at the top of the page (design decision, 06/11/2026). No
       category row – categories are in the menu. The ways-to-shop strip
       scrolls sideways, items split by rules.
     - **Sections:** banners and offers 320 × 420, product cards 272 px,
@@ -161,8 +162,14 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
       results are the design's placeholder rows; any of them sets GU1 1LA
       and returns to the sheet, ready to confirm. From 640 px the modal
       keeps its suggestion list.
-    - **Kept from before** (no mobile design for them): the menu drawer
-      (walmart.com) and the full-screen product search. Trade card promo and footer as before; Trustpilot and
+    - **Menu** (Figma 11831:4569): full screen – logo and round close
+      button; Log In and Get a Trade Card; Categories (image, label,
+      chevron; to the listing, no subcategories yet); VAT Settings with the
+      large switch; Services. Slides in from the left and back out.
+    - **Motion:** always ease-out (`--ease-out`), `--duration-slow`
+      (0.32 s); none with reduced motion.
+    - **Kept from before** (no mobile design for it): the full-screen
+      product search. Trade card promo and footer as before; Trustpilot and
       social centred when the footer stacks (below 1200 px).
 
 ## Consequences and open points

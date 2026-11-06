@@ -26,7 +26,7 @@
   </main>
   {% if siteHeader %}{{ siteFooter(home.footer) }}{% endif %}
   {{ postcodeModal(site.locationChoice, false) }}
-  {% if siteHeader %}{{ mobileMenu(site) }}{{ searchSheet(site, home) }}{% endif %}
+  {% if siteHeader %}{{ mobileMenu(site, home) }}{{ searchSheet(site, home) }}{% endif %}
   {{ addSheet() }}
   {# The mini basket's gallery copy names the gallery's two branches. #}
   <div data-loc-scope data-loc-postcode="{{ fixtures.location.deliveryPostcode }}" data-loc-branch="{{ fixtures.location.collectionBranch }}|{{ fixtures.location.deliveryBranch }}">{{ miniBasket(fixtures.basket) }}</div>

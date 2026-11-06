@@ -60,12 +60,12 @@ document.addEventListener('alpine:init', () => {
       const inc = event.detail.mode === 'inc';
       if (inc === this.incVat) return;
       this.incVat = inc;
-      this.knobClass = inc ? 'translate-x-4' : '';
+      this.knobClass = inc ? 'translate-x-(--vat-knob)' : '';
     },
 
     set(inc) {
       this.incVat = inc;
-      this.knobClass = inc ? 'translate-x-4' : '';
+      this.knobClass = inc ? 'translate-x-(--vat-knob)' : '';
       document.documentElement.dataset.vatMode = inc ? 'inc' : 'ex';
       window.dispatchEvent(new CustomEvent('vat-mode', { detail: { mode: inc ? 'inc' : 'ex' } }));
     },
