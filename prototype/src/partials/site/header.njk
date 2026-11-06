@@ -97,7 +97,7 @@
     <div class="container-fluid flex flex-wrap items-center gap-x-6 gap-y-3 py-4 xl:flex-nowrap">
       {# Logo PNG has built-in padding; the crop reproduces the Figma frame (193 × 56). #}
       <a href="/site/index.html" class="relative block h-14 w-[193px] shrink-0 overflow-hidden">
-        <img src="/site/img/logo.png" width="1498" height="519" alt="Selco Builders Warehouse – home" class="absolute top-[-17.42%] left-[-4.61%] h-[131.06%] w-[109.66%] max-w-none" />
+        <img src="/site/img/logo.png" width="640" height="221" alt="Selco Builders Warehouse – home" class="absolute top-[-17.42%] left-[-4.61%] h-[131.06%] w-[109.66%] max-w-none" />
       </a>
 
       {#
@@ -157,7 +157,7 @@
     <button type="button" class="-ml-1.5 inline-flex size-(--size-target) items-center justify-center rounded-md text-primary" x-data="initMenuButton" @click="open" aria-haspopup="dialog" aria-controls="site-menu" data-menu-button>{{ uiIcon('menu', 32) }}<span class="sr-only">Menu</span></button>
     {# Crop of the oval logo as placed in Figma (image 29). #}
     <a href="/site/index.html" class="absolute top-1/2 left-1/2 block h-12 w-[81px] -translate-x-1/2 -translate-y-1/2 overflow-hidden" data-phone-logo>
-      <img src="/site/img/logo-oval.png" width="800" height="400" alt="Selco Builders Warehouse – home" class="absolute top-[-86.54%] left-[-112.62%] h-[274.29%] w-[325.23%] max-w-none" />
+      <img src="/site/img/logo-oval.png" width="528" height="264" alt="Selco Builders Warehouse – home" class="absolute top-[-86.54%] left-[-112.62%] h-[274.29%] w-[325.23%] max-w-none" />
     </a>
     <nav aria-label="Account and basket" class="-mr-1.5 flex items-center gap-3">
       <a href="#account" class="inline-flex size-(--size-target) items-center justify-center rounded-md">{{ siteIcon('user-circle', 32) }}<span class="sr-only">Log In</span></a>
@@ -233,10 +233,11 @@
 
 {% macro uspStrip(usps) %}
   <section aria-label="Ways to shop" class="border-y border-accent-line/25 bg-accent-subtle">
-    {# Below 768 px (Figma mobile "USP Section"): one row that scrolls sideways, 16 px padding and gaps, items on one line split by rules. #}
+    {# Below 768 px (Figma mobile "USP Section"): one row that scrolls sideways, 16 px padding and gaps, items on one line split by rules.
+       From 1200 px the items may shrink and wrap, so a wider fallback font (no Inter or Gibson installed) never widens the page. #}
     <ul class="relative container-site flex gap-4 overflow-x-auto py-4 [scrollbar-width:none] md:grid md:grid-cols-3 md:gap-6 md:overflow-visible xl:flex xl:items-center xl:justify-center xl:gap-10 [&::-webkit-scrollbar]:hidden">
       {% for u in usps %}
-        <li class="flex shrink-0 items-center gap-4 whitespace-nowrap md:whitespace-normal {{ 'border-l border-accent-line pl-4 md:border-0 md:pl-0 xl:border-l xl:border-accent-line/50 xl:pl-10' if not loop.first }}">
+        <li class="flex shrink-0 items-center gap-4 whitespace-nowrap md:whitespace-normal xl:min-w-0 xl:shrink {{ 'border-l border-accent-line pl-4 md:border-0 md:pl-0 xl:border-l xl:border-accent-line/50 xl:pl-10' if not loop.first }}">
           {{ siteIcon(u.icon, 32) }}
           <div class="text-sm leading-5 text-ink">
             <p class="font-bold">{{ u.title }}</p>

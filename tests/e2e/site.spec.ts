@@ -167,10 +167,20 @@ test.describe('homepage sections below the banners (Figma 11698:12356)', () => {
     expect(await box('[data-home-section="patio"] [data-promo]')).toEqual([2830, 976, 584, 698]);
     expect(await box('[data-home-section="trending"] [data-promo]')).toEqual([3609, 40, 584, 698]);
     expect(await box('[data-home-section="services"] li')).toEqual([4388, 40, 362, 341]);
-    expect(await box('[data-trade-card]')).toEqual([4809, 0, 1600, 432]);
+    // The trade card's height follows its copy, which wraps differently with
+    // each system's fallback font (Inter and Gibson aren't installed): 432 px
+    // with the design's fonts, never less. The footer starts right below it.
+    const trade = await box('[data-trade-card]');
+    expect(trade.slice(0, 3)).toEqual([4809, 0, 1600]);
+    expect(trade[3]).toBeGreaterThanOrEqual(432);
     const footer = await box('[data-site-footer]');
-    expect(footer.slice(0, 3)).toEqual([5241, 0, 1600]);
-    expect(await box('[data-site-footer] > div:first-child')).toEqual([5241, 0, 504, footer[3]]);
+    expect(footer.slice(0, 3)).toEqual([trade[0] + trade[3], 0, 1600]);
+    expect(await box('[data-site-footer] > div:first-child')).toEqual([
+      footer[0],
+      0,
+      504,
+      footer[3],
+    ]);
   });
 
   // Like walmart.com at 1200 px: the desktop layout holds down to a 1200 px

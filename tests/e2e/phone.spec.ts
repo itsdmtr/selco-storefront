@@ -238,12 +238,13 @@ test('banners, offers, products, categories and services scroll sideways at the 
       return [
         getComputedStyle(h).fontSize,
         Math.round(h.getBoundingClientRect().top - top),
-        Math.round(p.getBoundingClientRect().top - top),
+        // Copy 16 px below the title, however many lines the title takes.
+        Math.round(p.getBoundingClientRect().top - h.getBoundingClientRect().bottom),
         Math.round(btn.height),
       ].join(' ');
     }),
   );
-  expect(new Set(banners)).toEqual(new Set(['32px 24 112 40']));
+  expect(new Set(banners)).toEqual(new Set(['32px 24 16 40']));
   expect(await size('[data-offer]')).toEqual([320, 420]);
   expect((await size('[data-home-section="real-deals"] [data-product-item]'))[0]).toBe(272);
   expect((await size('[data-home-section="categories"] li'))[0]).toBe(130);
