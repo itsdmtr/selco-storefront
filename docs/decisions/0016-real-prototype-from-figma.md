@@ -140,27 +140,25 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
     category pills do. `xl` is a design-system token, so drafts and gallery
     pages switch 80 px earlier too.
 
-16. **Phones and small tablets follow walmart.com** (06/11/2026), below
-    1024 px, until the mobile design arrives (ASSUMPTION):
-    - **Header:** one sticky row – menu, logo, search pill, basket (icon and
-      count on phones) – over a full-width location bar ("Where do you want
-      your items?", then postcode · branch). Utility links, Log In,
-      Branches and the VAT switch move into the menu. Categories become a
-      row of chips that scrolls sideways; its grid button opens the menu at
-      All Categories. The three ways-to-shop scroll sideways below 768 px.
-    - **Menu** (`mobile-menu.njk`): drawer from the left, Log in first,
-      grouped rows, All Categories as a second level with "Back to main
-      menu". No third level – the site data has no subcategories.
-    - **Search** (`search-sheet.njk`): full screen with Cancel, popular
-      searches (placeholder terms) and suggestions while typing (typed
-      text regular, the rest bold; an arrow copies one into the field).
-      Suggestions come from the homepage products and categories.
-    - **Postcode modal:** our own design, not Walmart's panel – on phones
-      it's full width and pinned to the top so the keyboard doesn't cover
-      it; smaller image, stacked buttons.
-    - **Homepage:** banners, product rows, categories and services scroll
-      sideways (`rail` utility), the next item peeking in; all banners the
-      same height. 1024–1199 px keeps the earlier fallback.
+16. **Phones follow the Figma mobile homepage** 11824:10790 (402 px), below
+    1024 px (06/11/2026; replaces the walmart.com-based version):
+    - **Header:** announcement lead only; an 80 px row – menu, Selco oval
+      logo centred, account and basket – that stays at the top while
+      scrolling (behaviour from walmart.com; the search and location below
+      scroll away, as all three together would take a quarter of a phone
+      screen); a 56 px search pill; a two-line 56 px location bar. No
+      category row – categories are in the menu. The ways-to-shop strip
+      scrolls sideways, items split by rules.
+    - **Sections:** banners and offers 320 × 420, product cards 272 px,
+      categories 130 px, services 256 × 365 – each a row that scrolls
+      sideways, 24 px apart (40 px in Patio and Trending); promo cards
+      420 px tall; 24 px padding and the M button on banners and promos;
+      products before the promo in Trending Tools; no "View all" or offer
+      arrows.
+    - **Kept from before** (no mobile design for them): the menu drawer
+      (walmart.com), full-screen search, and the postcode modal pinned to
+      the top. Trade card promo and footer as before; Trustpilot and
+      social centred when the footer stacks (below 1200 px).
 
 ## Consequences and open points
 

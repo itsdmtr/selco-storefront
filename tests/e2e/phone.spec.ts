@@ -11,35 +11,42 @@ test.beforeEach(async ({ page, isMobile }) => {
   await page.goto('/site/index.html');
 });
 
-test('one header row – menu, logo, search, basket – over the location bar; no sideways scroll', async ({
+test('header as the Figma mobile design: menu, centred logo, account and basket; search and location below', async ({
   page,
 }) => {
-  const mid = async (sel: string) => {
-    const b = (await page.locator(sel).filter({ visible: true }).first().boundingBox())!;
-    return Math.round(b.y + b.height / 2);
-  };
-  const row = await mid('[data-menu-button]');
+  const box = async (sel: string) =>
+    (await page.locator(sel).filter({ visible: true }).first().boundingBox())!;
+  const mid = (b: { y: number; height: number }) => Math.round(b.y + b.height / 2);
+  const bar = await box('[data-phone-bar]');
+  expect(Math.round(bar.height)).toBe(80);
+  const width = page.viewportSize()!.width;
   for (const sel of [
-    'header a[href="/site/index.html"]',
-    '[data-search-button]',
+    '[data-menu-button]',
+    '[data-phone-logo]',
+    'a[href="#account"]',
     '[data-basket-button]',
   ])
-    expect(Math.abs((await mid(sel)) - row), sel).toBeLessThan(4);
-  const bar = (await page.locator('[data-location-bar]').boundingBox())!;
-  expect(bar.y).toBeGreaterThan(row);
-  await expect(page.locator('form[role="search"]').first()).toBeHidden();
-  const width = page.viewportSize()!.width;
+    expect(Math.abs(mid(await box(sel)) - mid(bar)), sel).toBeLessThan(4);
+  const logo = await box('[data-phone-logo]');
+  expect(Math.abs(logo.x + logo.width / 2 - width / 2)).toBeLessThan(2);
+  const search = await box('[data-search-button]');
+  expect(Math.round(search.height)).toBe(56);
+  expect(search.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  const loc = await box('[data-location-bar]');
+  expect(Math.round(loc.height)).toBe(56);
+  expect(loc.y).toBeGreaterThan(search.y);
+  await expect(page.locator('nav[aria-label="Categories"]')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 });
 
-test('the header stays at the top while scrolling', async ({ page }) => {
+test('the header row stays at the top while scrolling', async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 2000));
   await expect
     .poll(() =>
-      page.evaluate(() => document.getElementById('site-header')!.getBoundingClientRect().top),
+      page.evaluate(() => document.querySelector('[data-phone-bar]')!.getBoundingClientRect().top),
     )
     .toBe(0);
-  await expect(page.locator('[data-location-bar]')).toBeInViewport();
+  await expect(page.locator('[data-menu-button]')).toBeInViewport();
 });
 
 test('menu: sign in first, categories as a second level, back and close', async ({ page }) => {
@@ -58,17 +65,6 @@ test('menu: sign in first, categories as a second level, back and close', async 
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(menuButton).toBeFocused();
-});
-
-test('the category row scrolls sideways and its grid button opens All Categories', async ({
-  page,
-}) => {
-  const chips = page.locator('[data-category-chips]');
-  expect(await chips.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
-  await chips.getByRole('button', { name: 'All Categories' }).click();
-  await expect(
-    page.getByRole('dialog', { name: 'Menu' }).getByRole('button', { name: 'Back to main menu' }),
-  ).toBeFocused();
 });
 
 test('search opens full screen with suggestions; the arrow fills the field; Cancel closes', async ({
@@ -111,20 +107,46 @@ test('the postcode modal opens from the location bar, full width at the top of t
   await expect(location(page)).toContainText('Collect from Selco Guildford');
 });
 
-test('banners and product rows scroll sideways, with the next item peeking in', async ({
+test('banners, offers, products, categories and services scroll sideways at the design sizes', async ({
   page,
 }) => {
   for (const sel of [
     'section[aria-label="Featured ranges"] .rail',
     '[data-home-section="real-deals"] .rail',
+    '#offers-track',
+    '[data-home-section="categories"] .rail',
+    '[data-home-section="services"] .rail',
   ]) {
     const rail = page.locator(sel);
     expect(await rail.evaluate((e) => e.scrollWidth > e.clientWidth), sel).toBe(true);
   }
   const width = page.viewportSize()!.width;
   const cards = page.locator('[data-home-section="real-deals"] [data-product-item]');
+  const first = (await cards.nth(0).boundingBox())!;
   const second = (await cards.nth(1).boundingBox())!;
-  const third = (await cards.nth(2).boundingBox())!;
-  expect(second.x + second.width).toBeLessThan(width);
-  expect(third.x).toBeLessThan(width); // peeks in
+  expect(first.x + first.width).toBeLessThan(width);
+  expect(second.x).toBeLessThan(width); // peeks in
+  // Figma mobile 11824:10790 sizes.
+  const size = async (sel: string) => {
+    const b = (await page.locator(sel).first().boundingBox())!;
+    return [Math.round(b.width), Math.round(b.height)];
+  };
+  expect(await size('[data-banner]')).toEqual([320, 420]);
+  expect(await size('[data-offer]')).toEqual([320, 420]);
+  expect((await size('[data-home-section="real-deals"] [data-product-item]'))[0]).toBe(272);
+  expect((await size('[data-home-section="categories"] li'))[0]).toBe(130);
+  expect(await size('[data-home-section="services"] li')).toEqual([256, 365]);
+  // No "View all" or offer arrows on phones.
+  await expect(page.getByRole('link', { name: /^View all/ }).first()).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Next offers' })).toBeHidden();
+});
+
+test('footer: Trustpilot and social centred', async ({ page }) => {
+  const width = page.viewportSize()!.width;
+  for (const name of ['Connect with us on Social']) {
+    const b = (await page.getByRole('heading', { name }).boundingBox())!;
+    expect(Math.abs(b.x + b.width / 2 - width / 2)).toBeLessThan(2);
+  }
+  const stars = (await page.getByRole('img', { name: /out of 5 stars/ }).boundingBox())!;
+  expect(Math.abs(stars.x + stars.width / 2 - width / 2)).toBeLessThan(2);
 });

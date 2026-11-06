@@ -7,10 +7,11 @@
   Desktop (from a 1200 px window, as walmart.com – ADR 0016): the Figma layout,
   with columns as fractions of the 1520 px design so everything scales down
   to 1152 px of content as one unit. Type stays at its design size. Below 1200 px there
-  is no design yet: 1024–1199 px rails drop to 3 columns and promos stack;
-  below 1024 px product rows, categories and services scroll sideways with
-  the next item peeking in, as walmart.com on phones (06/11/2026).
-  ASSUMPTION until the tablet and mobile designs arrive.
+  is no design yet for 1024–1199 px: rails drop to 3 columns and promos stack.
+  Below 1024 px: Figma mobile homepage 11824:10790 – product rows (272 px
+  cards), offers (320 × 420), categories (130 px) and services (256 px)
+  scroll sideways, 24 px apart (40 px in the promo sections); promo cards
+  are 420 px tall with 24 px padding; no "View all" or offer arrows.
 #}
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/field.njk" import fieldIcon %}
@@ -26,7 +27,7 @@
   sits on photography; contrast depends on the image (check per campaign).
 #}
 {% macro promoCard(o, titleMax = 'max-w-[360px]') %}
-  <article class="relative flex h-full flex-col items-start overflow-hidden rounded-lg p-10 text-on-primary" data-promo>
+  <article class="relative flex h-full flex-col items-start overflow-hidden rounded-lg p-6 text-on-primary lg:p-10" data-promo>
     <div aria-hidden="true" class="absolute inset-0">
       <img src="/site/img/offers/{{ o.img }}.jpg" width="{{ o.w }}" height="{{ o.h }}" alt="" loading="lazy" class="absolute max-w-none {{ o.crop or 'inset-0 size-full object-cover' }}" />
       <div class="absolute inset-0 bg-linear-to-b from-primary/50 from-25% to-primary/0"></div>
@@ -49,7 +50,7 @@
 {% macro realDeals(s) %}
   <section aria-labelledby="real-deals-title" class="flex flex-col gap-6 py-10" data-home-section="real-deals">
     {{ sectionTitle('real-deals-title', s.title, s.href) }}
-    <div class="rail [--rail-item:10rem] sm:[--rail-item:12.5rem] lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10 xl:grid-cols-5 xl:gap-10">
+    <div class="rail [--rail-item:17rem] max-lg:gap-6 lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10 xl:grid-cols-5 xl:gap-10">
       {% for p in s.products %}{{ productItem(p) }}{% endfor %}
     </div>
   </section>
@@ -61,16 +62,16 @@
 #}
 {% macro newOffers(s) %}
   <section aria-labelledby="offers-title" class="@container flex flex-col gap-6 py-10" x-data="initCarousel" data-home-section="offers">
-    <div class="flex items-center justify-between gap-6">
+    <div class="flex min-h-10 items-center justify-between gap-6">
       <h2 id="offers-title" class="font-display text-display-lg font-bold text-heading">{{ s.title }}</h2>
-      <div class="flex gap-3">
+      <div class="flex gap-3 max-lg:hidden">
         <button type="button" class="{{ buttonClasses('primary', false, 'm', 'only') | trim }}" aria-controls="offers-track" @click="prev" :disabled="atStart" disabled>{{ siteIcon('chevron-left-white', 20) }}<span class="sr-only">Previous offers</span></button>
         <button type="button" class="{{ buttonClasses('primary', false, 'm', 'only') | trim }}" aria-controls="offers-track" @click="next" :disabled="atEnd">{{ siteIcon('chevron-right-white', 20) }}<span class="sr-only">Next offers</span></button>
       </div>
     </div>
-    <ul id="offers-track" class="flex snap-x snap-mandatory gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" x-ref="track" @scroll.debounce.100ms="sync" aria-label="{{ s.title }}">
+    <ul id="offers-track" class="relative flex snap-x snap-mandatory gap-6 overflow-x-auto max-lg:-mx-4 max-lg:scroll-px-4 max-lg:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" x-ref="track" @scroll.debounce.100ms="sync" aria-label="{{ s.title }}">
       {% for o in s.items %}
-        <li class="aspect-[440/618] w-4/5 shrink-0 snap-start sm:w-[45%] xl:w-[calc(100cqw*440/1520)]" data-offer>{{ promoCard(o) }}</li>
+        <li class="h-105 w-80 shrink-0 snap-start lg:h-auto lg:w-[45%] lg:aspect-[440/618] xl:w-[calc(100cqw*440/1520)]" data-offer>{{ promoCard(o) }}</li>
       {% endfor %}
     </ul>
   </section>
@@ -79,7 +80,7 @@
 {# 3. Shop by category – ten 80 px images with two-line labels. #}
 {% macro shopCategories(cats) %}
   <section aria-label="Shop by category" class="py-10" data-home-section="categories">
-    <ul class="rail [--rail-item:6.5rem] lg:flex lg:items-start lg:gap-x-6">
+    <ul class="rail [--rail-item:8.125rem] max-lg:gap-6 lg:flex lg:items-start lg:gap-x-6">
       {% for c in cats %}
         <li class="min-w-0 lg:flex-1">
           <a href="/design/listing.html" class="flex flex-col items-center gap-2 pb-2 text-center text-sm leading-5 font-medium whitespace-nowrap text-primary underline hover:no-underline">
@@ -101,18 +102,18 @@
     {# min-w-0: the product rail scrolls inside the column instead of widening it. #}
     <div class="flex min-w-0 flex-col gap-6 {{ 'xl:order-last' if side == 'start' }}">
       {{ sectionTitle(id + '-title', s.title, s.href) }}
-      <div class="rail [--rail-item:10rem] sm:[--rail-item:12.5rem] lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10 xl:gap-10">
+      <div class="rail [--rail-item:17rem] max-lg:gap-10 lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10 xl:gap-10">
         {% for p in s.products %}{{ productItem(p) }}{% endfor %}
       </div>
     </div>
-    <div class="aspect-[584/698] xl:aspect-auto">{{ promoCard(s.promo, 'max-w-[504px]') }}</div>
+    <div class="h-105 lg:h-auto lg:aspect-[584/698] xl:aspect-auto">{{ promoCard(s.promo, 'max-w-[504px]') }}</div>
   </section>
 {% endmacro %}
 
 {# 6. Services – four cards. #}
 {% macro services(items) %}
   <section aria-label="Our services" class="pt-10 pb-20" data-home-section="services">
-    <ul class="rail [--rail-item:16rem] lg:grid lg:grid-cols-2 lg:gap-6 xl:grid-cols-4">
+    <ul class="rail [--rail-item:16rem] max-lg:gap-6 lg:grid lg:grid-cols-2 lg:gap-6 xl:grid-cols-4">
       {% for s in items %}
         {# The whole card is the link (a 362 × 341 target). #}
         <li>

@@ -30,7 +30,7 @@
         <div class="focus-ring-within flex h-12 min-w-0 flex-1 items-center gap-1 rounded-full bg-bg py-1.5 pr-1.5 pl-5">
           <input id="site-search-mobile" x-ref="input" name="q" type="search" role="combobox" autocomplete="off" enterkeyhint="search"
             aria-autocomplete="list" aria-controls="site-search-options" aria-expanded="false" :aria-expanded="expanded" :aria-activedescendant="activeId"
-            placeholder="Search Selco" :value="query" @input="onInput" @keydown="onKeydown"
+            placeholder="Search everything..." :value="query" @input="onInput" @keydown="onKeydown"
             class="min-w-0 flex-1 self-stretch bg-transparent text-base text-primary placeholder:text-primary [&::-webkit-search-cancel-button]:hidden" />
           <button type="button" class="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-primary" x-show="hasQuery" x-cloak @click="clear">{{ uiIcon('x', 20) }}<span class="sr-only">Clear search</span></button>
           <button type="submit" class="btn btn-primary btn-s btn-icon-only shrink-0"><img src="/site/icons/search-white.svg" width="20" height="20" alt="" /><span class="sr-only">Search</span></button>

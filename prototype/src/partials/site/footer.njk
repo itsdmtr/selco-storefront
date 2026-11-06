@@ -15,7 +15,8 @@
 {% macro siteFooter(f) %}
   <footer class="focus-inverse grid bg-footer text-on-primary xl:grid-cols-[504fr_1096fr]" data-site-footer>
     <div class="flex flex-col items-center justify-between gap-16 bg-footer-aside px-10 py-20">
-      <div class="flex flex-col items-start gap-4">
+      {# Stacked (below 1200 px): Trustpilot and social centred (design decision, 06/11/2026). #}
+      <div class="flex flex-col items-center gap-4 text-center xl:items-start xl:text-left">
         {{ siteIcon('trustpilot-logo', 159, 40) }}
         <p class="text-lg leading-[26px] font-bold"><span class="sr-only">Trustpilot rating: </span>{{ f.trustpilot.label }}</p>
         <p class="flex gap-2" role="img" aria-label="{{ f.trustpilot.score }} out of 5 stars">
@@ -23,7 +24,7 @@
         </p>
         <p class="flex items-center text-sm leading-[22px] font-light">TrustScore {{ f.trustpilot.score }}<span aria-hidden="true" class="mx-1.5">|</span><a href="#reviews" class="inline-flex min-h-(--size-target-min) items-center font-bold underline hover:no-underline">{{ f.trustpilot.reviews }}</a></p>
       </div>
-      <div class="flex flex-col items-start gap-4">
+      <div class="flex flex-col items-center gap-4 text-center xl:items-start xl:text-left">
         <h2 class="text-xl leading-7 font-medium text-on-primary">Connect with us on Social</h2>
         <ul class="flex w-[248px] items-center justify-between">
           {% for s in f.social %}

@@ -11,9 +11,9 @@
   where the designer put it at any width. NOTE: the block uses 24 px gaps and
   doesn't snap to the 12-column grid (40 px gutters) – kept as drawn,
   confirmed by design (ADR 0016). 1024–1199 px the banners stack (wide and
-  thin at 16:9). Below 1024 px they scroll sideways, one banner at a time
-  with the next peeking in, all the same height – as walmart.com on phones
-  (06/11/2026). ASSUMPTION until the mobile design arrives.
+  thin at 16:9). Below 1024 px (Figma mobile 11824:12679): every banner is a
+  320 × 420 card in a row that scrolls sideways, 24 px apart, with 24 px
+  padding and the M button.
 #}
 
 {% from "partials/button.njk" import buttonClasses %}
@@ -28,20 +28,21 @@
 
 {% macro bannerContent(b) %}
   {% set small = b.size == 'small' %}
-  <div class="relative flex h-full flex-col items-start text-on-primary {{ 'p-6 xl:p-[calc(24*var(--s))]' if small else 'p-6 sm:p-10 xl:p-[calc(40*var(--s))]' }}">
+  <div class="relative flex h-full flex-col items-start text-on-primary {{ 'p-6 xl:p-[calc(24*var(--s))]' if small else 'p-6 lg:p-10 xl:p-[calc(40*var(--s))]' }}">
     <h2 class="w-full font-display font-bold text-on-primary {{ 'text-display-sm' if small else 'text-display-lg' }}">{{ b.title }}</h2>
     <p class="mt-4 w-full text-sm leading-5 font-medium" data-banner-body>{{ b.body }}</p>
     {# One-line labels. Small banners are ~176–186 px wide at 1200–1280 px, so below 1536 px their button padding drops to 12 px to fit "Shop Landscaping" (20 px as designed from 1536 px). #}
-    <a href="{{ b.href }}" class="mt-auto whitespace-nowrap {{ buttonClasses('secondary', false, 'm' if small else 'xl') | trim }} {{ 'xl:[--btn-px:12px] 2xl:[--btn-px:20px]' if small }}">{{ b.cta }}</a>
+    {# Large banners: M on phones (Figma mobile), XL from 1024 px. #}
+    <a href="{{ b.href }}" class="mt-auto whitespace-nowrap {{ buttonClasses('secondary', false, 'm') | trim }} {{ 'xl:[--btn-px:12px] 2xl:[--btn-px:20px]' if small else 'lg:text-base lg:leading-6 lg:[--btn-px:24px] lg:[--btn-py:12px]' }}">{{ b.cta }}</a>
   </div>
 {% endmacro %}
 
 {% macro heroBanners() %}
-  <section aria-label="Featured ranges" class="container-site @container pt-6 pb-10 [--s:calc(100cqw/1520)] lg:pt-9.5">
-    <div class="rail [--rail-item:85%] sm:[--rail-item:60%] lg:grid lg:grid-cols-1 lg:gap-6 xl:grid-cols-[620fr_496fr_356fr] xl:gap-[calc(24*var(--s))]">
+  <section aria-label="Featured ranges" class="container-site @container pt-10 pb-10 [--s:calc(100cqw/1520)] lg:pt-9.5">
+    <div class="rail [--rail-item:20rem] max-lg:gap-6 lg:grid lg:grid-cols-1 lg:gap-6 xl:grid-cols-[620fr_496fr_356fr] xl:gap-[calc(24*var(--s))]">
 
       {# Wide – the LCP image: eager, high priority. #}
-      <div class="relative aspect-[620/618] overflow-hidden rounded-lg max-lg:aspect-auto max-lg:h-110 lg:aspect-[16/9] xl:aspect-[620/618]" data-banner="wide">
+      <div class="relative aspect-[620/618] overflow-hidden rounded-lg max-lg:aspect-auto max-lg:h-105 lg:aspect-[16/9] xl:aspect-[620/618]" data-banner="wide">
         <img src="/site/img/banner-wide-base.png" width="1024" height="1024" alt="" fetchpriority="high" class="absolute inset-0 size-full rounded-lg object-cover" />
         <div class="absolute inset-0 overflow-hidden rounded-lg">
           <img src="/site/img/banner-wide.png" width="1287" height="1931" alt="" fetchpriority="high" class="absolute top-[-17.02%] left-0 h-[150.04%] w-full max-w-none object-cover" />
@@ -51,18 +52,18 @@
       </div>
 
       <div class="flex flex-col gap-6 max-lg:contents xl:gap-[calc(24*var(--s))]">
-        <div class="relative aspect-[496/297] overflow-hidden rounded-lg bg-brand-pale max-lg:aspect-auto max-lg:h-110 max-lg:flex-[0_0_var(--rail-item)] max-lg:snap-start" data-banner="long">
+        <div class="relative aspect-[496/297] overflow-hidden rounded-lg bg-brand-pale max-lg:aspect-auto max-lg:h-105 max-lg:flex-[0_0_var(--rail-item)] max-lg:snap-start" data-banner="long">
           <img src="/site/img/banner-workwear.jpg" width="992" height="594" alt="" loading="lazy" class="absolute inset-0 size-full rounded-lg object-cover" />
           {{ bannerOverlay() }}
           {{ bannerContent({ title: 'Gear up for the job', body: 'Hard-wearing workwear and safety essentials for every working day.', cta: 'Shop Workwear', href: '/design/listing.html' }) }}
         </div>
         <div class="grid grid-cols-2 gap-6 max-lg:contents xl:gap-[calc(24*var(--s))]">
-          <div class="relative aspect-[236/297] overflow-hidden rounded-lg bg-brand-pale max-lg:aspect-auto max-lg:h-110 max-lg:flex-[0_0_var(--rail-item)] max-lg:snap-start" data-banner="small">
+          <div class="relative aspect-[236/297] overflow-hidden rounded-lg bg-brand-pale max-lg:aspect-auto max-lg:h-105 max-lg:flex-[0_0_var(--rail-item)] max-lg:snap-start" data-banner="small">
             <img src="/site/img/banner-plastering.jpg" width="1024" height="683" alt="" loading="lazy" class="absolute inset-0 size-full rounded-lg object-cover" />
             {{ bannerOverlay() }}
             {{ bannerContent({ size: 'small', title: 'A great finish starts here', body: 'Get the plastering essentials you need for a job well done.', cta: 'Shop Plastering', href: '/design/listing.html' }) }}
           </div>
-          <div class="relative aspect-[236/297] overflow-hidden rounded-lg max-lg:aspect-auto max-lg:h-110 max-lg:flex-[0_0_var(--rail-item)] max-lg:snap-start" data-banner="small">
+          <div class="relative aspect-[236/297] overflow-hidden rounded-lg max-lg:aspect-auto max-lg:h-105 max-lg:flex-[0_0_var(--rail-item)] max-lg:snap-start" data-banner="small">
             <img src="/site/img/banner-landscaping.png" width="1287" height="1931" alt="" loading="lazy" class="absolute inset-0 size-full rounded-lg object-cover" />
             {{ bannerOverlay() }}
             {{ bannerContent({ size: 'small', title: 'Make more of the outdoors', body: 'Everything you need to transform gardens and outdoor spaces.', cta: 'Shop Landscaping', href: '/design/listing.html' }) }}
@@ -70,7 +71,7 @@
         </div>
       </div>
 
-      <div class="relative aspect-[356/618] overflow-hidden rounded-lg bg-brand-muted max-lg:aspect-auto max-lg:h-110 lg:aspect-[16/9] xl:aspect-[356/618]" data-banner="thin">
+      <div class="relative aspect-[356/618] overflow-hidden rounded-lg bg-brand-muted max-lg:aspect-auto max-lg:h-105 lg:aspect-[16/9] xl:aspect-[356/618]" data-banner="thin">
         <img src="/site/img/banner-trade.png" width="1122" height="1402" alt="" loading="lazy" class="absolute top-[-6.15%] left-[-27.81%] h-[112.3%] w-[155.9%] max-w-none object-cover" />
         {{ bannerOverlay() }}
         {{ bannerContent({ title: 'Big jobs. Better value', body: 'Stock up on the tools, materials and everyday essentials that keep you moving.', cta: 'Shop Trade Essentials', href: '/design/listing.html' }) }}
