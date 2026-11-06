@@ -200,6 +200,12 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
       use slate-500, not the design's slate-400 (2.6:1 on white). Checkbox
       labels are 24 px rows so the whole label meets SC 2.5.8.
 
+18. **No focus ring on the search fields** (06/11/2026, design decision):
+    the header search and the phone's full-screen search show only the
+    caret when focused. Trade-off: weaker than WCAG 2.4.7's focus-visible
+    guidance and the site's ring elsewhere; revisit with an accessibility
+    review. The phone search pill (a button) keeps a keyboard-only ring.
+
 ## Consequences and open points
 
 - **Fonts:** Inter isn't self-hosted yet (needs a dependency or font files);

@@ -122,7 +122,7 @@
 
       <form role="search" action="#" class="order-last w-full xl:order-none xl:w-auto xl:min-w-0 xl:flex-1">
         <label for="site-search" class="sr-only">Search everything at Selco online and in store</label>
-        <div class="focus-ring-within flex h-14 items-center gap-2 rounded-full bg-bg py-2.5 pr-2.5 pl-6">
+        <div class="search-pill flex h-14 items-center gap-2 rounded-full bg-bg py-2.5 pr-2.5 pl-6">
           <input id="site-search" name="q" type="search" autocomplete="off" placeholder="Search everything at Selco online and in store..." class="min-w-0 flex-1 self-stretch bg-transparent text-base text-primary placeholder:text-primary lg:text-sm" />
           <button type="submit" class="btn btn-primary btn-s btn-icon-only shrink-0">{{ siteIcon('search-white', 20) }}<span class="sr-only">Search</span></button>
         </div>
@@ -177,7 +177,7 @@
 #}
 {% macro phoneSearch() %}
   <div class="bg-accent px-4 pb-4 lg:hidden">
-    <button type="button" class="focus-ring-within flex h-14 w-full items-center justify-between gap-3 rounded-full bg-bg py-2.5 pr-2.5 pl-6 text-left text-sm leading-5 text-primary" x-data="initSearchButton" @click="open" aria-haspopup="dialog" aria-controls="site-search-sheet" data-search-button>
+    <button type="button" class="focus-ring-visible flex h-14 w-full items-center justify-between gap-3 rounded-full bg-bg py-2.5 pr-2.5 pl-6 text-left text-sm leading-5 text-primary" x-data="initSearchButton" @click="open" aria-haspopup="dialog" aria-controls="site-search-sheet" data-search-button>
       <span class="min-w-0 truncate">Search everything...</span>
       <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary">{{ siteIcon('search-white', 20) }}</span>
     </button>

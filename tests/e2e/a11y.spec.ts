@@ -70,6 +70,8 @@ for (const path of GALLERY_PAGES) {
               s.boxShadow !== 'none'
             );
           };
+          // Search fields have no ring by design (ADR 0016) – the caret shows focus.
+          if (el.closest('.search-pill')) return { visible: true, label: 'search field' };
           // Pill fields (.focus-ring-within) and library input fields (.field) draw
           // the ring – the halo – on the box around the input, not the bare input.
           const pill = el.closest('.focus-ring-within, .field');

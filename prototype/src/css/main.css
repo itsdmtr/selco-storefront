@@ -334,6 +334,23 @@ html:not([data-vat-mode='inc']) .vat-inc {
   }
 }
 
+/* Search fields (header and phone search): no focus ring – the caret
+   shows where you're typing. Design decision, 06/11/2026; weaker than the
+   site's focus indicator elsewhere (WCAG 2.4.7), see ADR 0016. */
+@utility search-pill {
+  & input:focus-visible {
+    outline: none;
+  }
+}
+
+/* A pill-shaped button: the ring only when focused from the keyboard. */
+@utility focus-ring-visible {
+  &:focus-visible {
+    outline: var(--ds-size-focus-width) solid var(--color-focus);
+    outline-offset: var(--ds-size-focus-offset);
+  }
+}
+
 @utility container-page {
   margin-inline: auto;
   width: 100%;

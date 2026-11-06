@@ -27,7 +27,7 @@
     <div class="flex h-full flex-col">
       <form role="search" action="/site/listing.html" class="flex items-center gap-3 bg-accent px-4 py-3" @submit="onSubmit">
         <label for="site-search-mobile" class="sr-only">Search everything at Selco online and in store</label>
-        <div class="focus-ring-within flex h-12 min-w-0 flex-1 items-center gap-1 rounded-full bg-bg py-1.5 pr-1.5 pl-5">
+        <div class="search-pill flex h-12 min-w-0 flex-1 items-center gap-1 rounded-full bg-bg py-1.5 pr-1.5 pl-5">
           <input id="site-search-mobile" x-ref="input" name="q" type="search" role="combobox" autocomplete="off" enterkeyhint="search"
             aria-autocomplete="list" aria-controls="site-search-options" aria-expanded="false" :aria-expanded="expanded" :aria-activedescendant="activeId"
             placeholder="Search everything..." :value="query" @input="onInput" @keydown="onKeydown"
