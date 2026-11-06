@@ -20,18 +20,20 @@
 
 {#
   Promo card – image, navy gradient (primary 50% → clear from 25%), badge,
-  title, copy and a yellow M button 72 px from the bottom. NOTE: white copy
+  title, copy and a yellow M button. Figma (06/11/2026): 40 px padding on
+  every side (button 40 px from the bottom), badge 8 px above the title,
+  copy 16 px below it; with no badge the title starts at the top padding. NOTE: white copy
   sits on photography; contrast depends on the image (check per campaign).
 #}
 {% macro promoCard(o, titleMax = 'max-w-[360px]') %}
-  <article class="relative flex h-full flex-col items-start overflow-hidden rounded-lg px-10 pt-10 pb-18 text-on-primary" data-promo>
+  <article class="relative flex h-full flex-col items-start overflow-hidden rounded-lg p-10 text-on-primary" data-promo>
     <div aria-hidden="true" class="absolute inset-0">
       <img src="/site/img/offers/{{ o.img }}.jpg" width="{{ o.w }}" height="{{ o.h }}" alt="" loading="lazy" class="absolute max-w-none {{ o.crop or 'inset-0 size-full object-cover' }}" />
       <div class="absolute inset-0 bg-linear-to-b from-primary/50 from-25% to-primary/0"></div>
     </div>
     <div class="relative flex w-full flex-col gap-4 {{ titleMax }}">
       <div class="flex flex-col gap-2">
-        {% if o.badge %}<span class="ml-px">{{ badge(o.badge, o.badgeLabel) }}</span>{% else %}<span class="h-6" aria-hidden="true"></span>{% endif %}
+        {% if o.badge %}<span class="ml-px flex">{{ badge(o.badge, o.badgeLabel) }}</span>{% endif %}
         <h3 class="font-display text-display-lg font-bold text-on-primary">{{ o.title }}</h3>
       </div>
       <div class="text-sm leading-5 font-medium">

@@ -177,7 +177,7 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
   Centre, since they show states rather than a customer's session.
 - **Design questions:** "Available for collection" is orange on the Fence
   Wicket Gate card although Collect is enabled (shown neutral here); a few
-  inc. VAT figures in the design don't match ex. VAT + 20%; the plastering
-  banner repeats the workwear banner's copy.
+  inc. VAT figures in the design don't match ex. VAT + 20%. (The plastering
+  banner now has its own copy – updated in Figma 06/11/2026.)
 - **Library notes for design:** "Only" and "Only (Round)" icon buttons are
   identical (both round); button colours are raw hex, not Figma variables.
