@@ -29,7 +29,8 @@
 {% macro bannerContent(b) %}
   {% set small = b.size == 'small' %}
   <div class="relative flex h-full flex-col items-start text-on-primary {{ 'p-6 xl:p-[calc(24*var(--s))]' if small else 'p-6 lg:p-10 xl:p-[calc(40*var(--s))]' }}">
-    <h2 class="w-full font-display font-bold text-on-primary {{ 'text-display-sm' if small else 'text-display-lg' }}">{{ b.title }}</h2>
+    {# Small banners: the large title below 1200 px, like the others (Figma mobile 11824:12679); the small one in the desktop block. #}
+    <h2 class="w-full font-display font-bold text-on-primary {{ 'text-display-lg xl:text-display-sm' if small else 'text-display-lg' }}">{{ b.title }}</h2>
     <p class="mt-4 w-full text-sm leading-5 font-medium" data-banner-body>{{ b.body }}</p>
     {# One-line labels. Small banners are ~176–186 px wide at 1200–1280 px, so below 1536 px their button padding drops to 12 px to fit "Shop Landscaping" (20 px as designed from 1536 px). #}
     {# Large banners: M on phones (Figma mobile), XL from 1024 px. #}

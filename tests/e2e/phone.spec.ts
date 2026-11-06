@@ -228,6 +228,22 @@ test('banners, offers, products, categories and services scroll sideways at the 
     return [Math.round(b.width), Math.round(b.height)];
   };
   expect(await size('[data-banner]')).toEqual([320, 420]);
+  // Every banner – small ones too – has the same title, copy and button (Figma mobile).
+  const banners = await page.locator('[data-banner]').evaluateAll((els) =>
+    els.map((b) => {
+      const top = b.getBoundingClientRect().top;
+      const h = b.querySelector('h2')!;
+      const p = b.querySelector('[data-banner-body]')!;
+      const btn = b.querySelector('a.btn')!.getBoundingClientRect();
+      return [
+        getComputedStyle(h).fontSize,
+        Math.round(h.getBoundingClientRect().top - top),
+        Math.round(p.getBoundingClientRect().top - top),
+        Math.round(btn.height),
+      ].join(' ');
+    }),
+  );
+  expect(new Set(banners)).toEqual(new Set(['32px 24 112 40']));
   expect(await size('[data-offer]')).toEqual([320, 420]);
   expect((await size('[data-home-section="real-deals"] [data-product-item]'))[0]).toBe(272);
   expect((await size('[data-home-section="categories"] li'))[0]).toBe(130);
