@@ -1,24 +1,61 @@
 {#
-  Mobile menu – below 1024 px, from the header's menu button. Figma
-  1.1_Homepage - Menu - Mobile 11831:4569: full screen; logo and a round
-  close button; Log In and Get a Trade Card; Categories (56 px image, label,
-  chevron); VAT Settings with the large switch; Services.
+  Mobile menu – below 1024 px, from the header's menu button.
+  Level 1 – Figma 1.1_Homepage - Menu - Mobile 11831:4569: full screen; logo
+  and a round close button; Log In and Get a Trade Card; Categories (56 px
+  image, label, chevron); VAT Settings with the large switch; Services.
+  Level 2 – Figma 11834:5726: back chevron, category title and close; the
+  category's sections (chevron = has a level 3). PROTOTYPE: every category
+  opens Building Materials, as designed (site.json menuBuildingMaterials;
+  names from selcobw.com).
+  Level 3 – no design yet, so level 2's layout: the section's subcategories,
+  with "All <section>" first – ASSUMPTION.
 
-  Slides in from the left and back out (ease-out, --duration-slow; none with
-  reduced motion) – js/components/mobile-header.js.
+  Motion (always ease-out, --duration-slow, none with reduced motion): the
+  menu slides in from the left and back out; levels push in from the right
+  and slide back on "back" (.site-menu / .menu-panel in main.css,
+  initSiteMenu in js/components/mobile-header.js).
 
-  PROTOTYPE: categories link to the listing draft (no subcategories in the
-  data yet, though the design shows chevrons); service links are anchors.
+  PROTOTYPE: category links go to the listing draft; service links are anchors.
 #}
 {% from "partials/site/ui-icon.njk" import uiIcon %}
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/site/header.njk" import vatSwitch %}
 
+{% macro closeButton() %}
+  <button type="button" class="{{ buttonClasses('primary', false, 'xl', 'only') | trim }} shrink-0" @click="close">{{ uiIcon('x', 24) }}<span class="sr-only">Close menu</span></button>
+{% endmacro %}
+
+{# Level 2/3 top row (Figma 11834:5726 "Top"): back, title, close. #}
+{% macro levelTop(title, backLabel) %}
+  <div class="flex items-center gap-4 p-4">
+    <button type="button" class="-m-2.5 inline-flex size-(--size-target) shrink-0 items-center justify-center rounded-md text-ink-strong" @click="back" data-menu-back>{{ uiIcon('chevron-left', 24) }}<span class="sr-only">{{ backLabel }}</span></button>
+    <h2 class="min-w-0 flex-1 truncate font-display text-display-sm font-bold text-ink-strong">{{ title }}</h2>
+    {{ closeButton() }}
+  </div>
+{% endmacro %}
+
+{# A level 2/3 row: label (underlined link style) and, with a deeper level, a chevron. #}
+{% macro levelRow(label, first, last, deeper = false, index = 0) %}
+  {% set pad = ('pb-5' if first else 'py-4') ~ (' border-b border-rule' if not last else '') %}
+  <li class="{{ pad }}">
+    {% if deeper %}
+      <button type="button" class="group flex w-full items-center gap-3 text-left text-sm leading-5 font-medium text-primary" @click="openSection" data-section="{{ index }}" aria-controls="menu-panel-3">
+        <span class="flex-1 underline group-hover:no-underline">{{ label }}</span>{{ uiIcon('chevron-right', 20, 'text-ink-subtle') }}
+      </button>
+    {% else %}
+      <a href="/design/listing.html" class="flex text-sm leading-5 font-medium text-primary underline hover:no-underline">{{ label }}</a>
+    {% endif %}
+  </li>
+{% endmacro %}
+
 {% macro mobileMenu(site, home) %}
-  <dialog id="site-menu" x-data="initSiteMenu" x-ref="dialog" aria-label="Menu" data-state="closed"
-    class="site-menu m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink-strong backdrop:bg-scrim"
+  {% set bm = site.menuBuildingMaterials %}
+  <dialog id="site-menu" x-data="initSiteMenu" x-ref="dialog" aria-label="Menu" data-state="closed" data-level="1"
+    class="site-menu m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-bg p-0 text-ink-strong backdrop:bg-scrim"
     @cancel="onCancel" @close="onClose" @open-site-menu.window="open" data-site-menu>
-    <div class="flex h-full flex-col">
+
+    {# Level 1 #}
+    <section class="menu-panel" data-panel="1" aria-label="Menu">
       <div class="flex items-center justify-between p-4">
         {# The cut-out oval from the design (Figma "Intersect"), no yellow behind it. #}
         <a href="/site/index.html" class="block">
@@ -37,11 +74,11 @@
         <ul class="border-b border-rule pb-4">
           {% for c in home.shopCategories %}
             <li class="{{ 'border-b border-rule' if not loop.last }}">
-              <a href="/design/listing.html" class="group flex items-center gap-3 py-2 text-sm leading-5 font-medium text-primary">
+              <button type="button" class="group flex w-full items-center gap-3 py-2 text-left text-sm leading-5 font-medium text-primary" @click="openCategory" aria-controls="menu-panel-2" data-category>
                 <img src="/site/img/categories/{{ c.img }}.png" width="80" height="80" alt="" loading="lazy" class="size-14 shrink-0" />
                 <span class="flex-1 underline group-hover:no-underline">{{ c.label | join(' ') }}</span>
                 {{ uiIcon('chevron-right', 20, 'text-ink-subtle') }}
-              </a>
+              </button>
             </li>
           {% endfor %}
         </ul>
@@ -58,6 +95,37 @@
           {% endfor %}
         </ul>
       </nav>
-    </div>
+    </section>
+
+    {# Level 2 – Building Materials (Figma 11834:5726) #}
+    <section id="menu-panel-2" class="menu-panel" data-panel="2" aria-label="{{ bm.title }}">
+      {{ levelTop(bm.title, 'Back to menu') }}
+      <div class="min-h-0 flex-1 overflow-y-auto border-t border-rule px-4 py-6">
+        <ul>
+          {% for c in bm.categories %}
+            {{ levelRow(c.label, loop.first, loop.last, c.children, loop.index0) }}
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    {# Level 3 – one group per section; the chosen one is shown (js). #}
+    <section id="menu-panel-3" class="menu-panel" data-panel="3">
+      {% for c in bm.categories %}
+        {% if c.children %}
+          <div class="flex min-h-0 flex-1 flex-col" data-section-group="{{ loop.index0 }}" aria-label="{{ c.label }}" role="group" hidden>
+            {{ levelTop(c.label, 'Back to ' ~ bm.title) }}
+            <div class="min-h-0 flex-1 overflow-y-auto border-t border-rule px-4 py-6">
+              <ul>
+                {{ levelRow('All ' ~ c.label, true, false) }}
+                {% for s in c.children %}
+                  {{ levelRow(s, false, loop.last) }}
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </section>
   </dialog>
 {% endmacro %}

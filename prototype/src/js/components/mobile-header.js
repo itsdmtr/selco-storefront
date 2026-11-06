@@ -59,6 +59,7 @@ document.addEventListener('alpine:init', () => {
       // Safari doesn't focus a clicked button, so remember it for onClose.
       this.opener = event.detail?.opener ?? null;
       const dialog = this.$refs.dialog;
+      this.setLevel(1);
       if (!dialog.open) dialog.showModal();
       this.$refs.closeButton.focus();
       // Two frames: the closed position is painted before the slide starts.
@@ -84,7 +85,45 @@ document.addEventListener('alpine:init', () => {
 
     onClose() {
       this.$refs.dialog.dataset.state = 'closed';
+      this.setLevel(1); // next time it opens at the top level
       this.opener?.focus();
+    },
+
+    // --- levels (1 menu, 2 Building Materials, 3 a section) ---------------
+    setLevel(level) {
+      this.$refs.dialog.dataset.level = String(level);
+    },
+
+    /** Focus the first control of a level's visible part (its back button). */
+    focusLevel(level) {
+      const panel = this.$root.querySelector(`[data-panel="${level}"]`);
+      const scope = panel.querySelector('[data-section-group]:not([hidden])') ?? panel;
+      // preventScroll: the level is still sliding in; scrolling to it would
+      // shift the whole menu sideways.
+      scope.querySelector('[data-menu-back]')?.focus({ preventScroll: true });
+    },
+
+    // PROTOTYPE: every category opens Building Materials (as designed).
+    openCategory(event) {
+      this.categoryButton = event.currentTarget;
+      this.setLevel(2);
+      this.focusLevel(2);
+    },
+
+    openSection(event) {
+      this.sectionButton = event.currentTarget;
+      const index = event.currentTarget.dataset.section;
+      this.$root.querySelectorAll('[data-section-group]').forEach((group) => {
+        group.hidden = group.dataset.sectionGroup !== index;
+      });
+      this.setLevel(3);
+      this.focusLevel(3);
+    },
+
+    back() {
+      const level = Number(this.$refs.dialog.dataset.level);
+      this.setLevel(level - 1);
+      (level === 3 ? this.sectionButton : this.categoryButton)?.focus({ preventScroll: true });
     },
   }));
 

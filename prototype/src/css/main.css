@@ -198,6 +198,37 @@
   opacity: 1;
 }
 
+/* Menu levels: the current level sits in place; a deeper level pushes in
+   from the right and the one it came from moves off to the left; "back"
+   reverses it (ease-out). Off-screen levels are hidden once they've moved,
+   so they can't be tabbed into. js: initSiteMenu. */
+.menu-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg);
+  translate: 100% 0;
+  visibility: hidden;
+  transition:
+    translate var(--duration-slow) var(--ease-out),
+    visibility 0s linear var(--duration-slow);
+}
+
+.site-menu[data-level='2'] .menu-panel[data-panel='1'],
+.site-menu[data-level='3'] .menu-panel[data-panel='1'],
+.site-menu[data-level='3'] .menu-panel[data-panel='2'] {
+  translate: -100% 0;
+}
+
+.site-menu[data-level='1'] .menu-panel[data-panel='1'],
+.site-menu[data-level='2'] .menu-panel[data-panel='2'],
+.site-menu[data-level='3'] .menu-panel[data-panel='3'] {
+  translate: 0 0;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
 /* Phone header row: off screen it's fixed and hidden above the top;
    scrolling up slides it down (ease-out). js: initPhoneBar. */
 .phone-bar[data-state='hidden'],

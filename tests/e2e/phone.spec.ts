@@ -70,17 +70,64 @@ test('menu (Figma 11831:4569): slides in from the left, ease-out; Escape slides 
   await expect(menu).toHaveCSS('transition-timing-function', /cubic-bezier\(0\.22, 1, 0\.36, 1\)/);
   await expect(menu).toHaveAttribute('data-state', 'open');
   await expect.poll(() => menu.evaluate((e) => Math.round(e.getBoundingClientRect().left))).toBe(0);
-  await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
+  await expect(menu.getByRole('button', { name: 'Close menu' }).first()).toBeFocused();
   await expect(menu.getByRole('link', { name: 'Log In' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Get a Trade Card' }).first()).toBeVisible();
   await expect(menu.getByRole('heading', { name: 'Categories' })).toBeVisible();
-  await expect(menu.getByRole('link', { name: 'Timber & Joinery' })).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'Timber & Joinery' })).toBeVisible();
   await expect(menu.getByRole('switch', { name: 'VAT Setting: INC' })).toBeAttached();
   await expect(menu.getByRole('link', { name: 'All Trade Services' })).toBeAttached();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveAttribute('data-state', 'closing');
   await expect(menu).toBeHidden();
   await expect(menuButton).toBeFocused();
+});
+
+test('menu levels (Figma 11834:5726): any category opens Building Materials; sections open their subcategories; back and close', async ({
+  page,
+}) => {
+  const menuButton = page.locator('[data-menu-button]');
+  await menuButton.click();
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  const left = (n: number) =>
+    menu.locator(`[data-panel="${n}"]`).evaluate((e) => Math.round(e.getBoundingClientRect().left));
+  // Any category (here Plumbing & Heating) opens Building Materials, pushed in from the right.
+  await menu.getByRole('button', { name: 'Plumbing & Heating' }).click();
+  await expect(menu).toHaveAttribute('data-level', '2');
+  const level2 = menu.getByRole('region', { name: 'Building Materials' });
+  await expect(level2.getByRole('heading', { name: 'Building Materials' })).toBeVisible();
+  await expect(level2.getByRole('button', { name: 'Back to menu' })).toBeFocused();
+  await expect.poll(() => left(2)).toBe(0);
+  await expect(menu.locator('[data-panel="2"]')).toHaveCSS(
+    'transition-timing-function',
+    /cubic-bezier\(0\.22, 1, 0\.36, 1\)/,
+  );
+  // Sections with subcategories have a chevron button; the rest are links.
+  await expect(level2.getByRole('button', { name: 'Bricks & Blocks' })).toBeVisible();
+  await expect(level2.getByRole('link', { name: 'Cladding' })).toBeVisible();
+  // Level 3: the section's subcategories (names from selcobw.com).
+  await level2.getByRole('button', { name: 'Lintels' }).click();
+  await expect(menu).toHaveAttribute('data-level', '3');
+  const level3 = menu.getByRole('group', { name: 'Lintels' });
+  await expect(level3.getByRole('heading', { name: 'Lintels' })).toBeVisible();
+  await expect(level3.getByRole('link')).toHaveText([
+    'All Lintels',
+    'Steel Lintels',
+    'Concrete Lintels',
+    'Cavity Trays & Closers',
+    'Padstones',
+  ]);
+  await expect(level3.getByRole('button', { name: 'Back to Building Materials' })).toBeFocused();
+  // Back: level 2 again, focus on the section that was opened.
+  await level3.getByRole('button', { name: 'Back to Building Materials' }).click();
+  await expect(menu).toHaveAttribute('data-level', '2');
+  await expect(level2.getByRole('button', { name: 'Lintels' })).toBeFocused();
+  // Close from a deeper level; the menu opens at the top level next time.
+  await level2.getByRole('button', { name: 'Close menu' }).click();
+  await expect(menu).toBeHidden();
+  await menuButton.click();
+  await expect(menu).toHaveAttribute('data-level', '1');
+  await expect(menu.getByRole('button', { name: 'Close menu' }).first()).toBeFocused();
 });
 
 test('search opens full screen with suggestions; the arrow fills the field; Cancel closes', async ({

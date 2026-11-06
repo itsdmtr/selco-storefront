@@ -97,5 +97,111 @@
         "line2": "4 Waterside Mews, Stoughton Road, Guildford"
       }
     ]
+  },
+  "menuBuildingMaterials": {
+    "_note": "Mobile menu levels 2–3 (Figma 11834:5726). Category order from the design; subcategory names and order from selcobw.com's own navigation (checked 06/11/2026). Every top-level category opens this list in the prototype.",
+    "title": "Building Materials",
+    "categories": [
+      {
+        "label": "Bricks & Blocks",
+        "children": [
+          "Concrete Blocks",
+          "Engineering Bricks & Facing Bricks",
+          "Aerated Blocks",
+          "Cavity Liners & Air Bricks"
+        ]
+      },
+      {
+        "label": "Building Aggregates",
+        "children": ["Aggregate Bulk Bags", "Sand", "Stone & Gravel", "Ballast Bags"]
+      },
+      {
+        "label": "Roofing",
+        "children": [
+          "Chimney Pots",
+          "Roof Accessories",
+          "Roof Vents",
+          "Roof Felting & Waterproofing Systems",
+          "Roof Fixings",
+          "Roof Flashing",
+          "Roofing Tools",
+          "Roof Windows & Skylights",
+          "Roofing Sheets",
+          "Roof Tiles & Slates",
+          "Roof Timber",
+          "GRP Roofing System"
+        ]
+      },
+      {
+        "label": "Plaster & Dry Lining",
+        "children": [
+          "Plasterboard Sheets",
+          "Plasterboard Adhesives",
+          "Plasterboard Tape & Accessories",
+          "Jointing Compound & Filler",
+          "Plaster",
+          "Metal Stud",
+          "Plaster Beads",
+          "Drylining",
+          "MF Ceiling System",
+          "Coving",
+          "Suspended Ceiling",
+          "Fire Protection Board",
+          "Drywall Screws",
+          "Acoustic Flooring",
+          "Artex"
+        ]
+      },
+      {
+        "label": "Insulation",
+        "children": [
+          "Roof Insulation",
+          "Floor Insulation",
+          "Loft Insulation",
+          "Acoustic Insulation",
+          "Cavity Wall Insulation",
+          "Insulation Fixings"
+        ]
+      },
+      {
+        "label": "Plastics & Drainage",
+        "children": ["Drainage", "PVC Fascia & Cladding", "Guttering", "Plastic Profiles"]
+      },
+      {
+        "label": "Cement Products",
+        "children": ["Cement", "Cement Additives & Dyes"]
+      },
+      {
+        "label": "Builders Metalwork",
+        "children": [
+          "Expanded Metal Sheeting",
+          "Wall Ties & Wall Starter Kits",
+          "Joist Hangers",
+          "Timber Connectors",
+          "Angle Brackets",
+          "Joist Straps",
+          "Chimney Cowls",
+          "Sheet Metal",
+          "Metal Profiles"
+        ]
+      },
+      {
+        "label": "Lintels",
+        "children": ["Steel Lintels", "Concrete Lintels", "Cavity Trays & Closers", "Padstones"]
+      },
+      {
+        "label": "Cladding"
+      },
+      {
+        "label": "Weather & Waterproofing",
+        "children": ["Damp Proofing", "Roof Flashing", "Weatherproofing Tapes"]
+      },
+      {
+        "label": "Render"
+      },
+      {
+        "label": "Floor Levelling Compounds"
+      }
+    ]
   }
 }

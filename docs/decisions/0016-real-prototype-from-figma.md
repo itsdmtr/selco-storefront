@@ -164,8 +164,15 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
       keeps its suggestion list.
     - **Menu** (Figma 11831:4569): full screen – logo and round close
       button; Log In and Get a Trade Card; Categories (image, label,
-      chevron; to the listing, no subcategories yet); VAT Settings with the
-      large switch; Services. Slides in from the left and back out.
+      chevron); VAT Settings with the large switch; Services. Slides in
+      from the left and back out. A category opens level 2 (Figma
+      11834:5726) – always Building Materials in the prototype, as
+      designed; sections with a chevron open level 3, their subcategories
+      ("All <section>" first; level 3 has no design yet, so it reuses level
+      2's layout). Category order from the design; subcategory names and
+      order from selcobw.com's navigation (06/11/2026; Roofing, Plaster &
+      Dry Lining, Insulation and Plastics & Drainage are their own sections
+      there). Levels push in from the right and slide back on "back".
     - **Motion:** always ease-out (`--ease-out`), `--duration-slow`
       (0.32 s); none with reduced motion.
     - **Kept from before** (no mobile design for it): the full-screen
