@@ -33,6 +33,11 @@ content="noindex, nofollow">`. Don't share the production URL publicly;
   homepage). Galleries, wireframes, the design-drafts index, the data demo
   and review aids (the draft review bar, the basket's scenario picker) are
   left out. Local builds and tests still build every page.
+- **Hard refresh resets the prototype on Vercel too:** `prototype/middleware.js`
+  (Vercel Routing Middleware, `@vercel/functions`) applies the dev server's
+  rule from `prototype/hard-reload-rule.js` – a page request with
+  `no-cache` gets the short-lived reset cookie. It reads request headers
+  only; nothing is stored or logged.
 - Still local only: Supabase (no hosted project) and anything that needs
   credentials or licence keys, including the data demo (`/data-demo.html`),
   which isn't deployed.

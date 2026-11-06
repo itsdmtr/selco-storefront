@@ -1,4 +1,4 @@
-// Hard refresh = fresh prototype (see vite-plugin-hard-reload.js). Runs
+// Hard refresh = fresh prototype (see prototype/hard-reload-rule.js). Runs
 // before any component reads storage: clears everything the prototype keeps
 // on this device (keys starting "selco-") and this tab's session storage.
 // A normal refresh keeps it all.
