@@ -143,10 +143,9 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
 16. **Phones follow the Figma mobile homepage** 11824:10790 (402 px), below
     1024 px (06/11/2026; replaces the walmart.com-based version):
     - **Header:** announcement lead only; an 80 px row – menu, Selco oval
-      logo centred, account and basket – that stays at the top while
-      scrolling (behaviour from walmart.com; the search and location below
-      scroll away, as all three together would take a quarter of a phone
-      screen); a 56 px search pill; a two-line 56 px location bar. No
+      logo centred, account and basket; a 56 px search pill; a two-line
+      56 px location bar. Nothing is pinned – the header scrolls with the
+      page (design decision, 06/11/2026). No
       category row – categories are in the menu. The ways-to-shop strip
       scrolls sideways, items split by rules.
     - **Sections:** banners and offers 320 × 420, product cards 272 px,

@@ -6,7 +6,7 @@
   Desktop follows the Figma frame. 1024–1199 px: search moves to its own row
   and the category row scrolls. Below 1024 px: the Figma mobile homepage
   11824:10790 (402 px) – menu, Selco oval logo (centred), account and basket
-  in a sticky 80 px row, then a full-width search pill and a two-line
+  in an 80 px row, then a full-width search pill and a two-line
   location bar; no category row (categories are in the menu). The utility
   links, Branches and the VAT switch are in the menu (mobile-menu.njk);
   search opens full screen (search-sheet.njk), as walmart.com does.
@@ -139,7 +139,8 @@
 {#
   Phone header row (below 1024 px) – Figma mobile 11824:12503: 80 px, 16 px
   padding; menu (left), Selco oval logo (centred, 81 × 48), account and
-  basket (right, 24 px apart). 32 px icons in 44 px targets. Sticky.
+  basket (right, 24 px apart). 32 px icons in 44 px targets. Not pinned –
+  it scrolls with the page (design decision, 06/11/2026).
 #}
 {% macro phoneBar(basketCount = 0, basketTotal = '£0.00') %}
   <div class="relative flex h-20 items-center justify-between bg-accent px-4 lg:hidden" data-phone-bar>
@@ -238,8 +239,7 @@
 
 {% macro siteHeader(site) %}
   {{ announcement(site.announcement) }}
-  {# Phones: only the 80 px row stays at the top (menu, logo, account, basket); search and location scroll with the page. #}
-  <header id="site-header" tabindex="-1" class="sticky top-0 z-(--z-header) lg:static">
+  <header id="site-header" tabindex="-1">
     {{ utilityBar(site.utility) }}
     {{ mainBar() }}
     {{ phoneBar() }}

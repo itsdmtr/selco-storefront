@@ -39,14 +39,9 @@ test('header as the Figma mobile design: menu, centred logo, account and basket;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 });
 
-test('the header row stays at the top while scrolling', async ({ page }) => {
+test('the header scrolls with the page (not pinned)', async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 2000));
-  await expect
-    .poll(() =>
-      page.evaluate(() => document.querySelector('[data-phone-bar]')!.getBoundingClientRect().top),
-    )
-    .toBe(0);
-  await expect(page.locator('[data-menu-button]')).toBeInViewport();
+  await expect(page.locator('[data-phone-bar]')).not.toBeInViewport();
 });
 
 test('menu: sign in first, categories as a second level, back and close', async ({ page }) => {
