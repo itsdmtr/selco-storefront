@@ -54,7 +54,7 @@
           {% for i in range(5) %}{{ siteIcon('star', 20, '-mr-0.5 last:mr-0') }}{% endfor %}
         </span>
       </span>
-      <span class="whitespace-nowrap"><span class="font-medium text-ink-strong" aria-hidden="true">{{ p.rating | string if p.rating % 1 else p.rating ~ '.0' }}</span> <span class="text-ink-subtle">({{ p.reviews }} reviews)</span></span>
+      <span class="whitespace-nowrap"><span class="font-medium text-ink-strong" aria-hidden="true">{{ p.rating | string if p.rating % 1 else p.rating ~ '.0' }}</span> {# Shown as "(247)"; screen readers hear "247 reviews". #}<span class="text-ink-subtle">({{ p.reviews }}<span class="sr-only"> reviews</span>)</span></span>
     </p>
   {% else %}
     <p class="text-sm leading-5 text-ink-subtle">No reviews yet</p>
