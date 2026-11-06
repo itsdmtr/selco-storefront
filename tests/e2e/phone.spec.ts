@@ -131,6 +131,13 @@ test('banners, offers, products, categories and services scroll sideways at the 
   expect((await size('[data-home-section="real-deals"] [data-product-item]'))[0]).toBe(272);
   expect((await size('[data-home-section="categories"] li'))[0]).toBe(130);
   expect(await size('[data-home-section="services"] li')).toEqual([256, 365]);
+  // Every card in a row is the same height, whatever the name length (as on desktop).
+  for (const sec of ['real-deals', 'patio', 'trending']) {
+    const heights = await page
+      .locator(`[data-home-section="${sec}"] [data-product-item]`)
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(new Set(heights).size, sec).toBe(1);
+  }
   // No "View all" or offer arrows on phones.
   await expect(page.getByRole('link', { name: /^View all/ }).first()).toBeHidden();
   await expect(page.getByRole('button', { name: 'Next offers' })).toBeHidden();
