@@ -263,6 +263,18 @@ test.describe('homepage sections below the banners (Figma 11698:12356)', () => {
     await next.click();
     await expect.poll(() => track.evaluate((t) => t.scrollLeft)).toBeGreaterThan(400);
     await expect(prev).toBeEnabled();
+    // Let the smooth scroll settle first (a click mid-scroll stops short in WebKit).
+    await expect
+      .poll(() =>
+        track.evaluate(
+          (t) =>
+            new Promise((resolve) => {
+              const a = t.scrollLeft;
+              setTimeout(() => resolve(t.scrollLeft === a), 150);
+            }),
+        ),
+      )
+      .toBe(true);
     await next.click();
     await expect(next).toBeDisabled();
   });
