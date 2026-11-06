@@ -2,6 +2,7 @@
 // Component modules register with Alpine.data() inside `alpine:init`, exactly
 // as they would in an inline <script> in a .phtml template. See ADR 0003.
 import './reset.js'; // first: a hard refresh clears saved state before components start
+import './fonts.js';
 import Alpine from '@alpinejs/csp';
 import './components/dialog.js';
 import './components/disclosure.js';

@@ -17,6 +17,7 @@
       },
       "display": {
         "$value": [
+          "canada-type-gibson",
           "Gibson",
           "Inter",
           "system-ui",
@@ -27,7 +28,7 @@
           "Arial",
           "sans-serif"
         ],
-        "$description": "Figma: Gibson Bold for headings. Licensed font – not included; Inter (same sizes and weights) stands in until Gibson is loaded, e.g. via Adobe Fonts."
+        "$description": "Figma: Gibson Bold for headings. Licensed via Adobe Fonts (web project lca7fcm, family canada-type-gibson, loaded in prototype/src/layouts/base.njk); Inter stands in if the kit doesn’t load."
       },
       "mono": {
         "$value": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],

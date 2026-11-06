@@ -47,7 +47,7 @@
 
 /* Inter, self-hosted (SIL OFL – public/fonts/Inter-OFL.txt). One variable
    file, Latin only, covers weights 400–700. It is the body font and the
-   stand-in for headings while Gibson (licensed) isn't loaded: --font-display
+   stand-in for headings if Adobe Fonts doesn't deliver Gibson: --font-display
    lists Gibson first, so it takes over as soon as it is available. */
 @font-face {
   font-family: Inter;
