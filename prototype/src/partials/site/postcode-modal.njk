@@ -7,15 +7,19 @@
   a click outside skip it (remembered on this device), and the header's
   "Where do you want your items?" opens it again.
 
-  Postcode field: an ARIA 1.2 combobox with a list of suggestions. PROTOTYPE:
-  whatever is typed, the one suggestion is {{ choice.postcode }}; choosing it
-  and confirming sets delivery to it and collection from {{ choice.branch }}.
-  The suggestion list isn't in the design yet – ASSUMPTION.
+  Postcode field (from 640 px): an ARIA 1.2 combobox with a list of
+  suggestions. PROTOTYPE: whatever is typed, the one suggestion is
+  {{ choice.postcode }}; choosing it and confirming sets delivery to it and
+  collection from {{ choice.branch }}. The suggestion list isn't in the
+  desktop design – ASSUMPTION.
 
-  Phones (below 640 px): the same modal, full width and pinned to the top of
-  the screen so the keyboard doesn't cover the field – walmart.com opens its
-  location panel from the top on phones too (06/11/2026). Image smaller,
-  buttons stacked. ASSUMPTION until the mobile design arrives.
+  Phones (below 640 px) – Figma 1.2_Homepage - Location - Mobile 11831:3252:
+  a bottom sheet (full width, rounded top), Confirm above "Continue without
+  postcode". Tapping the postcode field opens the full-screen postcode
+  search (Figma 11831:4358): the field and Cancel at the top, "Search
+  results" below. PROTOTYPE: the results are the design's rows
+  (site.json locationChoice.results) and any of them sets
+  {{ choice.postcode }}; the sheet then shows it, ready to confirm.
 #}
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/field.njk" import fieldIcon %}
@@ -23,17 +27,25 @@
 {% macro postcodeModal(choice, autoOpen = true) %}
   <dialog id="postcode-modal" x-data="initPostcodeModal" x-ref="dialog" aria-labelledby="postcode-modal-title" aria-describedby="postcode-modal-text"
     data-postcode="{{ choice.postcode }}" data-branch="{{ choice.branch }}" data-auto-open="{{ 'true' if autoOpen else 'false' }}"
-    class="mx-auto mt-0 mb-auto w-full max-w-none overflow-visible rounded-b-xl bg-transparent p-0 shadow-modal backdrop:bg-scrim sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-[592px] sm:rounded-xl"
+    class="mx-auto mt-auto mb-0 w-full max-w-none overflow-visible rounded-t-xl bg-transparent p-0 shadow-modal backdrop:bg-scrim sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-[592px] sm:rounded-xl"
     @click="onBackdropClick" @cancel="onCancel" @close="onClose" @open-postcode.window="open">
     <form novalidate @submit.prevent="confirm">
-      <div class="flex flex-col items-center gap-4 bg-bg p-6 sm:rounded-t-xl sm:p-8">
-        <img src="/site/img/postcode-modal.png" width="120" height="120" alt="" class="size-20 sm:size-30" />
+      <div class="flex flex-col items-center gap-4 rounded-t-xl bg-bg px-4 py-8 sm:p-8">
+        <img src="/site/img/postcode-modal.png" width="120" height="120" alt="" class="size-30" />
         <div class="flex w-full flex-col gap-2 text-center">
           <h2 id="postcode-modal-title" class="text-xl leading-7 font-bold text-modal-title">Enter your postcode</h2>
           <p id="postcode-modal-text" class="text-base leading-6 text-modal-text">See accurate prices and stock availability for your area.</p>
         </div>
 
-        <div class="relative w-full">
+        {# Phones: a tap target drawn as the field; it opens the postcode search. #}
+        <button type="button" x-ref="phoneField" class="field h-14 w-full text-left sm:hidden" aria-haspopup="dialog" aria-controls="postcode-search" aria-describedby="postcode-error" @click="openSearch" data-postcode-phone-field>
+          <span class="sr-only">Postcode: </span>
+          <span class="min-w-0 flex-1 truncate text-base leading-6 text-field-placeholder" x-show="noQuery">e.g. {{ choice.postcode }}</span>
+          <span class="min-w-0 flex-1 truncate text-base leading-6 text-field-value" x-show="hasQuery" x-text="query" x-cloak></span>
+          {{ fieldIcon('search', 'field-action') }}
+        </button>
+
+        <div class="relative w-full max-sm:hidden">
           <label for="postcode-input" class="sr-only">Postcode</label>
           {# Library Input field, drawn 56 px tall in this design. #}
           <div class="field h-14">
@@ -52,14 +64,45 @@
               <span class="text-sm leading-5 text-modal-text">{{ choice.area }}</span>
             </li>
           </ul>
-          <p id="postcode-error" class="field-hint field-message-error text-left" x-show="error" x-text="error" x-cloak></p>
         </div>
+        <p id="postcode-error" class="field-hint field-message-error -mt-2.5 w-full text-left" x-show="error" x-text="error" x-cloak></p>
       </div>
 
-      <div class="flex flex-col gap-3 rounded-b-xl bg-modal-footer p-6 sm:flex-row sm:gap-4">
-        <button type="button" class="{{ buttonClasses('tertiary', true, 'xl') | trim }} btn-neutral" @click="skip">Continue without postcode</button>
+      {# Phones: stacked, Confirm first (Figma mobile). From 640 px: "Continue without postcode" left, Confirm right. #}
+      <div class="flex flex-col gap-4 bg-modal-footer px-4 pt-6 pb-12 sm:flex-row-reverse sm:rounded-b-xl sm:p-6">
         <button type="submit" class="{{ buttonClasses('primary', true, 'xl') | trim }}">Confirm</button>
+        <button type="button" class="{{ buttonClasses('tertiary', true, 'xl') | trim }} btn-neutral" @click="skip">Continue without postcode</button>
       </div>
     </form>
+
+    {# Phone postcode search (Figma 11831:4358) – full screen, over the sheet. #}
+    <dialog id="postcode-search" x-ref="search" aria-label="Find your postcode"
+      class="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink-strong" @cancel="onSearchCancel" @close="onSearchClose" data-postcode-search>
+      <div class="flex h-full flex-col">
+        <div class="flex items-center gap-4 border-b border-rule p-4">
+          <label for="postcode-search-input" class="sr-only">Postcode</label>
+          <div class="field h-12 min-w-0 flex-1">
+            <input id="postcode-search-input" x-ref="searchInput" type="text" role="combobox" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"
+              aria-autocomplete="list" aria-controls="postcode-results" aria-expanded="true" :aria-activedescendant="resultId"
+              placeholder="e.g. {{ choice.postcode }}" :value="query" @input="onSearchInput" @keydown="onSearchKeydown" />
+            {{ fieldIcon('search', 'field-action') }}
+          </div>
+          <button type="button" class="{{ buttonClasses('tertiary', false, 'xl') | trim }} btn-neutral shrink-0" @click="closeSearch">Cancel</button>
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto p-4">
+          <h3 id="postcode-results-title" class="text-base leading-6 font-medium text-ink-strong">Search results</h3>
+          {# Selected state is set from the script (paintResults). #}
+          <ul id="postcode-results" role="listbox" aria-labelledby="postcode-results-title" x-ref="results">
+            {% for r in choice.results %}
+              <li id="postcode-result-{{ loop.index0 }}" role="option" aria-selected="false" data-index="{{ loop.index0 }}"
+                class="flex cursor-pointer flex-col gap-1 py-4 {{ 'border-b border-rule' if not loop.last }}" @click="chooseResult" @pointermove="hoverResult">
+                <span class="text-base leading-6 text-ink-strong">{{ r.line1 }}</span>
+                <span class="text-base leading-6 text-field-hint">{{ r.line2 }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </dialog>
   </dialog>
 {% endmacro %}

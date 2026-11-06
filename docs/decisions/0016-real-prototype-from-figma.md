@@ -154,9 +154,15 @@ the Figma screens. It will later be deployed (GitHub + Vercel), but not yet.
       420 px tall; 24 px padding and the M button on banners and promos;
       products before the promo in Trending Tools; no "View all" or offer
       arrows.
+    - **Postcode modal on phones** (below 640 px, Figma 11831:3252 and
+      11831:4358): a bottom sheet with Confirm above "Continue without
+      postcode"; tapping its postcode field opens a full-screen postcode
+      search (field and Cancel at the top, "Search results" below). The
+      results are the design's placeholder rows; any of them sets GU1 1LA
+      and returns to the sheet, ready to confirm. From 640 px the modal
+      keeps its suggestion list.
     - **Kept from before** (no mobile design for them): the menu drawer
-      (walmart.com), full-screen search, and the postcode modal pinned to
-      the top. Trade card promo and footer as before; Trustpilot and
+      (walmart.com) and the full-screen product search. Trade card promo and footer as before; Trustpilot and
       social centred when the footer stacks (below 1200 px).
 
 ## Consequences and open points

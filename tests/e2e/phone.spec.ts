@@ -1,7 +1,7 @@
 // Phone layout of the real prototype (below 1024 px), after walmart.com on
 // phones (ADR 0016 decision 16). Runs in the phone projects only.
 import { expect, test } from '@playwright/test';
-import { location } from './header';
+import { choosePostcode, location, postcodeField } from './header';
 
 test.beforeEach(async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
@@ -85,18 +85,51 @@ test('search opens full screen with suggestions; the arrow fills the field; Canc
   await expect(sheet).toBeHidden();
 });
 
-test('the postcode modal opens from the location bar, full width at the top of the screen', async ({
-  page,
-}) => {
+test('postcode modal: a bottom sheet with Confirm first (Figma 11831:3252)', async ({ page }) => {
   await expect(location(page)).toContainText('Where do you want your items?');
   await location(page).click();
   const modal = page.getByRole('dialog', { name: 'Enter your postcode' });
   await expect(modal).toBeVisible();
   const box = (await modal.boundingBox())!;
-  expect(Math.round(box.y)).toBe(0);
-  expect(Math.round(box.width)).toBe(page.viewportSize()!.width);
-  await page.getByRole('combobox', { name: 'Postcode' }).fill('g');
-  await page.getByRole('option', { name: /GU1 1LA/ }).click();
+  const view = page.viewportSize()!;
+  expect(Math.round(box.width)).toBe(view.width);
+  expect(Math.round(box.y + box.height)).toBe(view.height);
+  const confirm = (await modal.getByRole('button', { name: 'Confirm' }).boundingBox())!;
+  const skip = (await modal
+    .getByRole('button', { name: 'Continue without postcode' })
+    .boundingBox())!;
+  expect(confirm.y).toBeLessThan(skip.y);
+  // Confirm with nothing chosen says what to do, on the field.
+  await modal.getByRole('button', { name: 'Confirm' }).click();
+  await expect(postcodeField(page)).toHaveAccessibleDescription(
+    'Enter your postcode, or continue without one.',
+  );
+});
+
+test('the postcode field opens a full-screen search; a result fills the sheet (Figma 11831:4358)', async ({
+  page,
+}) => {
+  await location(page).click();
+  const field = postcodeField(page);
+  await field.click();
+  const search = page.getByRole('dialog', { name: 'Find your postcode' });
+  await expect(search).toBeVisible();
+  const input = search.getByRole('combobox', { name: 'Postcode' });
+  await expect(input).toBeFocused();
+  await expect(search.getByRole('heading', { name: 'Search results' })).toBeVisible();
+  await expect(search.getByRole('option')).toHaveCount(5);
+  // Keyboard: arrows move through the results.
+  await input.press('ArrowDown');
+  await expect(input).toHaveAttribute('aria-activedescendant', 'postcode-result-0');
+  // Cancel goes back to the sheet without a choice.
+  await search.getByRole('button', { name: 'Cancel' }).click();
+  await expect(search).toBeHidden();
+  await expect(field).toBeFocused();
+  await expect(field).toContainText('e.g. GU1 1LA');
+  // Choosing a result fills the sheet; Confirm sets the location.
+  await choosePostcode(page);
+  await expect(search).toBeHidden();
+  await expect(field).toContainText('GU1 1LA');
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(location(page)).toContainText('Delivery to GU1 1LA');
   await expect(location(page)).toContainText('Collect from Selco Guildford');

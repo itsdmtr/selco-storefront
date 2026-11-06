@@ -24,6 +24,11 @@ document.addEventListener('alpine:init', () => {
     selected: false,
     error: '',
     invalid: 'false',
+    // Phones: the field is a button showing the query; search is full screen.
+    hasQuery: false,
+    noQuery: true,
+    result: -1,
+    resultId: null,
 
     init() {
       // First visit: nothing chosen and not skipped yet (site pages only).
@@ -33,12 +38,25 @@ document.addEventListener('alpine:init', () => {
 
     open() {
       const saved = savedChoice();
-      this.query = saved ? saved.postcode : '';
+      this.setQuery(saved ? saved.postcode : '');
       this.selected = Boolean(saved);
       this.setError('');
       this.collapse();
       if (!this.$refs.dialog.open) this.$refs.dialog.showModal();
-      this.$refs.input.focus();
+      this.field().focus();
+    },
+
+    setQuery(value) {
+      this.query = value;
+      this.hasQuery = value.trim().length > 0;
+      this.noQuery = !this.hasQuery;
+    },
+
+    /** The visible postcode control: the combobox, or the phone field button. */
+    field() {
+      return this.$refs.input.getClientRects().length > 0
+        ? this.$refs.input
+        : this.$refs.phoneField;
     },
 
     close() {
@@ -47,7 +65,7 @@ document.addEventListener('alpine:init', () => {
 
     // --- combobox --------------------------------------------------------
     onInput(event) {
-      this.query = event.target.value;
+      this.setQuery(event.target.value);
       this.selected = false;
       this.setError('');
       if (this.query.trim()) this.expand(-1);
@@ -94,7 +112,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     choose() {
-      this.query = this.$root.dataset.postcode;
+      this.setQuery(this.$root.dataset.postcode);
       this.selected = true;
       this.setError('');
       this.collapse();
@@ -114,8 +132,8 @@ document.addEventListener('alpine:init', () => {
             ? 'Choose your postcode from the list.'
             : 'Enter your postcode, or continue without one.',
         );
-        if (this.query.trim()) this.expand(-1);
-        this.$refs.input.focus();
+        if (this.query.trim() && this.field() === this.$refs.input) this.expand(-1);
+        this.field().focus();
         return;
       }
       const choice = { postcode: this.$root.dataset.postcode, branch: this.$root.dataset.branch };
@@ -140,6 +158,77 @@ document.addEventListener('alpine:init', () => {
     // A click on the ::backdrop targets the <dialog> element itself.
     onBackdropClick(event) {
       if (event.target === this.$refs.dialog) this.close();
+    },
+
+    // --- phone postcode search (full screen) --------------------------------
+    openSearch() {
+      this.paintResults(-1);
+      this.$refs.search.showModal();
+      this.$refs.searchInput.focus();
+    },
+
+    closeSearch() {
+      this.$refs.search.close();
+    },
+
+    onSearchCancel(event) {
+      // Escape closes only the search, not the sheet behind it.
+      event.stopPropagation();
+    },
+
+    onSearchClose() {
+      this.$refs.phoneField.focus();
+    },
+
+    onSearchInput(event) {
+      this.setQuery(event.target.value);
+      this.selected = false;
+      this.setError('');
+      this.paintResults(-1);
+    },
+
+    onSearchKeydown(event) {
+      const n = this.$refs.results.children.length;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        this.paintResults((this.result + 1) % n);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        this.paintResults(this.result <= 0 ? n - 1 : this.result - 1);
+      } else if (event.key === 'Enter' && this.result >= 0) {
+        event.preventDefault();
+        this.pickResult();
+      }
+    },
+
+    // Mouse only: the screen opens under a finger, and a hover there would
+    // pre-select a result.
+    hoverResult(event) {
+      if (event.pointerType !== 'mouse') return;
+      const k = Number(event.currentTarget.dataset.index);
+      if (k !== this.result) this.paintResults(k);
+    },
+
+    chooseResult(event) {
+      this.paintResults(Number(event.currentTarget.dataset.index));
+      this.pickResult();
+    },
+
+    // PROTOTYPE: every result is the one postcode in data-postcode.
+    pickResult() {
+      this.setQuery(this.$root.dataset.postcode);
+      this.selected = true;
+      this.setError('');
+      this.closeSearch();
+    },
+
+    paintResults(k) {
+      this.result = k;
+      this.resultId = k >= 0 ? `postcode-result-${k}` : null;
+      [...this.$refs.results.children].forEach((li, i) => {
+        li.setAttribute('aria-selected', i === k ? 'true' : 'false');
+        li.classList.toggle('bg-brand-subtle', i === k);
+      });
     },
 
     // However it closes without a choice, don't ask again on the next visit.

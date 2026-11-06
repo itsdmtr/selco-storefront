@@ -1,7 +1,7 @@
 // Behaviour of the listing design drafts (ADR 0013): tile → method sheet,
 // list view quick add, view toggle.
 import { expect, test, type Page } from '@playwright/test';
-import { closeMenu, vatSwitch } from './header';
+import { choosePostcode, closeMenu, vatSwitch } from './header';
 
 test.describe('listing grid uses the final product card (PR-NAV-02, PR-FUL-02)', () => {
   test.beforeEach(async ({ page }) => {
@@ -291,8 +291,7 @@ test.describe('draft pages follow the location chosen in the header (PR-LOC-01/0
     await page.goto('/design/basket.html');
     await page.getByRole('link', { name: 'Change postcode' }).click();
     const modal = page.getByRole('dialog', { name: 'Enter your postcode' });
-    await modal.getByRole('combobox').fill('gu');
-    await modal.getByRole('option', { name: /GU1 1LA/ }).click();
+    await choosePostcode(page);
     await modal.getByRole('button', { name: 'Confirm' }).click();
     await expect(page.locator('#grp-collect')).toHaveText(`Collect from ${chosen.branch}`);
     await expect(page.locator('#grp-deliver')).toHaveText(`Delivery to ${chosen.postcode}`);

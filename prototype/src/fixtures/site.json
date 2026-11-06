@@ -71,9 +71,31 @@
     }
   ],
   "locationChoice": {
-    "_note": "Postcode modal (Figma 11811:7548): whatever is typed, the one suggestion is this postcode, which sets delivery to it and collection from this branch. Values chosen for the prototype.",
+    "_note": "Postcode modal (Figma 11811:7548): whatever is typed, the one suggestion is this postcode, which sets delivery to it and collection from this branch. Values chosen for the prototype. Phone search results (Figma 11831:4358) are the designer's placeholder rows: choosing any of them sets this postcode and branch.",
     "postcode": "GU1 1LA",
     "area": "Guildford",
-    "branch": "Selco Guildford"
+    "branch": "Selco Guildford",
+    "results": [
+      {
+        "line1": "GU1",
+        "line2": "Guildford"
+      },
+      {
+        "line1": "GU1 1LA",
+        "line2": "1 Waterside Mews, Stoughton Road, Guildford"
+      },
+      {
+        "line1": "GU1 1LA",
+        "line2": "2 Waterside Mews, Stoughton Road, Guildford"
+      },
+      {
+        "line1": "GU1 1LA",
+        "line2": "3 Waterside Mews, Stoughton Road, Guildford"
+      },
+      {
+        "line1": "GU1 1LA",
+        "line2": "4 Waterside Mews, Stoughton Road, Guildford"
+      }
+    ]
   }
 }

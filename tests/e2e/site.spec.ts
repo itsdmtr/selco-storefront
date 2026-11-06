@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { closeMenu, location, vatSwitch } from './header';
+import { choosePostcode, closeMenu, location, postcodeField, vatSwitch } from './header';
 
 // The postcode modal opens on the first visit and makes the page behind it
 // inert. Other tests start as a returning visitor who skipped it.
@@ -273,7 +273,7 @@ test.describe('postcode modal (Figma 11811:7548)', () => {
     await expect(modal).toHaveAccessibleDescription(
       'See accurate prices and stock availability for your area.',
     );
-    await expect(page.getByRole('combobox', { name: 'Postcode' })).toBeFocused();
+    await expect(postcodeField(page)).toBeFocused();
     await expect(location(page)).toContainText('Not specified');
   });
 
@@ -291,7 +291,9 @@ test.describe('postcode modal (Figma 11811:7548)', () => {
 
   test('any text suggests GU1 1LA; choosing and confirming sets delivery and collection', async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, 'suggestion list from 640 px; phones search full screen (phone.spec)');
     await page.goto('/site/index.html');
     const input = page.getByRole('combobox', { name: 'Postcode' });
     await input.fill('sw1');
@@ -314,14 +316,16 @@ test.describe('postcode modal (Figma 11811:7548)', () => {
     await expect(location(page)).toContainText('Delivery to GU1 1LA');
   });
 
-  test('clicking the suggestion chooses it', async ({ page }) => {
+  test('clicking the suggestion chooses it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'suggestion list from 640 px; phones search full screen (phone.spec)');
     await page.goto('/site/index.html');
     await page.getByRole('combobox', { name: 'Postcode' }).fill('g');
     await page.getByRole('option', { name: /GU1 1LA/ }).click();
     await expect(page.getByRole('combobox', { name: 'Postcode' })).toHaveValue('GU1 1LA');
   });
 
-  test('Confirm without a chosen postcode explains what to do', async ({ page }) => {
+  test('Confirm without a chosen postcode explains what to do', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'combobox from 640 px; the phone message is checked in phone.spec');
     await page.goto('/site/index.html');
     await page.getByRole('button', { name: 'Confirm' }).click();
     const input = page.getByRole('combobox', { name: 'Postcode' });
@@ -335,7 +339,8 @@ test.describe('postcode modal (Figma 11811:7548)', () => {
     await expect(page.getByRole('dialog', { name: 'Enter your postcode' })).toBeVisible();
   });
 
-  test('Escape closes the list first, then skips', async ({ page }) => {
+  test('Escape closes the list first, then skips', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'suggestion list from 640 px');
     await page.goto('/site/index.html');
     const input = page.getByRole('combobox', { name: 'Postcode' });
     await input.fill('a');
@@ -351,8 +356,7 @@ test.describe('postcode modal (Figma 11811:7548)', () => {
   }) => {
     await page.goto('/site/index.html');
     const modal = page.getByRole('dialog', { name: 'Enter your postcode' });
-    await page.getByRole('combobox', { name: 'Postcode' }).fill('a');
-    await page.getByRole('option', { name: /GU1 1LA/ }).click();
+    await choosePostcode(page);
     await page.getByRole('button', { name: 'Confirm' }).click();
     await (await vatSwitch(page)).click();
     await closeMenu(page);
@@ -399,7 +403,7 @@ test.describe('postcode modal (Figma 11811:7548)', () => {
     await expect(modal).toBeHidden();
     await location(page).click();
     await expect(modal).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Postcode' })).toBeFocused();
+    await expect(postcodeField(page)).toBeFocused();
   });
 });
 
