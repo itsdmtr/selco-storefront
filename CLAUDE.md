@@ -126,9 +126,12 @@ in a comment at the top of the partial.
 
 ## Rules
 
-- **Localhost only for now.** No git remote, no push, no hosted Supabase or
-  other cloud services, no deploys. All servers bind to localhost/127.0.0.1.
-  The GitHub Actions workflow stays dormant until a private remote is approved.
+- **Hosting (ADR 0012, revised 06/11/2026):** one remote – the private
+  GitHub repo `itsdmtr/selco-storefront`; the static prototype deploys to
+  Vercel from it (`vercel.json`). The production URL is public (Hobby plan),
+  so pages stay `noindex` and nothing confidential goes into the build. No
+  hosted Supabase or other cloud services; local servers bind to
+  localhost/127.0.0.1. Ask before changing hosting, visibility or protection.
 
 - Never invent Selco brand assets (logo, colours, fonts), facts, prices,
   branches or data. Placeholders are marked `TODO: from Figma` or

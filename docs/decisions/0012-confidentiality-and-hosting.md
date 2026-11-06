@@ -1,6 +1,6 @@
 # 0012 – Confidentiality and repo hosting
 
-- **Status:** Accepted
+- **Status:** Accepted – revised 06/11/2026 (private GitHub remote, Vercel deploys)
 - **Date:** 03/11/2026
 
 ## Context
@@ -13,11 +13,30 @@ The RFP pack is confidential to invited bidders (RFP §15).
   referenced by path only. `*.pdf` is gitignored.
 - `docs/context.md` holds our own summary; requirement IDs are used for
   traceability, titles are paraphrased.
-- **Everything runs on localhost for now** (decided 03/11/2026): no git
+- **Hosting (revised 06/11/2026):** the repo has one remote, the **private**
+  GitHub repository `itsdmtr/selco-storefront`, and the static prototype is
+  deployed to **Vercel** from it (Hobby plan, connected in the Vercel
+  dashboard; config in `vercel.json`). Pushes to `main` deploy production;
+  other branches and pull requests deploy previews. CI (GitHub Actions) runs
+  on push and pull request with read-only permissions and no secrets.
+- **Protection – accepted risk:** on the Hobby plan only preview deployments
+  sit behind Vercel Authentication; the **production URL is public** to
+  anyone who has it (user's decision, 06/11/2026). Mitigation: nothing is
+  indexed – `X-Robots-Tag: noindex, nofollow, noarchive` on every response,
+  `robots.txt` disallows all, every page has `<meta name="robots"
+content="noindex, nofollow">`. Don't share the production URL publicly;
+  move to Pro with "All Deployments" protection before sharing client work
+  more widely.
+- Still local only: Supabase (no hosted project) and anything that needs
+  credentials or licence keys. The data demo (`/data-demo.html`) needs the
+  local Supabase, so it doesn't work on the deployment (no Supabase settings
+  are set in Vercel, by design).
+- Originally (03/11/2026) everything ran on localhost: no git
   remote, no hosted Supabase, no cloud environments or deploys. Local
   services must bind to 127.0.0.1 only. Supabase's Docker containers publish
   on all interfaces by default; set Docker's default bind address to
   127.0.0.1 (Docker Desktop → Settings → Docker Engine → `"ip": "127.0.0.1"`).
-- The repo is **local only** for now. If a remote is added it must be
-  **private**. Nothing from the RFP may go to a public remote.
+- The remote must stay **private**. Nothing from the RFP may go to a public
+  remote or into a deployment; `docs/context.md` (our RFP summary) is not
+  part of the build.
 - No real Selco brand assets, data, prices, branches or customer data.
