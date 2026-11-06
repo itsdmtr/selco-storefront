@@ -36,9 +36,9 @@
         <div>
           <label :for="line.inputId" class="sr-only">Quantity of <span x-text="line.name"></span></label>
           <div class="field w-40">
-            <button type="button" class="field-step field-icon" @click="decrement" :data-id="line.id" :disabled="line.atMin">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
+            <button type="button" class="field-step" @click="decrement" :data-id="line.id" :disabled="line.atMin">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
             <input type="text" inputmode="numeric" pattern="[0-9]*" class="text-center" :id="line.inputId" :value="line.qty" :data-id="line.id" @change="onQty" :aria-invalid="line.isOver" />
-            <button type="button" class="field-step field-action" @click="increment" :data-id="line.id" :disabled="line.atMax">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity</span></button>
+            <button type="button" class="field-step" @click="increment" :data-id="line.id" :disabled="line.atMax">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity</span></button>
           </div>
         </div>
         <p class="text-right font-bold text-ink" x-text="line.totalText"></p>

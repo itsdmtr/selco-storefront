@@ -512,9 +512,12 @@ html:not([data-vat-mode='inc']) .vat-inc {
     color: var(--field-action);
   }
 
-  /* − / + inside a quantity field: 24 px icon, 32 px target. */
+  /* − / + inside a quantity field: 24 px icon, 32 px target. Both icons in
+     the value colour (Figma "Quantity", slate-800), not the generic input
+     icon colours; grey when disabled. */
   .field-step {
     display: inline-flex;
+    color: var(--color-field-value);
     flex-shrink: 0;
     align-items: center;
     justify-content: center;

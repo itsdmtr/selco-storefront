@@ -505,7 +505,7 @@
       },
       "field-value": {
         "$value": "{color.brand.slate-800}",
-        "$description": "Quantity stepper value."
+        "$description": "Quantity stepper value and its − / + icons (Figma Quantity)."
       },
       "footer": {
         "$value": "{color.brand.blue-800}",
@@ -585,7 +585,7 @@
       },
       "field-icon-action": {
         "$value": "{color.brand.blue-400}",
-        "$description": "Trailing icon in an input (an action, e.g. search or +)."
+        "$description": "Trailing icon in an input (an action, e.g. search). Not the quantity stepper, which uses field-value."
       },
       "field-disabled-bg": {
         "$value": "{color.brand.slate-50}",
