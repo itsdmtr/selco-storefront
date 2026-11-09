@@ -3,7 +3,7 @@
 export const JOURNEY_PAGES = [
   '/site/index.html',
   '/site/listing.html',
-  '/design/product.html',
+  '/site/product/rugby-premium-cement-25kg.html',
   '/design/basket.html',
   '/design/checkout.html',
   '/design/confirmation.html',

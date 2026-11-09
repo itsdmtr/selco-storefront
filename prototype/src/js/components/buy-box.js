@@ -31,6 +31,10 @@ document.addEventListener('alpine:init', () => {
     stickyQty: '',
     stuck: false,
     // Collect (c) and Deliver (d)
+    cUnit: '',
+    cBasis: '',
+    dUnit: '',
+    dBasis: '',
     cLabel: '',
     cTotal: '',
     cOver: false,
@@ -70,6 +74,26 @@ document.addEventListener('alpine:init', () => {
     init() {
       this.cfg = JSON.parse(this.$el.dataset.config);
       this.qty = this.cfg.qty;
+      // Final PDP: unit prices follow the header's VAT switch.
+      if (this.cfg.followVat) {
+        this.cfg.mode = document.documentElement.dataset.vatMode === 'inc' ? 'inc' : 'ex';
+        window.addEventListener('vat-mode', (event) => {
+          this.cfg.mode = event.detail.mode === 'inc' ? 'inc' : 'ex';
+          this.sync();
+        });
+      }
+      // Final PDP options: a pallet is N bags – its price, unit and stock (in
+      // pallets) replace the bag's. ASSUMPTION until designed.
+      this.base = { exVat: this.cfg.exVat, uom: this.cfg.uom, name: this.cfg.name };
+      this.per = 1;
+      window.addEventListener('pdp-option', (event) => {
+        const { multiplier, uom, label } = event.detail;
+        this.per = multiplier;
+        this.cfg.exVat = this.base.exVat * multiplier;
+        this.cfg.uom = uom || this.base.uom;
+        this.cfg.name = `${this.base.name} – ${label}`;
+        this.setQty(this.qty);
+      });
       this.sync();
       if ('sticky' in this.$el.dataset && 'IntersectionObserver' in window) {
         this.watchActions(this.$el.querySelector('[data-actions]'));
@@ -98,7 +122,12 @@ document.addEventListener('alpine:init', () => {
     },
 
     sync() {
-      const max = Math.max(limitFor(this.cfg.collection), limitFor(this.cfg.delivery), 1);
+      // Stock is counted in the base unit; an option of N units has a Nth of it.
+      const limit = (m) => {
+        const n = limitFor(m);
+        return n === NO_LIMIT ? n : Math.floor(n / (this.per ?? 1));
+      };
+      const max = Math.max(limit(this.cfg.collection), limit(this.cfg.delivery), 1);
       this.atMin = this.qty <= 1;
       this.atMax = this.qty >= max;
       this.stickyQty = `Qty ${this.qty}`;
@@ -107,18 +136,22 @@ document.addEventListener('alpine:init', () => {
         ['d', 'delivery', 'Deliver'],
       ]) {
         const m = this.cfg[key];
-        const limit = limitFor(m);
+        const available = limit(m);
         const unit = this.unit(key);
-        const over = m.can && this.qty > limit;
+        const over = m.can && this.qty > available;
         this[`${k}Over`] = over;
-        this[`${k}OverText`] = over
-          ? this.say(
-              `Only ${limit} available${key === 'collection' && m.place ? ` at ${m.place}` : ' for delivery'}. Lower the quantity or try the other option.`,
-            )
-          : '';
+        const where = key === 'collection' && m.place ? ` at ${m.place}` : ' for delivery';
+        let overText = '';
+        if (over && available === 0)
+          overText = `Not enough stock${where} for one ${this.cfg.uom}. Try the other option.`;
+        else if (over)
+          overText = `Only ${available} available${where}. Lower the quantity or try the other option.`;
+        this[`${k}OverText`] = this.say(overText);
         // Not disabled while busy: disabling the focused button would drop focus.
         this[`${k}Disabled`] = !m.can || over;
         this[`${k}Label`] = this[`${k}Busy`] ? 'Adding…' : `${verb} ${this.qty}`;
+        this[`${k}Unit`] = formatPrice(unit);
+        this[`${k}Basis`] = `${this.cfg.mode === 'ex' ? 'ex.' : 'inc.'} VAT / ${this.cfg.uom}`;
         const total = (Math.round(unit * 100) * this.qty) / 100;
         this[`${k}Total`] = `${this.qty} × ${formatPrice(unit)} = ${formatPrice(total)}`;
       }

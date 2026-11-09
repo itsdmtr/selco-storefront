@@ -1,0 +1,193 @@
+{#
+  Product page – Figma "Selco – E-com Platform (Web)", 1.4_PDP 11856:11233
+  (desktop, 1600 px; work in progress). Hyvä boundary:
+  Magento_Catalog::product/view/*.phtml.
+
+  Desktop (from 1024 px): two equal columns 40 px apart (740 : 740 at
+  1600 px). Left: 90 px thumbnails, 40 px gap, the square main image. Right:
+  rating; Gibson 40/48 title; item code; "Add to project list" and "Share"
+  (36 px buttons); a rule 32 px below; then the options (pills), the price
+  (Gibson 40/48 with "ex. VAT / bag", inc. VAT under it) and Quantity.
+  Phones and tablets (no design yet – ASSUMPTION, following the listing):
+  one column – breadcrumb scrolls to its end, title block, the gallery
+  (swipe, thumbnails under it), then options, price and quantity.
+
+  Under the price: "How do you want it?" – the buy box from the wireframe and
+  design draft (partials/buy-box.njk, ADR 0014): one shared quantity, then
+  Collect and Deliver side by side, each with its branch, stock, unit price,
+  line total and action; over-stock warnings, the stock finder and a sticky
+  action bar on phones. The quantity takes the Figma look.
+
+  ASSUMPTIONS until designed:
+    - The Collect / Deliver panels (the design stops at Quantity).
+    - Overview, Benefits and Specifications (content from selcobw.com).
+    - Pallet options and their prices (fixtures/products.json).
+  Price, rating and stock come from the product's card, so they match.
+
+  p = catalogue entry (fixtures/products.json + card – see vite.config.js)
+#}
+{% from "partials/site/plp.njk" import breadcrumb %}
+{% from "partials/site/product-item.njk" import rating %}
+{% from "partials/buy-box.njk" import buyBox as methodBuyBox %}
+{% from "partials/dialog.njk" import dialog %}
+{% from "partials/site/ui-icon.njk" import uiIcon %}
+{% from "partials/button.njk" import buttonClasses %}
+
+{% macro gallery(p) %}
+  {% set c = p.card %}
+  {# Main image: a row of slides that scrolls (swipe on touch screens); the thumbnails jump to a slide. #}
+  <section aria-label="Images of {{ c.name }}" x-data="initGallery" class="min-w-0 lg:grid lg:grid-cols-[90px_minmax(0,1fr)] lg:items-start lg:gap-10" data-gallery>
+    <div tabindex="0" aria-label="Image gallery, {{ p.gallery | length }} images" class="flex snap-x snap-mandatory overflow-x-auto rounded-lg [scrollbar-width:none] lg:col-start-2 lg:row-start-1 [&::-webkit-scrollbar]:hidden" data-gallery-track @scroll="onScroll">
+      {% for g in p.gallery %}
+        <img src="{{ g.src }}" width="1220" height="1220" alt="{{ g.alt }}" class="aspect-square w-full shrink-0 snap-start object-contain"
+          {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} />
+      {% endfor %}
+    </div>
+    {% if p.gallery | length > 1 %}
+      <ul class="mt-3 flex gap-3 lg:col-start-1 lg:row-start-1 lg:mt-0 lg:flex-col" aria-label="Choose an image">
+        {% for g in p.gallery %}
+          <li>
+            <button type="button" class="block size-16 overflow-hidden rounded-lg border-[2.5px] border-transparent aria-[current=true]:border-primary sm:size-[90px]" aria-current="{{ 'true' if loop.first else 'false' }}" data-slide="{{ loop.index0 }}" @click="go">
+              <img src="{{ g.thumb }}" width="180" height="180" alt="" loading="lazy" class="size-full object-cover" />
+              <span class="sr-only">Image {{ loop.index }} of {{ p.gallery | length }}</span>
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+{% endmacro %}
+
+{# Price for one option: Gibson 40/48 lead, "ex. VAT / bag", the other basis under it. Follows the header's VAT switch. #}
+{% macro optionPrice(exVat, uom, deal) %}
+  {% for basis in ['ex', 'inc'] %}
+    <div class="vat-{{ basis }} flex flex-col gap-0.5">
+      <p class="flex flex-wrap items-baseline gap-x-1.5">
+        <span class="font-display text-display-xl font-bold {{ 'text-price-deal' if deal else 'text-primary' }}">{{ (exVat if basis == 'ex' else exVat | incVat) | gbp }}</span>
+        <span class="text-sm leading-5 text-ink-subtle">{{ basis }}. VAT{% if uom %} / {{ uom }}{% endif %}</span>
+      </p>
+      <p class="text-sm leading-5 text-ink-subtle">{{ (exVat | incVat if basis == 'ex' else exVat) | gbp }} {{ 'inc' if basis == 'ex' else 'ex' }}. VAT</p>
+    </div>
+  {% endfor %}
+{% endmacro %}
+
+{% macro buyBox(p, loc) %}
+  {% set c = p.card %}
+  {% set uid = 'pdp-' ~ c.id %}
+  {% set deal = c.badgeKind == 'deal' %}
+  {% set selected = p.options.selected if (p.options and p.options.selected) else 0 %}
+  <div class="flex flex-col gap-6 border-t border-rule pt-8 lg:col-start-2 lg:row-start-2">
+    {% if p.options %}
+      {# Pills (library Swatch): the radio is the pill's outline, so it shows focus itself. #}
+      <fieldset>
+        <legend class="text-base leading-6 font-medium text-ink-strong">{{ p.options.label }}</legend>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {% for o in p.options.values %}
+            <label class="relative inline-flex h-11 cursor-pointer items-center px-5 text-base leading-6 text-field-value has-checked:font-medium">
+              <input type="radio" name="{{ uid }}-option" value="{{ loop.index0 }}" data-label="{{ o.label }}" data-multiplier="{{ o.multiplier }}" data-uom="{{ o.uom }}" class="absolute inset-0 cursor-pointer appearance-none rounded-full border-2 border-rule bg-bg checked:border-primary" {% if loop.index0 == selected %}checked{% endif %} @change="onOption" />
+              <span class="pointer-events-none relative">{{ o.label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endif %}
+
+    <div>
+      <h2 class="sr-only">Price</h2>
+      {% if p.options %}
+        {% for o in p.options.values %}
+          <div data-option-price="{{ loop.index0 }}" {% if loop.index0 != selected %}hidden{% endif %}>{{ optionPrice(c.price.exVat * o.multiplier, o.uom, deal) }}</div>
+        {% endfor %}
+      {% else %}
+        {{ optionPrice(c.price.exVat, p.uom, deal) }}
+      {% endif %}
+    </div>
+
+    {# "How do you want it?" – shared quantity, Collect and Deliver panels (no price: it's above). #}
+    <div>
+      <h2 class="sr-only">How do you want it?</h2>
+      {{ methodBuyBox({
+        id: c.id, name: c.name, uom: p.uom or 'each', mode: 'ex', followVat: true,
+        price: c.price, collection: c.collection, delivery: c.delivery
+      }, loc, true, 'pdp-', false) }}
+    </div>
+  </div>
+{% endmacro %}
+
+{# Overview, Benefits and Specifications – ASSUMPTION until designed; the content is Selco's. #}
+{% macro details(p) %}
+  {% if p.overview.length or p.specs.length %}
+    <div class="mt-16 grid grid-cols-1 gap-12 border-t border-rule pt-12 lg:grid-cols-2 lg:gap-10">
+      {% if p.overview.length %}
+        <section aria-labelledby="pdp-overview" class="min-w-0">
+          <h2 id="pdp-overview" class="font-display text-display-lg font-bold text-heading">Overview</h2>
+          <div class="mt-4 flex max-w-prose flex-col gap-4 text-base leading-6 text-ink-strong">
+            {% for para in p.overview %}<p>{{ para }}</p>{% endfor %}
+          </div>
+          {% if p.benefits.length %}
+            <h3 class="mt-8 text-lg leading-7 font-bold text-ink-strong">Benefits</h3>
+            <ul class="mt-3 flex max-w-prose list-disc flex-col gap-2 pl-5 text-base leading-6 text-ink-strong">
+              {% for b in p.benefits %}<li>{{ b }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </section>
+      {% endif %}
+      {% if p.specs.length %}
+        <section aria-labelledby="pdp-specs" class="min-w-0">
+          <h2 id="pdp-specs" class="font-display text-display-lg font-bold text-heading">Specifications</h2>
+          <dl class="mt-4 border-t border-rule text-base leading-6">
+            {% for s in p.specs %}
+              <div class="grid grid-cols-2 gap-4 border-b border-rule py-3">
+                <dt class="text-ink-subtle">{{ s[0] }}</dt>
+                <dd class="break-words text-ink-strong">{{ s[1] }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        </section>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{# Stock at other branches (PR-LOC-11) – as on the draft PDP; branches are fictional. #}
+{% macro stockFinder(c, loc) %}
+  <div x-data="initDialog">
+    {% call dialog('stock-finder', 'Stock near ' ~ loc.deliveryPostcode, 'right') %}
+      <p class="text-sm text-ink-muted">Nearest first. Collection stock for {{ c.name }}.</p>
+      <ul class="mt-3 divide-y divide-divider">
+        {% for b in [[loc.collectionBranch, '2.1 miles', (c.collection.qty ~ ' in stock') if c.collection.qty else 'Available to order', 'current'], ['Riverside Depot', '3.4 miles', '12 in stock', 'switch'], ['Hillside Yard', '8.0 miles', 'Out of stock', ''], ['Eastfield Branch', '11.2 miles', 'Not sold here', '']] %}
+          <li class="flex flex-wrap items-center justify-between gap-3 py-3"{% if b[3] == 'current' %} data-loc-show="set"{% endif %}>
+            <div><p class="font-bold text-ink">{{ b[0] }}{% if b[3] == 'current' %} <span class="text-sm font-normal text-ink-muted">(your branch)</span>{% endif %}</p><p class="text-sm">{{ b[1] }} · {{ b[2] }}</p></div>
+            {% if b[3] == 'switch' %}<button type="button" data-open-postcode class="{{ buttonClasses('tertiary') | trim }} text-sm">Collect from here</button>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endcall %}
+  </div>
+{% endmacro %}
+
+{# loc: the prototype's one location choice; data-loc-* lets the page follow the customer's actual choice (js/components/location.js). #}
+{% macro pdpPage(p, loc) %}
+  {% set c = p.card %}
+  <div class="container-site pt-8 pb-20 lg:pt-10" x-data="initPdp" data-pdp data-name="{{ c.name }}" data-loc-scope data-loc-postcode="{{ loc.deliveryPostcode }}" data-loc-branch="{{ loc.collectionBranch }}">
+    {{ breadcrumb(['Home'].concat(p.breadcrumb, [c.name])) }}
+    {# Phones: title block, gallery, buying. Desktop: gallery left; title block and buying right. #}
+    <div class="mt-6 grid grid-cols-1 gap-8 lg:mt-10 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-10">
+      <div class="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1">
+        {{ rating(c) }}
+        {# 40/48 as designed from 1024 px; smaller below (ASSUMPTION) so long names leave room for the gallery. #}
+        <h1 class="font-display text-2xl leading-8 font-bold text-heading sm:text-display-lg lg:text-display-xl">{{ c.name }}</h1>
+        <p class="text-sm leading-5 text-ink-subtle">Item code: {{ p.sku }}</p>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <button type="button" class="{{ buttonClasses('primary', false, 's', 'leading') | trim }}" @click="addToList">{{ uiIcon('plus', 20) }}Add to project list</button>
+          <button type="button" class="{{ buttonClasses('tertiary', false, 's') | trim }}" @click="share">Share</button>
+        </div>
+      </div>
+      {# Tablets: at most 560 px wide, so the image doesn't fill the screen (ASSUMPTION). #}
+      <div class="min-w-0 sm:max-w-[560px] lg:sticky lg:top-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-start">{{ gallery(p) }}</div>
+      {{ buyBox(p, loc) }}
+    </div>
+    {{ details(p) }}
+    {{ stockFinder(c, loc) }}
+  </div>
+{% endmacro %}

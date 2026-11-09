@@ -156,7 +156,7 @@
 {% macro productItem(p, prefix = '', layout = 'card') %}
   {% set list = layout == 'list' %}
   {% set uid = prefix ~ p.id %}
-  {% set href = p.href or '/design/product.html' %}
+  {% set href = p.href or ('/site/product/' ~ p.pdp ~ '.html' if p.pdp else '/design/product.html') %}
   {% set buyable = ['in_stock', 'low', 'always_available'] %}
   {% set priceOk = p.price.status == 'available' %}
   {% set canD = priceOk and p.delivery.status in buyable %}

@@ -28,7 +28,7 @@
 
 {# Short availability text for one method. The sheet uses longer text with the branch (add-sheet.js). #}
 {% macro availShort(s) -%}
-  {%- if s.status == 'in_stock' -%}{{ s.qty }} in stock
+  {%- if s.status == 'in_stock' -%}{{ (s.qty ~ ' in stock') if s.qty else 'In stock' }}
   {%- elif s.status == 'low' -%}Only {{ s.qty }} left
   {%- elif s.status == 'out_of_stock' -%}Out of stock
   {%- elif s.status == 'not_ranged' -%}Not sold here

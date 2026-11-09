@@ -27,8 +27,8 @@ The RFP pack is confidential to invited bidders (RFP §15).
 content="noindex, nofollow">`. Don't share the production URL publicly;
   move to Pro with "All Deployments" protection before sharing client work
   more widely.
-- **What's deployed:** only the customer journey – home, listing, product,
-  basket, checkout and confirmation (`SITE_ONLY=1` in the Vercel build
+- **What's deployed:** only the customer journey – home, listing, one page
+  per product (`src/site/product/`), basket, checkout and confirmation (`SITE_ONLY=1` in the Vercel build
   command filters the pages in `vite.config.js`; `/` redirects to the
   homepage). Galleries, wireframes, the design-drafts index, the data demo
   and review aids (the draft review bar, the basket's scenario picker) are

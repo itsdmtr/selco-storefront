@@ -138,7 +138,7 @@ test('anywhere on a product card opens the product page; its controls still work
     const card = page.locator('[data-product-item]').first();
     // A point on the image (the stretched name link covers it, as intended).
     await card.click({ position: { x: 60, y: 60 } });
-    await expect(page).toHaveURL(/\/design\/product\.html$/);
+    await expect(page).toHaveURL(/\/site\/product\/[a-z0-9-]+\.html$/);
   }
   await page.goto('/site/listing.html');
   const card = page.locator('[data-product-item]').first();

@@ -1,0 +1,14 @@
+{#
+  Product page (PDP) layout. Each page in src/site/product/ sets productSlug
+  and extends this; the product comes from the catalogue (vite.config.js).
+  Hyvä boundary: Magento_Catalog::product/view.
+#}
+{% extends "layouts/site.njk" %}
+{% from "partials/site/pdp.njk" import pdpPage %}
+{% from "partials/site/home-sections.njk" import tradeCardPromo %}
+{% set product = catalogue[productSlug] %}
+{% set title = product.card.name %}
+{% block content %}
+  {{ pdpPage(product, draftLocation) }}
+  {{ tradeCardPromo(home.tradeCard) }}
+{% endblock %}

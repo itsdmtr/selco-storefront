@@ -12,7 +12,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = resolve(here, 'src');
 const fixture = (name) => JSON.parse(readFileSync(resolve(src, 'fixtures', name), 'utf8'));
 
-// Every .html file in src/, src/components/, src/wireframes/, src/design/ and src/site/ is a page.
+// Every .html file in src/, src/components/, src/wireframes/, src/design/,
+// src/site/ and src/site/product/ (one page per product) is a page.
 const allPages = Object.fromEntries(
   [
     src,
@@ -20,6 +21,7 @@ const allPages = Object.fromEntries(
     resolve(src, 'wireframes'),
     resolve(src, 'design'),
     resolve(src, 'site'),
+    resolve(src, 'site', 'product'),
   ].flatMap((dir) =>
     readdirSync(dir)
       .filter((f) => f.endsWith('.html'))
@@ -37,14 +39,36 @@ const siteOnly = process.env.SITE_ONLY === '1';
 const JOURNEY = [
   'site/index',
   'site/listing',
-  'design/product',
   'design/basket',
   'design/checkout',
   'design/confirmation',
 ];
+const inJourney = (name) => JOURNEY.includes(name) || name.startsWith('site/product/');
 const pages = siteOnly
-  ? Object.fromEntries(Object.entries(allPages).filter(([name]) => JOURNEY.includes(name)))
+  ? Object.fromEntries(Object.entries(allPages).filter(([name]) => inJourney(name)))
   : allPages;
+
+// Product pages: each product's content (fixtures/products.json, from
+// selcobw.com) joined with its card – the first card that links to it – so
+// the page shows the same name, price, rating and stock as the card.
+function catalogue() {
+  const { products } = fixture('products.json');
+  const cards = [];
+  const collect = (node) => {
+    if (Array.isArray(node)) node.forEach(collect);
+    else if (node && typeof node === 'object') {
+      if (node.pdp) cards.push(node);
+      Object.values(node).forEach(collect);
+    }
+  };
+  collect([fixture('home.json'), fixture('plp.json')]);
+  for (const card of cards) {
+    const product = products[card.pdp];
+    if (!product) throw new Error(`Card ${card.id} links to unknown product ${card.pdp}`);
+    product.card ??= card;
+  }
+  return products;
+}
 
 export default defineConfig({
   root: src,
@@ -80,6 +104,9 @@ export default defineConfig({
         },
         get plp() {
           return fixture('plp.json');
+        },
+        get catalogue() {
+          return catalogue();
         },
         get basketDesign() {
           return fixture('basket-design.json');

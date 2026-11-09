@@ -1,5 +1,5 @@
 {
-  "_note": "Homepage content below the banners, from Figma (Selco – E-com Platform (Web), 1.1_Homepage 11698:12356). Product names, codes, prices, ratings and promo copy are the designer's placeholder copy, used only to match the design – not catalogue data and never seeded. Prices are ex. VAT; the inc. VAT line is calculated (20%), so it can differ from the design where the design's figure was inconsistent.",
+  "_note": "Homepage content below the banners, from Figma (Selco – E-com Platform (Web), 1.1_Homepage 11698:12356). Product names, codes, prices, ratings and promo copy are the designer's placeholder copy, used only to match the design – not catalogue data and never seeded. Prices are ex. VAT; the inc. VAT line is calculated (20%), so it can differ from the design where the design's figure was inconsistent. Item codes are Selco's real ones, and each product links to its own page (pdp → fixtures/products.json).",
   "realDeals": {
     "title": "Discover Real Deals",
     "href": "/site/listing.html",
@@ -7,7 +7,7 @@
       {
         "id": "deal-boots",
         "name": "Blackrock Malvern Tan/Honey Lightweight Safety Boots, S3 Steel Toe Cap",
-        "sku": "443585",
+        "sku": "202533075P",
         "img": "boots",
         "badge": "Real Deals",
         "badgeKind": "deal",
@@ -25,7 +25,8 @@
         "collection": {
           "status": "in_stock",
           "qty": 5
-        }
+        },
+        "pdp": "blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p"
       },
       {
         "id": "deal-cement",
@@ -43,12 +44,13 @@
         },
         "collection": {
           "status": "always_available"
-        }
+        },
+        "pdp": "rugby-fastset-cement-25kg"
       },
       {
         "id": "deal-paint",
         "name": "Dulux Trade Vinyl Matt 7.5L Pure Brilliant White",
-        "sku": "746914",
+        "sku": "253210725",
         "img": "paint",
         "badge": "Sharp Price",
         "badgeKind": "sharp",
@@ -63,7 +65,8 @@
         },
         "collection": {
           "status": "out_of_stock"
-        }
+        },
+        "pdp": "dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725"
       },
       {
         "id": "deal-fence",
@@ -86,7 +89,8 @@
         "collection": {
           "status": "in_stock",
           "qty": 5
-        }
+        },
+        "pdp": "lap-fence-panel-1829-x-1829mm-6-x-6-fscr"
       },
       {
         "id": "deal-drill",
@@ -107,7 +111,8 @@
         "collection": {
           "status": "in_stock",
           "qty": 5
-        }
+        },
+        "pdp": "einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790"
       }
     ]
   },
@@ -192,12 +197,13 @@
         "collection": {
           "status": "in_stock",
           "qty": 2
-        }
+        },
+        "pdp": "luxigraze-artificial-grass-concentrated-cleanser-5l-456650011"
       },
       {
         "id": "patio-concrete",
         "name": "Carlton Rapid Set Fence Post Concrete 20kg",
-        "sku": "547940415",
+        "sku": "547940434",
         "img": "post-concrete",
         "price": {
           "status": "available",
@@ -208,7 +214,8 @@
         },
         "collection": {
           "status": "always_available"
-        }
+        },
+        "pdp": "carlton-rapid-set-fence-post-concrete-20kg"
       },
       {
         "id": "patio-gate",
@@ -228,7 +235,8 @@
         },
         "collection": {
           "status": "always_available"
-        }
+        },
+        "pdp": "fence-wicket-gate-rounded-top-1000-x-900mm-fscr"
       }
     ]
   },
@@ -262,7 +270,8 @@
         },
         "collection": {
           "status": "always_available"
-        }
+        },
+        "pdp": "dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247"
       },
       {
         "id": "tools-nailer",
@@ -279,7 +288,8 @@
         "collection": {
           "status": "in_stock",
           "qty": 5
-        }
+        },
+        "pdp": "paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414"
       },
       {
         "id": "tools-grinder",
@@ -297,7 +307,8 @@
         },
         "collection": {
           "status": "out_of_stock"
-        }
+        },
+        "pdp": "einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159"
       }
     ]
   },

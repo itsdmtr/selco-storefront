@@ -1,0 +1,1053 @@
+{
+  "_note": "Product pages (src/site/product/<slug>.html). Content, item codes and gallery images from selcobw.com (checked 09/11/2026); galleries with fewer than 4 photos are topped up with photos of similar Selco products (marked 'similar'). Prices, stock and ratings come from the product's card in home.json / plp.json so card and page always agree. 'options' are ASSUMPTIONS until designed: pallet sizes and prices (bag price × bags) aren't Selco data; shoe sizes are Selco's.",
+  "products": {
+    "blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p": {
+      "slug": "blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p",
+      "sku": "202533075P",
+      "selcoUrl": "https://www.selcobw.com/blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p",
+      "brand": "Blackrock",
+      "breadcrumb": ["Products", "Safety Wear & Clothing", "Footwear"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p/1.jpg",
+          "thumb": "/site/img/pdp/blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p/1-thumb.jpg",
+          "alt": "Blackrock Malvern Safety Boots"
+        },
+        {
+          "src": "/site/img/pdp/blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p/2.jpg",
+          "thumb": "/site/img/pdp/blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p/2-thumb.jpg",
+          "alt": "Similar product: Apache Barnwell Steel Toe Cap Safety Boots Stone"
+        },
+        {
+          "src": "/site/img/pdp/blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p/3.jpg",
+          "thumb": "/site/img/pdp/blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p/3-thumb.jpg",
+          "alt": "Similar product: DeWalt Apprentice Safety Boot"
+        },
+        {
+          "src": "/site/img/pdp/blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p/4.jpg",
+          "thumb": "/site/img/pdp/blackrock-malvern-tan-honey-lightweight-safety-boots-s3-steel-toe-cap-202533075p/4-thumb.jpg",
+          "alt": "Similar product: Blackrock Carson Metal Free Safety Boots"
+        }
+      ],
+      "overview": [
+        "Featuring stylish contrast laces, the Blackrock Malvern safety hiker has a water resistant leather upper to keep feet dry, plus a padded collar for ankle support. It has both steel toe cap and midsole protection with a scuff cap for added durability and kick plate on the heel for easy removal. Its hardwearing, dual density PU sole is shock absorbent, anti-slip, anti-static and fuel oil resistant."
+      ],
+      "benefits": [
+        "Steel toe cap provides 200J impact and compression protection",
+        "Steel midsole helps protect against underfoot penetration",
+        "Water-resistant leather uppers help keep feet dry in wet conditions",
+        "Dual-density PU/PU sole provides shock absorption and fuel oil resistance",
+        "Energy-absorbing heel helps reduce foot fatigue",
+        "Anti-static and slip-resistant sole",
+        "Wide fitting allows room for thicker boot socks",
+        "S3 SRC safety rating",
+        "Tested and certified by Intertek"
+      ],
+      "specs": [],
+      "uom": "pair",
+      "options": {
+        "label": "Shoe size",
+        "values": [
+          {
+            "label": "7",
+            "uom": "pair",
+            "multiplier": 1
+          },
+          {
+            "label": "8",
+            "uom": "pair",
+            "multiplier": 1
+          },
+          {
+            "label": "9",
+            "uom": "pair",
+            "multiplier": 1
+          },
+          {
+            "label": "10",
+            "uom": "pair",
+            "multiplier": 1
+          },
+          {
+            "label": "11",
+            "uom": "pair",
+            "multiplier": 1
+          }
+        ],
+        "selected": 2
+      }
+    },
+    "rugby-fastset-cement-25kg": {
+      "slug": "rugby-fastset-cement-25kg",
+      "sku": "547930651",
+      "selcoUrl": "https://www.selcobw.com/rugby-fastset-cement-25kg",
+      "brand": "Rugby",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/rugby-fastset-cement-25kg/1.jpg",
+          "thumb": "/site/img/pdp/rugby-fastset-cement-25kg/1-thumb.jpg",
+          "alt": "Rugby Fastset Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-fastset-cement-25kg/2.jpg",
+          "thumb": "/site/img/pdp/rugby-fastset-cement-25kg/2-thumb.jpg",
+          "alt": "Similar product: Rugby Sulfate Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-fastset-cement-25kg/3.jpg",
+          "thumb": "/site/img/pdp/rugby-fastset-cement-25kg/3-thumb.jpg",
+          "alt": "Similar product: Rugby High Strength Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-fastset-cement-25kg/4.jpg",
+          "thumb": "/site/img/pdp/rugby-fastset-cement-25kg/4-thumb.jpg",
+          "alt": "Similar product: Rugby White Cement 25kg"
+        }
+      ],
+      "overview": [
+        "Rugby Fast Set Cement is a specialist product suitable for maintenance and repair in building work, especially where fast-setting and hardening properties are required, e.g. mortar, concrete, rendering and floor screed repairs."
+      ],
+      "benefits": [
+        "Sets hard within 1 hour - for use in applications where time is of the essence",
+        "Ideal for concrete drives, steps, paths and kerbs",
+        "Also suitable for fixing posts, railings and copings",
+        "Chromium (VI) compliant Intended to reduce the risk of allergic contact dermatitis"
+      ],
+      "specs": [
+        ["Product Brand", "Rugby"],
+        ["Weight (kg)", "25"]
+      ],
+      "uom": "bag",
+      "options": {
+        "label": "Bag size",
+        "values": [
+          {
+            "label": "25 kg",
+            "uom": "bag",
+            "multiplier": 1
+          },
+          {
+            "label": "Pallet of 56 bags",
+            "uom": "pallet",
+            "multiplier": 56
+          }
+        ]
+      }
+    },
+    "dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725": {
+      "slug": "dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725",
+      "sku": "253210725",
+      "selcoUrl": "https://www.selcobw.com/dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725",
+      "brand": "Dulux Trade",
+      "breadcrumb": ["Products", "Painting & Decorating", "Paint", "Emulsions"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725/1.jpg",
+          "thumb": "/site/img/pdp/dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725/1-thumb.jpg",
+          "alt": "Dulux Trade Vinyl Matt Emulsion Brilliant White 7.5L"
+        },
+        {
+          "src": "/site/img/pdp/dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725/2.jpg",
+          "thumb": "/site/img/pdp/dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725/2-thumb.jpg",
+          "alt": "Similar product: Dulux Trade Vinyl Matt Emulsion White"
+        },
+        {
+          "src": "/site/img/pdp/dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725/3.jpg",
+          "thumb": "/site/img/pdp/dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725/3-thumb.jpg",
+          "alt": "Similar product: Dulux Trade Vinyl Matt Emulsion Pure Brilliant White"
+        },
+        {
+          "src": "/site/img/pdp/dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725/4.jpg",
+          "thumb": "/site/img/pdp/dulux-trade-vinyl-matt-emulsion-brilliant-white-7-5l-253210725/4-thumb.jpg",
+          "alt": "Similar product: Dulux Trade Vinyl Matt Emulsion Magnolia"
+        }
+      ],
+      "overview": [
+        "This 7.5L Dulux vinyl matt emulsion in Brilliant White is a top-quality, high-opacity white emulsion for walls and ceilings that provides excellent coverage and application. This 7.5L tub of Dulux white emulsion will cover up to 17m² per litre on sealed surfaces."
+      ],
+      "benefits": [
+        "Re-coatable in 2-4 hours",
+        "Greater pigment to give solid coverage",
+        "Excellent finish",
+        "For sealing new or bare surfaces"
+      ],
+      "specs": [
+        ["Product Brand", "Dulux Trade"],
+        ["Coverage (m2)", "127.5"],
+        ["Paint Finish", "Matt"],
+        ["Colour", "Brilliant White"],
+        ["Size", "7.5L"]
+      ]
+    },
+    "lap-fence-panel-1829-x-1829mm-6-x-6-fscr": {
+      "slug": "lap-fence-panel-1829-x-1829mm-6-x-6-fscr",
+      "sku": "324420241",
+      "selcoUrl": "https://www.selcobw.com/lap-fence-panel-1829-x-1829mm-6-x-6-fscr",
+      "brand": "Tafs",
+      "breadcrumb": ["Products", "Landscaping & Fencing", "Fencing Supplies", "Fence Panels"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/lap-fence-panel-1829-x-1829mm-6-x-6-fscr/1.jpg",
+          "thumb": "/site/img/pdp/lap-fence-panel-1829-x-1829mm-6-x-6-fscr/1-thumb.jpg",
+          "alt": "Lap Fence Panel 1829 x 1829mm (6' x 6') FSC®"
+        },
+        {
+          "src": "/site/img/pdp/lap-fence-panel-1829-x-1829mm-6-x-6-fscr/2.jpg",
+          "thumb": "/site/img/pdp/lap-fence-panel-1829-x-1829mm-6-x-6-fscr/2-thumb.jpg",
+          "alt": "Similar product: Lap Fence Panel 1829 x 1525mm (6' x 5') FSC®"
+        },
+        {
+          "src": "/site/img/pdp/lap-fence-panel-1829-x-1829mm-6-x-6-fscr/3.jpg",
+          "thumb": "/site/img/pdp/lap-fence-panel-1829-x-1829mm-6-x-6-fscr/3-thumb.jpg",
+          "alt": "Similar product: Lap Fence Panel 1829 x 914mm (6' x 3') FSC®"
+        },
+        {
+          "src": "/site/img/pdp/lap-fence-panel-1829-x-1829mm-6-x-6-fscr/4.jpg",
+          "thumb": "/site/img/pdp/lap-fence-panel-1829-x-1829mm-6-x-6-fscr/4-thumb.jpg",
+          "alt": "Similar product: Lap Fence Panel 1829 x 1220mm (6' x 4') FSC®"
+        }
+      ],
+      "overview": [
+        "This 6' x 6' lap fence panel is a hard-wearing and robust wooden fence panel with overlapping horizontal boards that is ideal for domestic applications and gardens to create a private and secure boundary. The most popular choice of fencing on the market, overlap fence panels, often called 'lap' fence panels, have become the industry standard for newbuild garden fences. Measuring 1829 x 1829mm (6' x 6'), this lap fencing has been dip treated with preservative chemicals to protect against rot, damp, insects and fungi.",
+        "Each board has a stable and robust construction, including 5 vertical batons front and back for added support and structural stability to protect against adverse weather conditions, a machined capping rail with bevelled edges and framed edge all round. This lap fence panel has a waney edge design offers additional security and privacy as well as a traditional, rustic appearance, and is ready to be personalised with fence paint or stain to finish the look."
+      ],
+      "benefits": [
+        "Machined capping rail with bevelled edges",
+        "Framed all round, 5 batons back and front",
+        "Annular ring shank coated nails",
+        "50mm top and bottom rails",
+        "Treated with preservative chemicals"
+      ],
+      "specs": [
+        ["Product Brand", "Tafs"],
+        ["Height", "1829mm"],
+        ["Width", "1829mm"],
+        ["Thickness", "44mm"],
+        ["Timber", "Treated"]
+      ]
+    },
+    "einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790": {
+      "slug": "einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790",
+      "sku": "293761790",
+      "selcoUrl": "https://www.selcobw.com/einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790",
+      "brand": "Einhell",
+      "breadcrumb": ["Products", "Hand & Power Tools", "Power Tools", "Drills & Drivers"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790/1.jpg",
+          "thumb": "/site/img/pdp/einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790/1-thumb.jpg",
+          "alt": "Einhell Power X-Change 18V Combi Drill Kit with 2Ah Batteries"
+        },
+        {
+          "src": "/site/img/pdp/einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790/2.jpg",
+          "thumb": "/site/img/pdp/einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790/2-thumb.jpg",
+          "alt": "Einhell Power X-Change 18V Combi Drill Kit with 2Ah Batteries"
+        },
+        {
+          "src": "/site/img/pdp/einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790/3.jpg",
+          "thumb": "/site/img/pdp/einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790/3-thumb.jpg",
+          "alt": "Similar product: Makita 18V Brushless Combi Drill with 2 x 3Ah Batteries DHP490SFJ"
+        },
+        {
+          "src": "/site/img/pdp/einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790/4.jpg",
+          "thumb": "/site/img/pdp/einhell-power-x-change-18v-combi-drill-kit-with-2ah-batteries-293761790/4-thumb.jpg",
+          "alt": "Similar product: DeWalt 12V XR Brushless Combi Drill & Impact Driver Twin Pack With 2 x 3Ah Batteries"
+        }
+      ],
+      "overview": [
+        "The Einhell Professional TP-CD 18/50 Li-Ion Brushless Combi Drill Kit is a powerful all-rounder for tradespeople, combining screwdriving, drilling and impact drilling in one high-performance, compact tool. Powered by a PurePOWER brushless motor, this Einhell combi drill delivers up to 50Nm of torque for demanding on-site tasks, with improved runtime and lower maintenance. The two-speed gearbox and electronic speed control allow for precise adjustment for different materials so the drill can always be suited to the job at hand, while the impact function handles masonry, brick and lightweight concrete with ease. This Einhell Power X-Change Combi Drill Kit includes two 2.0Ah Power X-Change batteries, a fast charger all stored in a robust E-Box Basic carry case for reliable, ready-to-go performance."
+      ],
+      "benefits": [
+        "Part of the Power X-Change range",
+        "Brushless motor for enhanced power and longer running time",
+        "10-year motor warranty following customer registration",
+        "Impact drilling function for universal operation included",
+        "High-grade 13mm metal drill chuck",
+        "2-speed gearing for powerful drilling and screwing",
+        "Speed electronics for material- and application-friendly working",
+        "Always ready for use due to Li-ion technology without discharging",
+        "LED lighting for optimum operation in dark areas",
+        "Extremely easy to work with due to the ergonomic design and soft grip"
+      ],
+      "specs": [
+        ["Product Brand", "Einhell"],
+        ["Height", "240mm"],
+        ["Width", "75mm"],
+        ["Length", "190mm"],
+        ["Weight (kg)", "2.35"],
+        ["Voltage", "18V"],
+        ["Colour", "Black & Red"],
+        ["Manufacturer Code", "4513940"]
+      ]
+    },
+    "luxigraze-artificial-grass-concentrated-cleanser-5l-456650011": {
+      "slug": "luxigraze-artificial-grass-concentrated-cleanser-5l-456650011",
+      "sku": "456650011",
+      "selcoUrl": "https://www.selcobw.com/luxigraze-artificial-grass-concentrated-cleanser-5l-456650011",
+      "brand": "Luxigraze",
+      "breadcrumb": ["Products", "Landscaping & Fencing", "Artificial Grass"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/luxigraze-artificial-grass-concentrated-cleanser-5l-456650011/1.jpg",
+          "thumb": "/site/img/pdp/luxigraze-artificial-grass-concentrated-cleanser-5l-456650011/1-thumb.jpg",
+          "alt": "Luxigraze Artificial Grass Concentrated Cleanser 5L"
+        },
+        {
+          "src": "/site/img/pdp/luxigraze-artificial-grass-concentrated-cleanser-5l-456650011/2.jpg",
+          "thumb": "/site/img/pdp/luxigraze-artificial-grass-concentrated-cleanser-5l-456650011/2-thumb.jpg",
+          "alt": "Similar product: Luxigraze Artificial Grass Adhesive 310ml"
+        },
+        {
+          "src": "/site/img/pdp/luxigraze-artificial-grass-concentrated-cleanser-5l-456650011/3.jpg",
+          "thumb": "/site/img/pdp/luxigraze-artificial-grass-concentrated-cleanser-5l-456650011/3-thumb.jpg",
+          "alt": "Similar product: Luxigraze Artificial Grass Spot Cleaner 1L"
+        },
+        {
+          "src": "/site/img/pdp/luxigraze-artificial-grass-concentrated-cleanser-5l-456650011/4.jpg",
+          "thumb": "/site/img/pdp/luxigraze-artificial-grass-concentrated-cleanser-5l-456650011/4-thumb.jpg",
+          "alt": "Similar product: Luxigraze Self-Adhesive Artificial Grass Jointing Tape 5m"
+        }
+      ],
+      "overview": [
+        "Luxigraze Artificial Grass Concentrated Cleanser 5L is a powerful cleanser for freshening up artificial lawns. This artificial grass cleaner has been formulated to remove dirt, grease, animal droppings, algae and moss from artificial turf, whilst restoring the natural appearance of the grass. Simply dilute this 5L Luxigraze Artificial Grass Concentrated Cleanser to use as a general cleaner: dilute one part cleanser with up to 10 parts warm water and apply liberally by mop or spray and work in well with a brush. It can also be used neat as a spot cleaner on heavily soiled areas to eliminate bad odours and stains."
+      ],
+      "benefits": [
+        "Safe and easy to use",
+        "For use on artificial grass",
+        "Featuring a freshly-cut grass fragrance",
+        "Suppresses bacteria, algae and fungal growth",
+        "Dilute one part cleanser with up to 10 parts of warm water"
+      ],
+      "specs": [
+        ["Product Brand", "Luxigraze"],
+        ["Volume (L)", "5"],
+        ["Size", "5L"]
+      ]
+    },
+    "carlton-rapid-set-fence-post-concrete-20kg": {
+      "slug": "carlton-rapid-set-fence-post-concrete-20kg",
+      "sku": "547940434",
+      "selcoUrl": "https://www.selcobw.com/carlton-rapid-set-fence-post-concrete-20kg",
+      "brand": "Carlton",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/carlton-rapid-set-fence-post-concrete-20kg/1.jpg",
+          "thumb": "/site/img/pdp/carlton-rapid-set-fence-post-concrete-20kg/1-thumb.jpg",
+          "alt": "Carlton Rapid Set Fence Post Concrete 20kg"
+        },
+        {
+          "src": "/site/img/pdp/carlton-rapid-set-fence-post-concrete-20kg/2.jpg",
+          "thumb": "/site/img/pdp/carlton-rapid-set-fence-post-concrete-20kg/2-thumb.jpg",
+          "alt": "Similar product: Carlton Mortar Mix 20kg"
+        },
+        {
+          "src": "/site/img/pdp/carlton-rapid-set-fence-post-concrete-20kg/3.jpg",
+          "thumb": "/site/img/pdp/carlton-rapid-set-fence-post-concrete-20kg/3-thumb.jpg",
+          "alt": "Similar product: Carlton High Performance Concrete 20kg"
+        },
+        {
+          "src": "/site/img/pdp/carlton-rapid-set-fence-post-concrete-20kg/4.jpg",
+          "thumb": "/site/img/pdp/carlton-rapid-set-fence-post-concrete-20kg/4-thumb.jpg",
+          "alt": "Similar product: Carlton Instant Concrete 20kg"
+        }
+      ],
+      "overview": [
+        "Carlton Rapid Set Fence Post Concrete is a high-performance, ready-to-use fence post concrete that contains cement, dried sands and additives. Supplied in a tear-resistant bag, Carlton Fence Post Concrete 20kg is ready to use immediately, straight from the bag, to help secure your fence posts quickly and easily.",
+        "The pre-mixed formula sets in just 5-10 minutes helping to save on time and labour when compared to traditional concrete. It's also highly weather-resistant to sun, frost and rain - even the plastic packaging is showerproof and recyclable. As well as being rapid-setting, Carlton fence post concrete has an extremely durable, high-strength formula to hold posts firmly in place and withstand harsh weather conditions and ground movement, providing lost-lasting support. Suitable for wooden, metal and concrete fence posts, this 20kg bag can be used for garden fences, decking posts, pergolas and much more. This fence post concrete is only available from our Northern and Nottingham branches.",
+        "Pallet Charges:",
+        "Please note: if your order contains 15 or more bags of any aggregate for delivery, we may have to charge extra for a pallet. However, this charge is fully refundable when the pallet is returned to your local branch."
+      ],
+      "benefits": [],
+      "specs": [],
+      "uom": "bag",
+      "options": {
+        "label": "Bag size",
+        "values": [
+          {
+            "label": "20 kg",
+            "uom": "bag",
+            "multiplier": 1
+          },
+          {
+            "label": "Pallet of 56 bags",
+            "uom": "pallet",
+            "multiplier": 56
+          }
+        ]
+      }
+    },
+    "fence-wicket-gate-rounded-top-1000-x-900mm-fscr": {
+      "slug": "fence-wicket-gate-rounded-top-1000-x-900mm-fscr",
+      "sku": "070790531",
+      "selcoUrl": "https://www.selcobw.com/fence-wicket-gate-rounded-top-1000-x-900mm-fscr",
+      "brand": "Tafs",
+      "breadcrumb": ["Products", "Landscaping & Fencing", "Fencing Supplies", "Garden Gates"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/fence-wicket-gate-rounded-top-1000-x-900mm-fscr/1.jpg",
+          "thumb": "/site/img/pdp/fence-wicket-gate-rounded-top-1000-x-900mm-fscr/1-thumb.jpg",
+          "alt": "Fence Wicket Gate Rounded Top 1000 x 900mm FSC®"
+        },
+        {
+          "src": "/site/img/pdp/fence-wicket-gate-rounded-top-1000-x-900mm-fscr/2.jpg",
+          "thumb": "/site/img/pdp/fence-wicket-gate-rounded-top-1000-x-900mm-fscr/2-thumb.jpg",
+          "alt": "Fence Wicket Gate Rounded Top 1000 x 900mm FSC®"
+        },
+        {
+          "src": "/site/img/pdp/fence-wicket-gate-rounded-top-1000-x-900mm-fscr/3.jpg",
+          "thumb": "/site/img/pdp/fence-wicket-gate-rounded-top-1000-x-900mm-fscr/3-thumb.jpg",
+          "alt": "Similar product: Closeboard Gate Arch Top 1750 x 900mm FSC®"
+        },
+        {
+          "src": "/site/img/pdp/fence-wicket-gate-rounded-top-1000-x-900mm-fscr/4.jpg",
+          "thumb": "/site/img/pdp/fence-wicket-gate-rounded-top-1000-x-900mm-fscr/4-thumb.jpg",
+          "alt": "Similar product: Closeboard Gate Square Top 1750 x 915mm FSC®"
+        }
+      ],
+      "overview": [
+        "A wicket gate with a rounded top finish, ideal for creating a welcome entrance to any garden. Made using pressure treated timber, pair this gate with wicket fence panels to complete the traditional country look."
+      ],
+      "benefits": [
+        "Pressure treated timber",
+        "9 - 900 x 75 x 16mm NOM pales",
+        "Rounded top finish"
+      ],
+      "specs": [
+        ["Product Brand", "Tafs"],
+        ["Height", "900mm"],
+        ["Width", "1000mm"],
+        ["Timber", "Treated"]
+      ]
+    },
+    "dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247": {
+      "slug": "dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247",
+      "sku": "293770247",
+      "selcoUrl": "https://www.selcobw.com/dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247",
+      "brand": "DeWalt",
+      "breadcrumb": ["Products", "Hand & Power Tools", "Power Tools", "Drills & Drivers"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247/1.jpg",
+          "thumb": "/site/img/pdp/dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247/1-thumb.jpg",
+          "alt": "DeWalt 18V XR Brushless Drill Twin Kit with 2 x 5Ah Batteries"
+        },
+        {
+          "src": "/site/img/pdp/dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247/2.jpg",
+          "thumb": "/site/img/pdp/dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247/2-thumb.jpg",
+          "alt": "Similar product: DeWalt 18V XR Brushless Combi Drill With 1 x 5Ah Battery"
+        },
+        {
+          "src": "/site/img/pdp/dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247/3.jpg",
+          "thumb": "/site/img/pdp/dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247/3-thumb.jpg",
+          "alt": "Similar product: DeWalt 22mm 3-Mode Hammer Drill"
+        },
+        {
+          "src": "/site/img/pdp/dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247/4.jpg",
+          "thumb": "/site/img/pdp/dewalt-18v-xr-brushless-drill-twin-kit-with-2-x-5ah-batteries-293770247/4-thumb.jpg",
+          "alt": "Similar product: DeWalt 18V Brushless Rotary Hammer Drill Body Only"
+        }
+      ],
+      "overview": [
+        "This DEWALT 18V XR Brushless Drill Twin Kit is a comprehensive cordless kit specially designed for trade professionals. This handy power drill twin kit includes one Brushless Impact Driver, one Compact Brushless SDS+ Hammer Drill, two 5.0Ah slide pack batteries, a fast multi-voltage charger, and a Tough System Kit Box for easy, secure and portable storage. The ideal set for demanding drilling, fixing, and masonry tasks on any jobsite, this DEWALT drill twin pack has compact, lightweight tool design and universal battery and charger compatibility."
+      ],
+      "benefits": [
+        "Brushless motors for maximum efficiency",
+        "Two 5Ah batteries for extended runtime",
+        "Rapid 4A charger reduces downtime",
+        "Compact, lightweight tool design",
+        "SDS+ hammer for concrete, brick and masonry",
+        "Kit box for secure, portable storage",
+        "Universal battery and charger compatibility",
+        "LED charge indicator for battery status",
+        "Multi-position side handle for control",
+        "Belt hook and magnetic bit holder"
+      ],
+      "specs": [
+        ["Product Brand", "DeWalt"],
+        ["Height", "440mm"],
+        ["Width", "340mm"],
+        ["Length", "300mm"],
+        ["Material", "Plastic / Metal"],
+        ["Warranty Period", "1 Year"],
+        ["Weight (kg)", "8"],
+        ["Amps", "4"],
+        ["Voltage", "18V"],
+        ["Colour", "Black & Yellow"]
+      ]
+    },
+    "paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414": {
+      "slug": "paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414",
+      "sku": "293912414",
+      "selcoUrl": "https://www.selcobw.com/paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414",
+      "brand": "Paslode",
+      "breadcrumb": ["Products", "Hand & Power Tools", "Power Tools", "Nailers"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414/1.jpg",
+          "thumb": "/site/img/pdp/paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414/1-thumb.jpg",
+          "alt": "Paslode IM350+ First Fix Li-Ion Gas Framing Nailer"
+        },
+        {
+          "src": "/site/img/pdp/paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414/2.jpg",
+          "thumb": "/site/img/pdp/paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414/2-thumb.jpg",
+          "alt": "Paslode IM350+ First Fix Li-Ion Gas Framing Nailer"
+        },
+        {
+          "src": "/site/img/pdp/paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414/3.jpg",
+          "thumb": "/site/img/pdp/paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414/3-thumb.jpg",
+          "alt": "Paslode IM350+ First Fix Li-Ion Gas Framing Nailer"
+        },
+        {
+          "src": "/site/img/pdp/paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414/4.jpg",
+          "thumb": "/site/img/pdp/paslode-im350-first-fix-li-ion-gas-framing-nailer-293912414/4-thumb.jpg",
+          "alt": "Similar product: Tacwise 181ELS Electric Nailer 240V"
+        }
+      ],
+      "overview": [
+        "This Paslode First Fix IM350+ Li-Ion Gas Framing Nailer is a strong and durable nail gun suited for a variety of versatile framing applications including roof battening, truss work, timber frames, stud work, cladding, panelling, overboarding and shuttering. This frame nailer features a fast-charging, high-performance Lithium battery and delivers up to 9,000 shots per charge (200 shots in just 2 minutes), which is equal to over 4 nail fuel packs.",
+        "Paslode IM350+ Framing Nail Gun has an ergonomic rubberised grip for easier and more comfortable handling over long periods of time, as well as a longer fan cycle to improve the tool's cool-down period and allow for rapid firing. The perfect companion for builders, carpenters and roofers alike, the upgraded Paslode gas nailer features ultimate usability and comfort for all wood framing applications."
+      ],
+      "benefits": [
+        "Powerful Paslode framing nailer: 82 Joules",
+        "Suitable for versatile framing applications",
+        "Longer fan run time",
+        "Improved tool cooling with longer fan cycle for rapid firing",
+        "New rubberised grip for improved handling and feel",
+        "Added comfort and control for improved ergonomics and manoeuvrability",
+        "Fast-charging, high performing Lithium battery (200 shots in just 2 minutes)",
+        "Delivers up to 9,000 shots per charge, equates to over 4 nail fuel packs"
+      ],
+      "specs": [
+        ["Product Brand", "Paslode"],
+        ["Length", "305mm"],
+        ["Width Metric (mm)", "110"],
+        ["Depth", "370"],
+        ["Warranty Period", "2 Years"],
+        ["Weight (kg)", "3.3"]
+      ]
+    },
+    "einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159": {
+      "slug": "einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159",
+      "sku": "293891159",
+      "selcoUrl": "https://www.selcobw.com/einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159",
+      "brand": "Einhell",
+      "breadcrumb": ["Products", "Hand & Power Tools", "Power Tools", "Grinders"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159/1.jpg",
+          "thumb": "/site/img/pdp/einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159/1-thumb.jpg",
+          "alt": "Einhell Power X-Change 18V 115mm Cordless Angle Grinder Body Only"
+        },
+        {
+          "src": "/site/img/pdp/einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159/2.jpg",
+          "thumb": "/site/img/pdp/einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159/2-thumb.jpg",
+          "alt": "Similar product: Makita 18V LXT 115mm Cordless Angle Grinder Body Only"
+        },
+        {
+          "src": "/site/img/pdp/einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159/3.jpg",
+          "thumb": "/site/img/pdp/einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159/3-thumb.jpg",
+          "alt": "Similar product: Makita 240V 100mm Corded Slide Switch Angle Grinder"
+        },
+        {
+          "src": "/site/img/pdp/einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159/4.jpg",
+          "thumb": "/site/img/pdp/einhell-power-x-change-18v-115mm-cordless-angle-grinder-body-only-293891159/4-thumb.jpg",
+          "alt": "Similar product: Dewalt 115mm Angle Grinder 240V"
+        }
+      ],
+      "overview": [
+        "The Einhell Power X-Change 18/115-2 Li-Solo Cordless Angle Grinder is a high-quality, versatile and reliable angle grinder specially designed for cutting and polishing applications. Compatible with Power X-Change batteries and chargers, this cordless angle grinder requires one 18V battery. The quick-adjust disc guard provides flexibly in application, while the auxiliary handle can be mounted in two positions, as required. This 18V 115mm angle grinder has a cutting depth of 28mm with cutting discs of Ø115mm maximum. Featuring soft-start and restart protection to enhance user safety, the angle grinder is designed with robust aluminium gearbox housing and overload protection to guarantee durability and longevity of the tool. This Einhell angle grinder is supplied with a cutting guard, ensuring tradespeople are equipped for a wide range of applications on site. Bare unit only - battery, charger and cutting disc sold separately."
+      ],
+      "benefits": [
+        "Part of the Power X-Change range",
+        "Soft-start and protection against accidental restarts to enhance user safety",
+        "Quick-adjust disc guard for flexible use",
+        "Auxiliary handle can be mounted in 2 positions as required",
+        "Overload protection to protect against overheating",
+        "Raised support surface allows the angle grinder to be set down safely",
+        "Includes cutting guard for a wide range of applications",
+        "Bare unit only - battery and charger sold separately"
+      ],
+      "specs": [
+        ["Product Brand", "Einhell"],
+        ["Height", "113mm"],
+        ["Width", "241mm"],
+        ["Length", "296mm"],
+        ["Warranty Period", "2 Years Standard / 3 Years Registered"],
+        ["Weight (kg)", "1.69"],
+        ["Voltage", "18V"],
+        ["Colour", "Black & Red"],
+        ["Manufacturer Code", "4431166"]
+      ]
+    },
+    "rugby-premium-cement-25kg": {
+      "slug": "rugby-premium-cement-25kg",
+      "sku": "547930627",
+      "selcoUrl": "https://www.selcobw.com/rugby-premium-cement-25kg",
+      "brand": "Rugby",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/rugby-premium-cement-25kg/1.jpg",
+          "thumb": "/site/img/pdp/rugby-premium-cement-25kg/1-thumb.jpg",
+          "alt": "Rugby Premium Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-premium-cement-25kg/2.jpg",
+          "thumb": "/site/img/pdp/rugby-premium-cement-25kg/2-thumb.jpg",
+          "alt": "Similar product: Rugby Sulfate Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-premium-cement-25kg/3.jpg",
+          "thumb": "/site/img/pdp/rugby-premium-cement-25kg/3-thumb.jpg",
+          "alt": "Similar product: Rugby High Strength Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-premium-cement-25kg/4.jpg",
+          "thumb": "/site/img/pdp/rugby-premium-cement-25kg/4-thumb.jpg",
+          "alt": "Similar product: Rugby White Cement 25kg"
+        }
+      ],
+      "overview": [
+        "Rugby Premium Cement is a general-purpose, Portland limestone cement suitable for a wide variety of uses and applications including concrete, mortar, rendering and screeds. Crafted from Portland cement supplemented with limestone and other additives for consistent strength, quality and performance, it features a lighter grey colour making it ideal for applications where the colour and finish is important.",
+        "Suitable for brickwork and mortar applications, its formula reduces the need for admixtures in mortar and features improved workability, cohesion, finishing and resistance of hardened mortar/concrete to freeze-thaw attack. Developed with ease-of-use and versatility in mind, this Rugby 25kg bag of cement is a cost-effective and convenient product for any general builder."
+      ],
+      "benefits": [
+        "Light colour ideal for use in all applications where colour is important",
+        "For use in concrete, mortar, render and screed",
+        "Reduced admixture requirements in mortar",
+        "Improved workability, cohesion, finishing and resistance of hardened mortar or concrete to freeze-thaw attack",
+        "Consistent, convenient and cost effective",
+        "Chromium (VI) compliant intended to reduce the risk of allergic contact dermatitis"
+      ],
+      "specs": [
+        ["Product Brand", "Rugby"],
+        ["Weight (kg)", "25"]
+      ],
+      "uom": "bag",
+      "options": {
+        "label": "Bag size",
+        "values": [
+          {
+            "label": "25 kg",
+            "uom": "bag",
+            "multiplier": 1
+          },
+          {
+            "label": "Pallet of 56 bags",
+            "uom": "pallet",
+            "multiplier": 56
+          }
+        ]
+      }
+    },
+    "rugby-hydrated-lime-25kg": {
+      "slug": "rugby-hydrated-lime-25kg",
+      "sku": "547930657",
+      "selcoUrl": "https://www.selcobw.com/rugby-hydrated-lime-25kg",
+      "brand": "Rugby",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/rugby-hydrated-lime-25kg/1.jpg",
+          "thumb": "/site/img/pdp/rugby-hydrated-lime-25kg/1-thumb.jpg",
+          "alt": "Rugby Hydrated Lime 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-hydrated-lime-25kg/2.jpg",
+          "thumb": "/site/img/pdp/rugby-hydrated-lime-25kg/2-thumb.jpg",
+          "alt": "Similar product: 10mm Limestone Large Bag"
+        },
+        {
+          "src": "/site/img/pdp/rugby-hydrated-lime-25kg/3.jpg",
+          "thumb": "/site/img/pdp/rugby-hydrated-lime-25kg/3-thumb.jpg",
+          "alt": "Similar product: 10mm Limestone Jumbo Bag"
+        },
+        {
+          "src": "/site/img/pdp/rugby-hydrated-lime-25kg/4.jpg",
+          "thumb": "/site/img/pdp/rugby-hydrated-lime-25kg/4-thumb.jpg",
+          "alt": "Similar product: 20mm Limestone Large Bag"
+        }
+      ],
+      "overview": [
+        "Made by calcining a high calcium limestone, Rugby Hydrated Lime complies with the high calcium classification of BS EN 459-1 CL 90-S. It is used in building construction and agricultural/horticultural applications."
+      ],
+      "benefits": [
+        "Improved workability and water retention in mortar",
+        "Ideal for use in traditional cement/lime/sand mortars",
+        "Provdes better bond and reduces risk of cracking",
+        "Assists in soil stabilisation, water and sewerage treatment",
+        "Suitable as an acidity regulator for land in agricultural use"
+      ],
+      "specs": [
+        ["Product Brand", "Rugby"],
+        ["Weight (kg)", "25"]
+      ],
+      "uom": "bag",
+      "options": {
+        "label": "Bag size",
+        "values": [
+          {
+            "label": "25 kg",
+            "uom": "bag",
+            "multiplier": 1
+          },
+          {
+            "label": "Pallet of 56 bags",
+            "uom": "pallet",
+            "multiplier": 56
+          }
+        ]
+      }
+    },
+    "jetcem-sand-cement-mortar-6kg": {
+      "slug": "jetcem-sand-cement-mortar-6kg",
+      "sku": "547930026",
+      "selcoUrl": "https://www.selcobw.com/jetcem-sand-cement-mortar-6kg",
+      "brand": "Jetcem",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/jetcem-sand-cement-mortar-6kg/1.jpg",
+          "thumb": "/site/img/pdp/jetcem-sand-cement-mortar-6kg/1-thumb.jpg",
+          "alt": "Jetcem Sand & Cement Mortar 6kg"
+        },
+        {
+          "src": "/site/img/pdp/jetcem-sand-cement-mortar-6kg/2.jpg",
+          "thumb": "/site/img/pdp/jetcem-sand-cement-mortar-6kg/2-thumb.jpg",
+          "alt": "Similar product: Jetcem Rapid Setting Cement 3kg"
+        },
+        {
+          "src": "/site/img/pdp/jetcem-sand-cement-mortar-6kg/3.jpg",
+          "thumb": "/site/img/pdp/jetcem-sand-cement-mortar-6kg/3-thumb.jpg",
+          "alt": "Similar product: Jetcem Rapid Setting Cement 6kg"
+        },
+        {
+          "src": "/site/img/pdp/jetcem-sand-cement-mortar-6kg/4.jpg",
+          "thumb": "/site/img/pdp/jetcem-sand-cement-mortar-6kg/4-thumb.jpg",
+          "alt": "Similar product: Jetcem Waterproofing Rapid Setting Cement 3kg"
+        }
+      ],
+      "overview": [
+        "Jetcem Sand and Cement Mortar is a versatile sand/cement based product, suitable for a variety of internal and external uses including: cracks in walls and floors, repairing slabs, stones and bricks, jointing earthenware pipes and drains,patching step and windowsills, setting in WC's and sinks, leak sealing concrete based surface and setting railings and posts."
+      ],
+      "benefits": [
+        "Internal and external repairs to gaps and cracks and walls and floors",
+        "Sets in approximately 30 minutes",
+        "Use for patching, pointing, reparing, setting and jointing and more",
+        "Easy to mix - just add water",
+        "Fills deep holes from 2.5-15cm"
+      ],
+      "specs": [
+        ["Product Brand", "Jetcem"],
+        ["Weight (kg)", "6"]
+      ],
+      "uom": "bag"
+    },
+    "rugby-white-cement-25kg": {
+      "slug": "rugby-white-cement-25kg",
+      "sku": "547930645",
+      "selcoUrl": "https://www.selcobw.com/rugby-white-cement-25kg",
+      "brand": "Rugby",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/rugby-white-cement-25kg/1.jpg",
+          "thumb": "/site/img/pdp/rugby-white-cement-25kg/1-thumb.jpg",
+          "alt": "Rugby White Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-white-cement-25kg/2.jpg",
+          "thumb": "/site/img/pdp/rugby-white-cement-25kg/2-thumb.jpg",
+          "alt": "Similar product: Rugby Sulfate Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-white-cement-25kg/3.jpg",
+          "thumb": "/site/img/pdp/rugby-white-cement-25kg/3-thumb.jpg",
+          "alt": "Similar product: Jetcem Rapid Setting Cement 3kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-white-cement-25kg/4.jpg",
+          "thumb": "/site/img/pdp/rugby-white-cement-25kg/4-thumb.jpg",
+          "alt": "Similar product: Rugby High Strength Cement 25kg"
+        }
+      ],
+      "overview": [
+        "Rugby White Cement is suitable for architectural and decorative applications, providing a vibrant finish and excellent basis for the addition of pigments, which produces coloured concretes and mortars."
+      ],
+      "benefits": [
+        "For architectural and decorative applications",
+        "Ideal for very light coloured concrete and mortar",
+        "Enhances colour when used with pigments",
+        "Reduced pigment costs due to its colour-enhancing properties",
+        "More vivid colours can be achieved compared to using grey cements",
+        "Rapid strength gain, ideal for use where early stripping times are required",
+        "Chromium (VI) compliant Intended to reduce the risk of allergic contact dermatitis"
+      ],
+      "specs": [
+        ["Product Brand", "Rugby"],
+        ["Weight (kg)", "25"]
+      ],
+      "uom": "bag",
+      "options": {
+        "label": "Bag size",
+        "values": [
+          {
+            "label": "25 kg",
+            "uom": "bag",
+            "multiplier": 1
+          },
+          {
+            "label": "Pallet of 56 bags",
+            "uom": "pallet",
+            "multiplier": 56
+          }
+        ]
+      }
+    },
+    "jetcem-waterproofing-rapid-setting-cement-3kg": {
+      "slug": "jetcem-waterproofing-rapid-setting-cement-3kg",
+      "sku": "547930029",
+      "selcoUrl": "https://www.selcobw.com/jetcem-waterproofing-rapid-setting-cement-3kg",
+      "brand": "Jetcem",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/jetcem-waterproofing-rapid-setting-cement-3kg/1.jpg",
+          "thumb": "/site/img/pdp/jetcem-waterproofing-rapid-setting-cement-3kg/1-thumb.jpg",
+          "alt": "Jetcem Waterproofing Rapid Setting Cement 3kg"
+        },
+        {
+          "src": "/site/img/pdp/jetcem-waterproofing-rapid-setting-cement-3kg/2.jpg",
+          "thumb": "/site/img/pdp/jetcem-waterproofing-rapid-setting-cement-3kg/2-thumb.jpg",
+          "alt": "Similar product: Jetcem Rapid Setting Cement 3kg"
+        },
+        {
+          "src": "/site/img/pdp/jetcem-waterproofing-rapid-setting-cement-3kg/3.jpg",
+          "thumb": "/site/img/pdp/jetcem-waterproofing-rapid-setting-cement-3kg/3-thumb.jpg",
+          "alt": "Similar product: Jetcem Rapid Setting Cement 6kg"
+        },
+        {
+          "src": "/site/img/pdp/jetcem-waterproofing-rapid-setting-cement-3kg/4.jpg",
+          "thumb": "/site/img/pdp/jetcem-waterproofing-rapid-setting-cement-3kg/4-thumb.jpg",
+          "alt": "Similar product: Jetcem Quick Set Patching Plaster Beige 6kg"
+        }
+      ],
+      "overview": [
+        "Jetcem Waterproofing Rapid Setting Cement has been specifically formulated for water resistance. Suitable for a variety of uses including: filling around pipes,repairing pools and ponds, patching repairs to tanking and water retaining structures and bedding sanitary ware such as toilets. Depending on ambient temperature and conditions, can set in 30 minutes."
+      ],
+      "benefits": [
+        "Rapid Setting (30 minutes depending on ambient temperature and conditions)",
+        "Easy to mix - just add water",
+        "Waterproof once cured",
+        "Repairs to cracks and holes in structures subject to permanent water immersion",
+        "Ideal for areas susceptible to damp",
+        "Conforms to BS EN 1504-3 Class R3."
+      ],
+      "specs": [
+        ["Product Brand", "Jetcem"],
+        ["Weight (kg)", "3"]
+      ],
+      "uom": "tub"
+    },
+    "rugby-high-strength-cement-25kg": {
+      "slug": "rugby-high-strength-cement-25kg",
+      "sku": "547930633",
+      "selcoUrl": "https://www.selcobw.com/rugby-high-strength-cement-25kg",
+      "brand": "Rugby",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/rugby-high-strength-cement-25kg/1.jpg",
+          "thumb": "/site/img/pdp/rugby-high-strength-cement-25kg/1-thumb.jpg",
+          "alt": "Rugby High Strength Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-high-strength-cement-25kg/2.jpg",
+          "thumb": "/site/img/pdp/rugby-high-strength-cement-25kg/2-thumb.jpg",
+          "alt": "Similar product: Rugby Sulfate Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-high-strength-cement-25kg/3.jpg",
+          "thumb": "/site/img/pdp/rugby-high-strength-cement-25kg/3-thumb.jpg",
+          "alt": "Similar product: Rugby White Cement 25kg"
+        },
+        {
+          "src": "/site/img/pdp/rugby-high-strength-cement-25kg/4.jpg",
+          "thumb": "/site/img/pdp/rugby-high-strength-cement-25kg/4-thumb.jpg",
+          "alt": "Similar product: Rugby Fastset Cement 25kg"
+        }
+      ],
+      "overview": [
+        "Rugby High Strength Cement is suitable for general purpose applications but is particularly effective where higher strength is required. It counteracts the effects of cold weather and is an ideal solution for thin concrete applications."
+      ],
+      "benefits": [
+        "Suitable for applications where high strength is required",
+        "Conforms to class 52.5N ensuring high strength",
+        "Chromium (VI) compliant Intended to reduce the risk of allergic contact dermatitis",
+        "Counteracts effects of cold weather due to its increased heat development"
+      ],
+      "specs": [
+        ["Product Brand", "Rugby"],
+        ["Weight (kg)", "25"]
+      ],
+      "uom": "bag",
+      "options": {
+        "label": "Bag size",
+        "values": [
+          {
+            "label": "25 kg",
+            "uom": "bag",
+            "multiplier": 1
+          },
+          {
+            "label": "Pallet of 56 bags",
+            "uom": "pallet",
+            "multiplier": 56
+          }
+        ]
+      }
+    },
+    "jetcem-rapid-setting-cement-3kg": {
+      "slug": "jetcem-rapid-setting-cement-3kg",
+      "sku": "547930025",
+      "selcoUrl": "https://www.selcobw.com/jetcem-rapid-setting-cement-3kg",
+      "brand": "Jetcem",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/jetcem-rapid-setting-cement-3kg/1.jpg",
+          "thumb": "/site/img/pdp/jetcem-rapid-setting-cement-3kg/1-thumb.jpg",
+          "alt": "Jetcem Rapid Setting Cement 3kg"
+        },
+        {
+          "src": "/site/img/pdp/jetcem-rapid-setting-cement-3kg/2.jpg",
+          "thumb": "/site/img/pdp/jetcem-rapid-setting-cement-3kg/2-thumb.jpg",
+          "alt": "Similar product: Jetcem Rapid Setting Cement 6kg"
+        },
+        {
+          "src": "/site/img/pdp/jetcem-rapid-setting-cement-3kg/3.jpg",
+          "thumb": "/site/img/pdp/jetcem-rapid-setting-cement-3kg/3-thumb.jpg",
+          "alt": "Similar product: Jetcem Waterproofing Rapid Setting Cement 3kg"
+        },
+        {
+          "src": "/site/img/pdp/jetcem-rapid-setting-cement-3kg/4.jpg",
+          "thumb": "/site/img/pdp/jetcem-rapid-setting-cement-3kg/4-thumb.jpg",
+          "alt": "Similar product: Jetcem Quick Set Patching Plaster Beige 6kg"
+        }
+      ],
+      "overview": [
+        "Jetcem Rapid Setting Cement is a versatile cement based product, suitable for a variety of internal and external uses including: cracks in walls and floors, repairing slabs, stones and bricks, jointing earthenware pipesand drains, patching step and windowsills, setting in WC's and sinks, leak sealing concrete based surface and setting railings and posts."
+      ],
+      "benefits": [
+        "Internal and external repairs to gaps and cracks and walls and floors",
+        "Use for Patching, Pointing, Reparing, setting and Jointing and more",
+        "Rapid setting (30 minutes, depending on temperature and conditions)",
+        "Fills up to 25mm in one application"
+      ],
+      "specs": [
+        ["Product Brand", "Jetcem"],
+        ["Weight (kg)", "3"]
+      ],
+      "uom": "tub"
+    },
+    "bostik-cementone-cement-rapid-set-10kg": {
+      "slug": "bostik-cementone-cement-rapid-set-10kg",
+      "sku": "547930035",
+      "selcoUrl": "https://www.selcobw.com/bostik-cementone-cement-rapid-set-10kg",
+      "brand": "Bostik",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/bostik-cementone-cement-rapid-set-10kg/1.jpg",
+          "thumb": "/site/img/pdp/bostik-cementone-cement-rapid-set-10kg/1-thumb.jpg",
+          "alt": "Bostik Rapid Setting Cement Grey 10kg"
+        },
+        {
+          "src": "/site/img/pdp/bostik-cementone-cement-rapid-set-10kg/2.jpg",
+          "thumb": "/site/img/pdp/bostik-cementone-cement-rapid-set-10kg/2-thumb.jpg",
+          "alt": "Similar product: Jetcem Rapid Setting Cement 3kg"
+        },
+        {
+          "src": "/site/img/pdp/bostik-cementone-cement-rapid-set-10kg/3.jpg",
+          "thumb": "/site/img/pdp/bostik-cementone-cement-rapid-set-10kg/3-thumb.jpg",
+          "alt": "Similar product: Jetcem Rapid Setting Cement 6kg"
+        },
+        {
+          "src": "/site/img/pdp/bostik-cementone-cement-rapid-set-10kg/4.jpg",
+          "thumb": "/site/img/pdp/bostik-cementone-cement-rapid-set-10kg/4-thumb.jpg",
+          "alt": "Similar product: Jetcem Waterproofing Rapid Setting Cement 3kg"
+        }
+      ],
+      "overview": [
+        "Bostik Rapid Setting Cement 10kg is a cement mix with fast setting properties that help it set in as little as 20 minutes, making it ideal for emergency filling and patching repairs."
+      ],
+      "benefits": [
+        "High-quality cement mix for all common installation, repair and maintenance projects",
+        "Quick setting cement that sets in as little as 20 minutes",
+        "Ideal for emergency filling and patching repairs",
+        "Repair cement with a waterproof formula that sets underwater",
+        "Ready-to-use - just add water and mix in the tub provided",
+        "Suitable for interior and exterior use"
+      ],
+      "specs": [
+        ["Product Brand", "Bostik"],
+        ["Weight (kg)", "10"]
+      ],
+      "uom": "tub"
+    },
+    "carlton-mortar-mix-20kg": {
+      "slug": "carlton-mortar-mix-20kg",
+      "sku": "547940433",
+      "selcoUrl": "https://www.selcobw.com/carlton-mortar-mix-20kg",
+      "brand": "Carlton",
+      "breadcrumb": ["Products", "Building Materials", "Cement Products", "Cement"],
+      "gallery": [
+        {
+          "src": "/site/img/pdp/carlton-mortar-mix-20kg/1.jpg",
+          "thumb": "/site/img/pdp/carlton-mortar-mix-20kg/1-thumb.jpg",
+          "alt": "Carlton Mortar Mix 20kg"
+        },
+        {
+          "src": "/site/img/pdp/carlton-mortar-mix-20kg/2.jpg",
+          "thumb": "/site/img/pdp/carlton-mortar-mix-20kg/2-thumb.jpg",
+          "alt": "Similar product: Carlton High Performance Concrete 20kg"
+        },
+        {
+          "src": "/site/img/pdp/carlton-mortar-mix-20kg/3.jpg",
+          "thumb": "/site/img/pdp/carlton-mortar-mix-20kg/3-thumb.jpg",
+          "alt": "Similar product: Carlton Instant Concrete 20kg"
+        },
+        {
+          "src": "/site/img/pdp/carlton-mortar-mix-20kg/4.jpg",
+          "thumb": "/site/img/pdp/carlton-mortar-mix-20kg/4-thumb.jpg",
+          "alt": "Similar product: Carlton General Purpose Concrete 20kg"
+        }
+      ],
+      "overview": [
+        "Carlton M4 Mortar Mix is bagged and ready-to-use mortar, designed for laying bricks and blocks and pointing.",
+        "Pallet Charges:",
+        "Please note: if your order contains 15 or more bags of any aggregate for delivery, we may have to charge extra for a pallet. However, this charge is fully refundable when the pallet is returned to your local branch."
+      ],
+      "benefits": [],
+      "specs": [],
+      "uom": "bag",
+      "options": {
+        "label": "Bag size",
+        "values": [
+          {
+            "label": "20 kg",
+            "uom": "bag",
+            "multiplier": 1
+          },
+          {
+            "label": "Pallet of 56 bags",
+            "uom": "pallet",
+            "multiplier": 56
+          }
+        ]
+      }
+    }
+  }
+}

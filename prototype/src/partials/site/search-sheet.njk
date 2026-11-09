@@ -16,7 +16,7 @@
 {% macro searchSheet(site, home) %}
   {% set items = [] %}
   {% for p in home.realDeals.products.concat(home.patio.products, home.trending.products) %}
-    {% set _ = items.push({ label: p.name, img: '/site/img/products/' ~ p.img ~ '.jpg', href: '/design/product.html' }) %}
+    {% set _ = items.push({ label: p.name, img: '/site/img/products/' ~ p.img ~ '.jpg', href: '/site/product/' ~ p.pdp ~ '.html' }) %}
   {% endfor %}
   {% for c in site.categories %}
     {% set _ = items.push({ label: c | join(' '), href: '/site/listing.html' }) %}

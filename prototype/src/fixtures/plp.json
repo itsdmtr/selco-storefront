@@ -1,5 +1,5 @@
 {
-  "_note": "Product listing (Figma 11822:9577 desktop, 11844:9216 mobile). Always the Cement listing in the prototype: every category link lands here. Products, prices, ratings and filter counts are the designer's placeholder copy; 'facets' only drive the prototype's sorting/filter labels. Groups the design draws closed have ASSUMED options. 'Show all' reveals two ASSUMED extra options in Product Type and Application.",
+  "_note": "Product listing (Figma 11822:9577 desktop, 11844:9216 mobile). Always the Cement listing in the prototype: every category link lands here. Products, prices, ratings and filter counts are the designer's placeholder copy; 'facets' only drive the prototype's sorting/filter labels. Groups the design draws closed have ASSUMED options. 'Show all' reveals two ASSUMED extra options in Product Type and Application. Item codes are Selco's real ones, and each product links to its own page (pdp → fixtures/products.json).",
   "breadcrumb": ["Home", "Products", "Building Materials", "Cement Products", "Cement"],
   "title": "Cement",
   "count": 22,
@@ -292,12 +292,13 @@
         "bagSize": "25kg",
         "settingTime": "Standard",
         "packaging": "Bag"
-      }
+      },
+      "pdp": "rugby-premium-cement-25kg"
     },
     {
       "id": "plp-carlton-postcrete",
       "name": "Carlton Rapid Set Fence Post Concrete 20kg",
-      "sku": "547940415",
+      "sku": "547940434",
       "img": "carlton-fence-post-concrete",
       "rating": 4.8,
       "reviews": 169,
@@ -318,7 +319,8 @@
         "bagSize": "20kg",
         "settingTime": "Rapid",
         "packaging": "Bag"
-      }
+      },
+      "pdp": "carlton-rapid-set-fence-post-concrete-20kg"
     },
     {
       "id": "plp-rugby-fastset",
@@ -348,7 +350,8 @@
         "bagSize": "25kg",
         "settingTime": "Rapid",
         "packaging": "Bag"
-      }
+      },
+      "pdp": "rugby-fastset-cement-25kg"
     },
     {
       "id": "plp-rugby-lime",
@@ -377,7 +380,8 @@
         "bagSize": "25kg",
         "settingTime": "Standard",
         "packaging": "Bag"
-      }
+      },
+      "pdp": "rugby-hydrated-lime-25kg"
     },
     {
       "id": "plp-jetcem-mortar",
@@ -405,7 +409,8 @@
         "bagSize": "6kg",
         "settingTime": "Standard",
         "packaging": "Bag"
-      }
+      },
+      "pdp": "jetcem-sand-cement-mortar-6kg"
     },
     {
       "id": "plp-rugby-white",
@@ -433,7 +438,8 @@
         "bagSize": "25kg",
         "settingTime": "Standard",
         "packaging": "Bag"
-      }
+      },
+      "pdp": "rugby-white-cement-25kg"
     },
     {
       "id": "plp-jetcem-waterproof",
@@ -461,7 +467,8 @@
         "bagSize": "3kg",
         "settingTime": "Rapid",
         "packaging": "Tub"
-      }
+      },
+      "pdp": "jetcem-waterproofing-rapid-setting-cement-3kg"
     },
     {
       "id": "plp-rugby-high-strength",
@@ -489,7 +496,8 @@
         "bagSize": "25kg",
         "settingTime": "Standard",
         "packaging": "Bag"
-      }
+      },
+      "pdp": "rugby-high-strength-cement-25kg"
     },
     {
       "id": "plp-jetcem-rapid",
@@ -513,7 +521,8 @@
         "bagSize": "3kg",
         "settingTime": "Rapid",
         "packaging": "Tub"
-      }
+      },
+      "pdp": "jetcem-rapid-setting-cement-3kg"
     },
     {
       "id": "plp-bostik-rapid",
@@ -541,12 +550,13 @@
         "bagSize": "10kg",
         "settingTime": "Rapid",
         "packaging": "Tub"
-      }
+      },
+      "pdp": "bostik-cementone-cement-rapid-set-10kg"
     },
     {
       "id": "plp-carlton-mortar",
       "name": "Carlton Mortar Mix 20kg Midlands, Wales & London Branches",
-      "sku": "547940416",
+      "sku": "547940433",
       "img": "carlton-mortar-mix",
       "rating": 4.8,
       "reviews": 42,
@@ -567,7 +577,8 @@
         "bagSize": "20kg",
         "settingTime": "Standard",
         "packaging": "Bag"
-      }
+      },
+      "pdp": "carlton-mortar-mix-20kg"
     }
   ]
 }

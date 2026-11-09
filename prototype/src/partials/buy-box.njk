@@ -17,6 +17,10 @@
         qty?: initial quantity, calculator?: { coverage: m² per unit } }
   loc = fixtures.location, or {} for no location (company level)
   sticky = true adds the mobile sticky action bar (one per page)
+  showPrice = false leaves the price to the page (the final PDP shows it
+  above, as designed). p.followVat: the panels follow the header's VAT
+  switch. The final PDP's options (e.g. a pallet) re-price the panels
+  through a 'pdp-option' event – see js/components/buy-box.js.
 #}
 {% from "partials/icon.njk" import icon %}
 {% from "partials/field.njk" import fieldIcon %}
@@ -40,11 +44,11 @@
     <div class="flex items-start justify-between gap-3">
       <h3 id="{{ uid }}-{{ k }}-title" class="flex items-center gap-2 text-lg font-bold">{{ icon('store' if isC else 'truck', 22) }}{{ 'Collect' if isC else 'Deliver' }}</h3>
       {% if priceKnown %}
-        <p class="text-right leading-tight"><span class="text-xl font-bold text-ink">{{ unitAmount(ex, p.mode) }}</span><span class="block text-xs text-ink-muted">{{ basis }} / {{ p.uom }}</span></p>
+        <p class="text-right leading-tight"><span class="text-xl font-bold text-ink" x-text="{{ k }}Unit">{{ unitAmount(ex, p.mode) }}</span><span class="block text-xs text-ink-muted" x-text="{{ k }}Basis">{{ basis }} / {{ p.uom }}</span></p>
       {% endif %}
     </div>
     <p class="text-sm">
-      {% if isC %}From <strong class="text-ink">{{ loc.collectionBranch }}</strong>{% else %}To <strong class="text-ink">{{ loc.deliveryPostcode }}</strong> from {{ loc.deliveryBranch }}{% endif %}
+      {% if isC %}From <strong class="text-ink">{{ loc.collectionBranch }}</strong>{% else %}To <strong class="text-ink">{{ loc.deliveryPostcode }}</strong>{% endif %}
       <button type="button" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Change<span class="sr-only"> {{ 'collection branch' if isC else 'delivery postcode' }}</span></button>
     </p>
     {% set tone = { 'in_stock': 'text-success', 'always_available': 'text-success', 'low': 'text-warning', 'out_of_stock': 'text-error', 'not_ranged': 'text-ink-muted', 'restricted': 'text-info', 'unavailable': 'text-unavailable' } %}
@@ -54,7 +58,7 @@
     {% if s.status == 'restricted' %}
       <p class="rounded-md bg-info-subtle p-3 text-sm text-info"><strong>Collection only.</strong> This item is age-restricted, so we check ID when you collect it and can’t deliver it.</p>
     {% else %}
-      <p class="text-sm text-ink-muted">{{ s.note or ('Usually ready within 1 hour of ordering (placeholder).' if isC else 'Choose a delivery date at checkout. Dates are estimates until your order is dispatched.') }}</p>
+      <p class="text-sm text-ink-muted">{{ s.note or ('Usually ready within 1 hour of ordering (placeholder).' if isC else ('Sent from ' ~ loc.deliveryBranch ~ '. Choose a delivery date at checkout.')) }}</p>
       {% if can %}
         <p class="flex items-start gap-1.5 rounded-md bg-warning-subtle p-3 text-sm text-warning" x-show="{{ k }}Over" x-cloak>{{ icon('alert', 16, '', 'mt-0.5') }}<span><span x-text="{{ k }}OverText"></span> <a href="#stock-finder" class="underline underline-offset-4">Check other branches</a></span></p>
         <p class="text-sm text-ink" x-text="{{ k }}Total">{{ p.qty or 1 }} × {{ unitAmount(ex, p.mode) }}</p>
@@ -80,7 +84,7 @@
   </section>
 {% endmacro %}
 
-{% macro buyBox(p, loc = {}, sticky = false, prefix = 'bb-') %}
+{% macro buyBox(p, loc = {}, sticky = false, prefix = 'bb-', showPrice = true) %}
   {% set uid = prefix ~ p.id %}
   {% set buyable = ['in_stock', 'low', 'always_available'] %}
   {% set priceKnown = p.price.status == 'available' %}
@@ -88,14 +92,15 @@
   {% set notRanged = p.collection.status == 'not_ranged' and p.delivery.status == 'not_ranged' %}
   {% set config = {
     name: p.name, uom: p.uom, unitPlural: p.unitPlural or p.uom ~ 's', mode: p.mode, qty: p.qty or 1,
-    exVat: p.price.exVat, byMethod: p.price.byMethod,
+    exVat: p.price.exVat, byMethod: p.price.byMethod, followVat: p.followVat or false,
     collection: { can: p.collection.status in buyable and priceKnown, status: p.collection.status, qty: p.collection.qty, place: loc.collectionBranch },
     delivery: { can: p.delivery.status in buyable and priceKnown, status: p.delivery.status, qty: p.delivery.qty, place: loc.deliveryPostcode },
     coverage: p.calculator.coverage if p.calculator else 0
   } %}
   <div class="space-y-5" x-data="initBuyBox" data-config="{{ config | dump }}" {% if sticky %}data-sticky{% endif %} data-buy-box="{{ p.id }}">
     {# Price #}
-    {% if p.price.byMethod and priceKnown %}
+    {% if not showPrice %}
+    {% elif p.price.byMethod and priceKnown %}
       <div>
         <p class="flex flex-wrap items-baseline gap-x-2"><span class="text-sm text-ink-muted">From</span><span class="text-2xl font-bold text-ink">{{ unitAmount(p.price.byMethod.collection if p.price.byMethod.collection < p.price.byMethod.delivery else p.price.byMethod.delivery, p.mode) }}</span><span class="text-sm">{{ 'ex. VAT' if p.mode == 'ex' else 'inc. VAT' }} / {{ p.uom }}</span></p>
         <p class="mt-1 text-sm text-ink-muted">Collection and delivery come from different branches, so the price depends on which you choose.</p>
@@ -122,9 +127,10 @@
       </section>
     {% else %}
       {# Shared quantity #}
+      {# Shared quantity – Figma 1.4_PDP: 16/24 medium label, 44 px field, 220 px wide. #}
       <div>
-        <label for="{{ uid }}-qty" class="field-label">Quantity <span class="font-normal text-ink-muted">({{ p.unitPlural or p.uom ~ 's' }})</span></label>
-        <div class="field w-40">
+        <label for="{{ uid }}-qty" class="text-base leading-6 font-medium text-ink-strong">Quantity</label>
+        <div class="field mt-3 w-[220px] max-w-full">
           <button type="button" class="field-step" @click="decrement" :aria-disabled="atMin" aria-controls="{{ uid }}-qty">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity</span></button>
           <input id="{{ uid }}-qty" type="text" inputmode="numeric" pattern="[0-9]*" class="text-center" value="{{ p.qty or 1 }}" :value="qty" @input="onInput" @blur="clamp" />
           <button type="button" class="field-step" @click="increment" :disabled="atMax" aria-controls="{{ uid }}-qty">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity</span></button>

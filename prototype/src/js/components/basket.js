@@ -125,7 +125,8 @@ document.addEventListener('alpine:init', () => {
         inputId: `qty-${l.id}`,
         name: l.name,
         sku: l.sku,
-        href: '/design/product.html',
+        // The demo lines are fictional (no product page), so they open the listing.
+        href: l.href ?? '/site/listing.html',
         qty: l.qty,
         unitText: known ? `${this.money(l.exVat)} ${basis} / ${l.uom}` : '',
         totalText: known ? formatPrice(this.lineAmount(l)) : 'Price unavailable',
