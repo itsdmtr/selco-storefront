@@ -4,11 +4,23 @@
 import { formatPrice } from '../../lib/format.ts';
 import { addVat } from '../../lib/vat.ts';
 import { simulateAddError } from './add-sheet.js';
-import { localise } from '../location-store.js';
+import { localise, savedChoice } from '../location-store.js';
+import { add as addToBasket } from '../basket-store.js';
 
 const ADD_DELAY_MS = 700;
 const WASTE = 0.1; // ASSUMPTION: 10% for cuts and waste – real rule from product data (PR-PDP-02).
 const NO_LIMIT = 999;
+const BUYABLE = ['in_stock', 'low', 'always_available'];
+
+/** Stock in words – as availShort in partials/product-tile.njk. */
+export function availShort(m) {
+  if (m.status === 'in_stock') return m.qty ? `${m.qty} in stock` : 'In stock';
+  if (m.status === 'low') return `Only ${m.qty} left`;
+  if (m.status === 'out_of_stock') return 'Out of stock';
+  if (m.status === 'not_ranged') return 'Not sold here';
+  if (m.status === 'always_available') return 'Available to order';
+  return 'Can’t check right now';
+}
 
 /** Stock limit for a method, or NO_LIMIT when it can always be ordered. */
 export function limitFor(m) {
@@ -53,6 +65,13 @@ document.addEventListener('alpine:init', () => {
     dAdded: false,
     dAddedText: '',
     dError: false,
+    // Collect's stock where the customer can switch branch (product pages)
+    cStock: '',
+    cStatus: '',
+    cOk: true,
+    cLow: false,
+    cHas: true,
+    cOut: false,
     // Calculator
     calcText: 'Enter the area to cover.',
     calcButton: 'Use this quantity',
@@ -94,10 +113,32 @@ document.addEventListener('alpine:init', () => {
         this.cfg.name = `${this.base.name} – ${label}`;
         this.setQty(this.qty);
       });
+      // Product pages: Collect follows the customer's branch (branch pop-up).
+      if (this.cfg.branches) {
+        const saved = savedChoice();
+        if (saved) this.applyBranch(saved.branch);
+        window.addEventListener('location-change', (event) => {
+          this.applyBranch(event.detail.branch);
+          this.cAdded = false;
+          this.setQty(this.qty);
+        });
+      }
       this.sync();
       if ('sticky' in this.$el.dataset && 'IntersectionObserver' in window) {
         this.watchActions(this.$el.querySelector('[data-actions]'));
       }
+    },
+
+    applyBranch(name) {
+      const branch = this.cfg.branches.find((b) => b.name === name);
+      if (!branch) return;
+      const { status, qty } = branch.stock;
+      Object.assign(this.cfg.collection, {
+        status,
+        qty,
+        place: branch.name,
+        can: BUYABLE.includes(status) && this.cfg.priceKnown,
+      });
     },
 
     watchActions(actions) {
@@ -131,6 +172,13 @@ document.addEventListener('alpine:init', () => {
       this.atMin = this.qty <= 1;
       this.atMax = this.qty >= max;
       this.stickyQty = `Qty ${this.qty}`;
+      const c = this.cfg.collection;
+      this.cStatus = c.status;
+      this.cStock = availShort(c);
+      this.cHas = c.can;
+      this.cOut = !c.can;
+      this.cOk = ['in_stock', 'always_available'].includes(c.status);
+      this.cLow = c.status === 'low';
       for (const [k, key, verb] of [
         ['c', 'collection', 'Collect'],
         ['d', 'delivery', 'Deliver'],
@@ -194,6 +242,7 @@ document.addEventListener('alpine:init', () => {
         if (simulateAddError()) {
           this[`${k}Error`] = true;
         } else {
+          if (this.cfg.item) this.toBasket(key);
           const where =
             key === 'collection' ? `for collection` : `for delivery to ${this.cfg.delivery.place}`;
           this[`${k}AddedText`] = this.say(`Added ${this.qty} ${where}.`);
@@ -212,6 +261,29 @@ document.addEventListener('alpine:init', () => {
         }
         this.sync();
       }, ADD_DELAY_MS);
+    },
+
+    // Product pages: the real basket, at the chosen option's price, unit and
+    // stock; then the "Added to basket" panel.
+    toBasket(key) {
+      const other = key === 'collection' ? 'delivery' : 'collection';
+      const limit = (m) => {
+        const n = limitFor(m);
+        return n === NO_LIMIT ? null : Math.floor(n / (this.per ?? 1));
+      };
+      const exFor = (m) => this.cfg.byMethod?.[m] ?? this.cfg.exVat;
+      const line = addToBasket(this.cfg.item, key, this.qty, {
+        optionKey: this.per > 1 ? `x${this.per}` : undefined,
+        name: this.cfg.name,
+        uom: this.cfg.uom,
+        exVat: exFor(key),
+        stock: limit(this.cfg[key]),
+        otherExVat: exFor(other),
+        otherStock: limit(this.cfg[other]),
+      });
+      window.dispatchEvent(
+        new CustomEvent('basket-added', { detail: { line, qty: this.qty, item: this.cfg.item } }),
+      );
     },
 
     openBasket() {

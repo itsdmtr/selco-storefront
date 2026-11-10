@@ -1,0 +1,47 @@
+{
+  "_note": "Collection branch pop-up (product pages). Branch names, towns and postcodes are Selco's real branches nearest the prototype's postcode (GU1 1LA), from the public branch list at selcobw.com/branches. Distances are straight-line from GU1 1LA, rounded. Stock is FICTIONAL: the first branch (the prototype's branch) uses each product's own collection stock; the others use the fixed values below for every product.",
+  "branches": [
+    {
+      "name": "Selco Guildford",
+      "town": "Guildford",
+      "postcode": "GU1 1SZ",
+      "miles": 1.5,
+      "stock": null
+    },
+    {
+      "name": "Selco Weybridge",
+      "town": "Weybridge",
+      "postcode": "KT13 0YU",
+      "miles": 8.7,
+      "stock": { "status": "in_stock", "qty": 24 }
+    },
+    {
+      "name": "Selco Camberley",
+      "town": "Camberley",
+      "postcode": "GU15 3BN",
+      "miles": 10.1,
+      "stock": { "status": "out_of_stock" }
+    },
+    {
+      "name": "Selco Chessington",
+      "town": "Chessington",
+      "postcode": "KT9 1TT",
+      "miles": 15.7,
+      "stock": { "status": "in_stock", "qty": 120 }
+    },
+    {
+      "name": "Selco Hanworth",
+      "town": "Hanworth",
+      "postcode": "TW13 6DH",
+      "miles": 16.1,
+      "stock": { "status": "low", "qty": 3 }
+    },
+    {
+      "name": "Selco Kingston",
+      "town": "Kingston",
+      "postcode": "KT2 5BQ",
+      "miles": 17.7,
+      "stock": { "status": "always_available" }
+    }
+  ]
+}

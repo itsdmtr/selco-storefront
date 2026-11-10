@@ -7,7 +7,9 @@
   Magento_Catalog::product/list/item.phtml.
 
   Deliver and Collect are separate actions (PR-NAV-02, PR-FUL-02) that add
-  straight to the basket with the card's quantity. A method that can't
+  straight to the basket with the card's quantity (js/basket-store.js, with
+  the card's data-item – vite.config.js basketItem) and open the "Added to
+  basket" panel. A method that can't
   supply disables its button and says why (PR-LOC-14, PR-FUL-08).
   The design shows the in-stock states only; the others below keep the
   card's look and are ASSUMPTIONS until designed:
@@ -166,7 +168,7 @@
   {% set checking = p.price.status == 'loading' or p.collection.status == 'loading' or p.delivery.status == 'loading' %}
   {% set reason = 'Checking price and stock…' if checking else ('Can’t be added until we can confirm the price.' if p.price.status == 'unavailable' else '') %}
   {# @container: the top part's minimum height follows the card's width (below). #}
-  <article class="card-link @container flex h-full flex-col justify-between gap-4 {{ 'max-sm:h-auto max-sm:justify-start max-sm:gap-6 max-sm:border-b max-sm:border-rule max-sm:pb-6' if list }}" aria-labelledby="{{ uid }}-name" data-product-item data-sku="{{ p.sku }}">
+  <article class="card-link @container flex h-full flex-col justify-between gap-4 {{ 'max-sm:h-auto max-sm:justify-start max-sm:gap-6 max-sm:border-b max-sm:border-rule max-sm:pb-6' if list }}" aria-labelledby="{{ uid }}-name" data-product-item data-sku="{{ p.sku }}"{% if p.item %} data-item="{{ p.item | dump }}"{% endif %}>
     {#
       Every card the same height whatever the name's length: the image and
       details take at least the room of a two-line name – square image

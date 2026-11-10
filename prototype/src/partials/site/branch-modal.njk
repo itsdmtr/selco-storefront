@@ -1,0 +1,99 @@
+{#
+  Collection branch pop-up – product pages. Opens from Collect's "Change" and
+  "Check stock at other branches" (and "Check other branches" when the
+  quantity is more than the branch has). No design yet – ASSUMPTION: the
+  postcode modal's shell (partials/site/postcode-modal.njk: 592 px, a
+  bottom sheet on phones) with the homepage's Click & Collect illustration,
+  and a list like Travis Perkins' branch picker.
+
+  The postcode is filled in with the customer's (or the prototype's) one.
+  Below: this product, "Only branches with stock", then the nearest
+  branches with their stock for collection; the current branch is selected.
+  Confirm makes the chosen branch the customer's branch (the header, the
+  panels and every page follow it – js/components/location.js).
+
+  PROTOTYPE: the list doesn't change with the postcode typed. Branches are
+  Selco's real ones nearest GU1 1LA; stock is fictional (fixtures/branches.json).
+
+  p = catalogue entry with p.branches (vite.config.js); loc = draftLocation
+#}
+{% from "partials/button.njk" import buttonClasses %}
+{% from "partials/field.njk" import fieldIcon %}
+{% from "partials/icon.njk" import icon %}
+
+{% macro branchStock(s) -%}
+  {%- if s.status == 'in_stock' -%}{{ (s.qty ~ ' in stock') if s.qty else 'In stock' }} for collection
+  {%- elif s.status == 'low' -%}Only {{ s.qty }} left for collection
+  {%- elif s.status == 'always_available' -%}Available to order for collection
+  {%- elif s.status == 'out_of_stock' -%}Out of stock for collection
+  {%- else -%}Not sold at this branch
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro branchModal(p, loc) %}
+  {% set tone = { 'in_stock': 'text-success', 'always_available': 'text-success', 'low': 'text-warning', 'out_of_stock': 'text-error' } %}
+  {% set buyable = ['in_stock', 'low', 'always_available'] %}
+  <dialog id="branch-modal" x-data="initBranchModal" x-ref="dialog" aria-labelledby="branch-modal-title" aria-describedby="branch-modal-text"
+    data-postcode="{{ loc.deliveryPostcode }}" data-branch="{{ loc.collectionBranch }}"
+    class="mx-auto mt-auto mb-0 max-h-[96dvh] w-full max-w-none overflow-hidden rounded-t-xl bg-transparent p-0 shadow-modal backdrop:bg-scrim sm:m-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100%-2rem)] sm:max-w-[592px] sm:rounded-xl"
+    @click="onBackdropClick" @open-branch.window="open">
+    <form novalidate class="flex max-h-[inherit] flex-col" @submit.prevent="confirm">
+      {# Only the branch list scrolls (about 2½ branches show); the rest stays put. #}
+      <div class="flex min-h-0 flex-1 flex-col rounded-t-xl bg-bg">
+        <div class="flex shrink-0 flex-col items-center gap-3 px-4 pt-5 sm:gap-4 sm:px-8 sm:pt-6">
+          <img src="/site/img/services/click-collect.png" width="120" height="120" alt="" class="size-14 sm:size-20" />
+          <div class="flex w-full flex-col gap-2 text-center">
+            <h2 id="branch-modal-title" class="text-xl leading-7 font-bold text-modal-title">Choose your collection branch</h2>
+            <p id="branch-modal-text" class="text-base leading-6 text-modal-text max-sm:sr-only">Stock can be different at each branch.</p>
+          </div>
+          <div class="w-full">
+            <label for="branch-search" class="sr-only">Postcode or town</label>
+            <div class="field h-14">
+              <input id="branch-search" x-ref="search" type="search" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" enterkeyhint="search"
+                placeholder="Postcode or town" value="{{ loc.deliveryPostcode }}" :value="query" @input="onQuery" @keydown.enter.prevent="noop" />
+              {{ fieldIcon('search', 'field-action') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-rule px-4 py-3 sm:mt-5 sm:gap-y-3 sm:py-4 sm:px-8">
+          <p class="flex min-w-0 items-center gap-3 text-sm leading-5 text-ink-strong">
+            <img src="{{ p.gallery[0].thumb }}" width="40" height="40" alt="" class="size-10 shrink-0 rounded-md border border-rule object-contain" />
+            <span class="min-w-0">{{ p.card.name }}</span>
+          </p>
+          <label class="flex cursor-pointer items-center gap-2 text-sm leading-5 text-ink-strong">
+            <input type="checkbox" class="size-5 accent-primary" @change="onStockOnly" data-stock-only />
+            Only branches with stock
+          </label>
+        </div>
+
+        <div role="radiogroup" aria-labelledby="branch-list-label" class="flex min-h-0 flex-col pt-4">
+          <p id="branch-list-label" class="shrink-0 px-4 text-sm leading-5 text-ink-muted sm:px-8">Branches nearest to <span x-text="near">{{ loc.deliveryPostcode }}</span></p>
+          <ul class="mt-3 flex max-h-[280px] min-h-0 sm:max-h-[312px] flex-col gap-3 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 sm:px-8" x-ref="list" tabindex="-1">
+            {% for b in p.branches %}
+              <li data-branch-item data-has-stock="{{ 'true' if b.stock.status in buyable else 'false' }}">
+                <label class="group relative flex cursor-pointer flex-col gap-1 rounded-lg border border-border bg-bg p-3 pr-11 transition-colors duration-(--duration-fast) ease-out hover:border-ink-subtle has-checked:border-2 has-checked:border-primary has-checked:p-[11px] has-checked:pr-[43px] sm:p-4 sm:pr-12 sm:has-checked:p-[15px] sm:has-checked:pr-[47px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+                  <input type="radio" name="branch" value="{{ b.name }}" class="sr-only" {% if loop.first %}checked{% endif %} />
+                  <span class="flex flex-wrap items-baseline gap-x-2">
+                    <span class="text-base leading-6 font-bold text-ink-strong">{{ b.name }}</span>
+                    <span class="text-xs leading-4 font-medium tracking-wide text-ink-muted uppercase">{{ b.miles }} miles</span>
+                  </span>
+                  <span class="text-sm leading-5 text-modal-text">{{ b.town }}, {{ b.postcode }}</span>
+                  <span class="mt-1 flex items-center gap-1.5 sm:mt-2 text-sm leading-5 font-medium {{ tone[b.stock.status] or 'text-ink-muted' }}">{{ icon('store', 16) }}{{ branchStock(b.stock) }}</span>
+                  <span class="absolute top-3 right-3 hidden sm:top-4 sm:right-4 text-primary group-has-checked:block">{{ icon('check', 22) }}</span>
+                </label>
+              </li>
+            {% endfor %}
+          </ul>
+          <p class="px-4 pb-4 text-sm text-ink-muted sm:px-8" x-show="none" x-cloak>None of these branches has it in stock. Try delivery instead.</p>
+        </div>
+      </div>
+
+      {# As in the postcode modal (tighter on phones, to leave room for the list): phones stacked, Confirm first; from 640 px Cancel left, Confirm right. #}
+      <div class="flex shrink-0 flex-col gap-3 bg-modal-footer px-4 pt-4 pb-6 sm:flex-row-reverse sm:gap-4 sm:rounded-b-xl sm:p-6">
+        <button type="submit" class="{{ buttonClasses('primary', true, 'xl') | trim }}">Collect from this branch</button>
+        <button type="button" class="{{ buttonClasses('tertiary', true, 'xl') | trim }} btn-neutral" @click="close">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+{% endmacro %}

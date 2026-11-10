@@ -1,0 +1,162 @@
+{#
+  Basket side panels – both slide in from the right (ease-out) over a scrim;
+  the page behind doesn't scroll. Real prototype: they read the basket kept
+  on this device (js/basket-store.js), which starts empty. No Selco design
+  yet – ASSUMPTIONS in the site's styles (Gibson headings, library buttons,
+  light grey rules), after a Travis Perkins / Best Buy "added" pattern.
+
+  "Added to basket" (js/components/added-panel.js) – opens whenever a card,
+  the product page or this panel adds something:
+    the product added (image, name, quantity, unit price, where it's going,
+    line total); the basket so far and, with delivery items, how far off
+    free delivery is; "Also bought with this product" – a row of cards that
+    scrolls sideways (same category first; Add puts one in with the same
+    method where it can); Continue shopping and Go to basket side by side.
+
+  Mini basket (js/components/mini-basket.js) – the header's basket button:
+    lines grouped Collect / Delivery, each with image, quantity (− +),
+    Remove and line total; the free-delivery nudge; totals; Go to checkout
+    and View basket. Empty: a way back to shopping.
+
+  pool = productPool (vite.config.js); rules = basket rules (threshold and
+  delivery options, fixtures/basket-design.json); loc = draftLocation.
+#}
+{% from "partials/button.njk" import buttonClasses %}
+{% from "partials/site/ui-icon.njk" import uiIcon %}
+{% from "partials/icon.njk" import icon %}
+{% from "partials/field.njk" import fieldIcon %}
+
+{% macro panelClasses() %}side-panel my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-[480px] bg-bg p-0 text-ink-strong shadow-modal backdrop:bg-scrim{% endmacro %}
+
+{% macro basketPanels(pool, rules, loc) %}
+  <script type="application/json" id="product-pool">{{ pool | dump | safe }}</script>
+  {% set data = { thresholdExVat: rules.thresholdExVat, options: rules.options, branch: loc.collectionBranch, postcode: loc.deliveryPostcode } %}
+
+  {# ---- Added to basket ---------------------------------------------------- #}
+  <dialog id="added-panel" x-data="initAddedPanel" x-ref="dialog" aria-labelledby="added-panel-title" data-rules="{{ data | dump }}" data-lock-scroll
+    class="{{ panelClasses() }}" @basket-added.window="show" @cancel="onCancel" @close="onClose" @click="onBackdropClick">
+    <div class="flex h-full flex-col">
+      <div class="flex items-start justify-between gap-4 border-b border-rule px-6 py-5">
+        <div class="flex items-center gap-3">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-success text-on-primary" aria-hidden="true">{{ icon('check', 22) }}</span>
+          <h2 id="added-panel-title" class="font-display text-display-sm font-bold text-heading" x-text="title">Added to basket</h2>
+        </div>
+        <button type="button" x-ref="closeButton" class="{{ buttonClasses('tertiary', false, 'm', 'only') | trim }} btn-neutral -mr-2 shrink-0" @click="close">{{ uiIcon('x', 24) }}<span class="sr-only">Close</span></button>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-added-body>
+        {# The product added #}
+        <div class="flex gap-4 px-6 py-6" data-added-line>
+          <template x-if="line.hasImg"><img :src="line.img" alt="" width="88" height="88" class="size-22 shrink-0 rounded-md object-contain" /></template>
+          <template x-if="line.noImg"><span class="size-22 shrink-0 rounded-md bg-surface" aria-hidden="true"></span></template>
+          <div class="flex min-w-0 flex-1 flex-col gap-1">
+            <a :href="line.href" class="text-base leading-6 font-medium text-ink-strong underline-offset-4 hover:underline" x-text="line.name"></a>
+            <p class="text-sm leading-5 text-ink-subtle"><span x-text="line.qtyText"></span> · <span x-text="line.unitText"></span></p>
+            <p class="mt-1 flex items-center gap-1.5 text-sm leading-5 text-ink-strong"><span class="inline-flex" x-show="isCollect">{{ icon('store', 16) }}</span><span class="inline-flex" x-show="isDeliver">{{ icon('truck', 16) }}</span><span x-text="whereText"></span></p>
+          </div>
+          <p class="shrink-0 text-right text-lg leading-7 font-bold text-ink-strong" x-text="line.totalText"></p>
+        </div>
+
+        {# The basket so far #}
+        <div class="mx-6 flex flex-col gap-3 rounded-lg bg-surface p-4">
+          <p class="flex items-baseline justify-between gap-4 text-base leading-6"><span>Your basket <span class="text-ink-subtle">(<span x-text="sum.countText"></span>)</span></span><strong class="text-ink-strong"><span x-text="sum.itemsText"></span> <span class="text-sm font-normal text-ink-subtle" x-text="basisText"></span></strong></p>
+          <div class="flex flex-col gap-2 text-sm leading-5" x-show="sum.hasDelivery">
+            <p x-text="sum.thresholdText"></p>
+            <div class="h-2 overflow-hidden rounded-full bg-bg" aria-hidden="true"><div class="h-2 rounded-full bg-primary transition-[width] duration-(--duration-slow) ease-out" :style="sum.thresholdBar"></div></div>
+          </div>
+        </div>
+
+        {# Also bought with this product #}
+        <section class="pt-8 pb-6" aria-labelledby="added-reco-title" x-show="hasRecs">
+          <h3 id="added-reco-title" class="px-6 text-lg leading-7 font-bold text-ink-strong">Also bought with this product</h3>
+          <ul class="mt-4 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:thin]" data-added-recs>
+            <template x-for="rec in recs" :key="rec.productId">
+              <li class="flex w-[172px] shrink-0 snap-start flex-col gap-2">
+                <a :href="rec.href" class="block aspect-square overflow-hidden rounded-md bg-surface" tabindex="-1" aria-hidden="true"><img :src="rec.img" alt="" width="172" height="172" loading="lazy" class="size-full object-cover" /></a>
+                <a :href="rec.href" class="line-clamp-2 min-h-10 text-sm leading-5 font-medium text-ink-strong underline-offset-4 hover:underline" x-text="rec.name"></a>
+                <p class="text-base leading-6 font-bold text-ink-strong"><span x-text="rec.priceText"></span> <span class="text-xs font-normal text-ink-subtle" x-text="basisText"></span></p>
+                <button type="button" class="mt-auto {{ buttonClasses('tertiary', true, 's') | trim }}" :data-id="rec.productId" @click="addRec" :aria-label="rec.addLabel" x-text="rec.addText"></button>
+              </li>
+            </template>
+          </ul>
+        </section>
+      </div>
+
+      {# Side by side from 640 px; phones stack them, Go to basket first. #}
+      <div class="flex flex-col-reverse gap-3 border-t border-rule px-6 py-5 sm:grid sm:grid-cols-2">
+        <button type="button" class="{{ buttonClasses('tertiary', true, 'xl') | trim }}" @click="close">Continue shopping</button>
+        <a href="/design/basket.html" class="{{ buttonClasses('primary', true, 'xl') | trim }}">Go to basket</a>
+      </div>
+    </div>
+  </dialog>
+
+  {# ---- Mini basket -------------------------------------------------------- #}
+  <dialog id="mini-basket" x-data="initMiniBasket" x-ref="dialog" aria-labelledby="mini-basket-title" data-rules="{{ data | dump }}" data-lock-scroll
+    class="{{ panelClasses() }}" @mini-basket-open.window="show" @basket-change.window="render" @vat-mode.window="render" @location-change.window="render" @cancel="onCancel" @close="onClose" @click="onBackdropClick">
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between gap-4 border-b border-rule px-6 py-5">
+        <h2 id="mini-basket-title" class="font-display text-display-sm font-bold text-heading">Your basket <span class="font-sans text-base font-normal text-ink-subtle" x-show="hasLines">(<span x-text="sum.countText"></span>)</span></h2>
+        <button type="button" x-ref="closeButton" class="{{ buttonClasses('tertiary', false, 'm', 'only') | trim }} btn-neutral -mr-2 shrink-0" @click="close">{{ uiIcon('x', 24) }}<span class="sr-only">Close</span></button>
+      </div>
+
+      {# Empty #}
+      <div class="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center" x-show="isEmpty">
+        <img src="/site/icons/shopping-cart.svg" width="48" height="48" alt="" />
+        <p class="text-lg leading-7 font-bold text-ink-strong">Your basket is empty</p>
+        <p class="text-base leading-6 text-ink-subtle">Add products for collection or delivery – they’ll show here.</p>
+        <a href="/site/listing.html" class="{{ buttonClasses('primary', false, 'xl') | trim }}">Start shopping</a>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain" x-show="hasLines" x-cloak>
+        <p class="sr-only" role="status" x-text="announceText"></p>
+        {% for g in [['collection', 'collectLines', 'hasCollect', 'store', 'collectWhere'], ['delivery', 'deliverLines', 'hasDeliver', 'truck', 'deliverWhere']] %}
+          <section class="border-b border-rule px-6 py-5" x-show="{{ g[2] }}" aria-labelledby="mini-{{ g[0] }}-title" data-mini-group="{{ g[0] }}">
+            <h3 id="mini-{{ g[0] }}-title" class="flex items-center gap-2 text-base leading-6 font-bold text-ink-strong">{{ icon(g[3], 20) }}<span x-text="{{ g[4] }}"></span></h3>
+            <ul class="mt-2 divide-y divide-rule">
+              <template x-for="line in {{ g[1] }}" :key="line.id">
+                <li class="flex gap-4 py-4" :data-mini-line="line.id">
+                  <template x-if="line.hasImg"><img :src="line.img" alt="" width="64" height="64" class="size-16 shrink-0 rounded-md object-contain" /></template>
+                  <template x-if="line.noImg"><span class="size-16 shrink-0 rounded-md bg-surface" aria-hidden="true"></span></template>
+                  <div class="flex min-w-0 flex-1 flex-col gap-2">
+                    <div class="flex items-start justify-between gap-3">
+                      <a :href="line.href" class="text-sm leading-5 font-medium text-ink-strong underline-offset-4 hover:underline" x-text="line.name"></a>
+                      <p class="shrink-0 text-base leading-6 font-bold text-ink-strong" x-text="line.totalText"></p>
+                    </div>
+                    <p class="text-sm leading-5 text-ink-subtle" x-text="line.unitText"></p>
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="field h-9 w-[120px]">
+                        <button type="button" class="field-step" @click="decrement" :data-id="line.id" :aria-disabled="line.atMin">{{ fieldIcon('minus', '') }}<span class="sr-only">Decrease quantity of <span x-text="line.name"></span></span></button>
+                        <span class="flex-1 text-center text-sm" x-text="line.qty"></span>
+                        <button type="button" class="field-step" @click="increment" :data-id="line.id" :disabled="line.atMax">{{ fieldIcon('plus', '') }}<span class="sr-only">Increase quantity of <span x-text="line.name"></span></span></button>
+                      </div>
+                      <button type="button" class="inline-flex min-h-(--size-target-min) items-center text-sm text-ink-strong underline underline-offset-4 hover:no-underline" @click="remove" :data-id="line.id">Remove<span class="sr-only"> <span x-text="line.name"></span></span></button>
+                    </div>
+                  </div>
+                </li>
+              </template>
+            </ul>
+            {% if g[0] == 'delivery' %}
+              <div class="mt-2 flex flex-col gap-2 text-sm leading-5">
+                <p x-text="sum.thresholdText"></p>
+                <div class="h-2 overflow-hidden rounded-full bg-surface" aria-hidden="true"><div class="h-2 rounded-full bg-primary transition-[width] duration-(--duration-slow) ease-out" :style="sum.thresholdBar"></div></div>
+              </div>
+            {% endif %}
+          </section>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-col gap-4 border-t border-rule px-6 py-5" x-show="hasLines" x-cloak>
+        <dl class="flex flex-col gap-1 text-sm leading-5">
+          <div class="flex justify-between gap-4"><dt>Subtotal ex. VAT</dt><dd x-text="sum.subtotalText"></dd></div>
+          <div class="flex justify-between gap-4"><dt>VAT</dt><dd x-text="sum.vatText"></dd></div>
+          <div class="flex justify-between gap-4 pt-1 text-lg leading-7 font-bold text-ink-strong"><dt>Total inc. VAT</dt><dd x-text="sum.totalText"></dd></div>
+          <p class="text-ink-subtle" x-show="sum.hasDelivery">Includes standard delivery: <span x-text="sum.chargeText"></span>.</p>
+        </dl>
+        <div class="grid grid-cols-2 gap-3">
+          <a href="/design/basket.html" class="{{ buttonClasses('tertiary', true, 'xl') | trim }}">View basket</a>
+          <a href="/design/checkout.html" class="{{ buttonClasses('primary', true, 'xl') | trim }}">Checkout</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+{% endmacro %}

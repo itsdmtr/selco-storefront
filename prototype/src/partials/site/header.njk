@@ -16,6 +16,7 @@
   preview), PR-NAV-01 (categories).
 #}
 {% from "partials/site/ui-icon.njk" import uiIcon %}
+{% from "partials/site/mega-menu.njk" import megaMenu %}
 {% macro siteIcon(name, size, class = '') %}<img src="/site/icons/{{ name }}.svg" width="{{ size }}" height="{{ size }}" alt="" class="shrink-0 {{ class }}" />{% endmacro %}
 
 {#
@@ -134,8 +135,8 @@
         <span aria-hidden="true" class="h-10 w-px bg-accent-line"></span>
         <button type="button" class="relative flex w-16 flex-col items-center text-sm font-medium text-primary underline-offset-4 hover:underline" x-data="initBasketButton" @click="open" aria-haspopup="dialog" data-basket-button>
           {{ siteIcon('shopping-cart', 32) }}
-          <span><span class="sr-only">Basket, {{ basketCount }} items, </span>{{ basketTotal }}</span>
-          <span aria-hidden="true" class="absolute -top-1 left-9 flex size-4 items-center justify-center rounded-full border-2 border-accent bg-primary text-2xs leading-none font-medium text-on-primary">{{ basketCount }}</span>
+          <span class="sr-only" x-text="label">Basket, {{ basketCount }} items, {{ basketTotal }}</span><span aria-hidden="true" x-text="totalText">{{ basketTotal }}</span>
+          <span aria-hidden="true" class="absolute -top-1 left-9 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-accent bg-primary px-0.5 text-2xs leading-none font-medium text-on-primary" x-text="count" data-basket-count>{{ basketCount }}</span>
         </button>
       </nav>
     </div>
@@ -163,8 +164,8 @@
       <a href="#account" class="inline-flex size-(--size-target) items-center justify-center rounded-md">{{ siteIcon('user-circle', 32) }}<span class="sr-only">Log In</span></a>
       <button type="button" class="relative inline-flex size-(--size-target) items-center justify-center rounded-md" x-data="initBasketButton" @click="open" aria-haspopup="dialog" data-basket-button>
         {{ siteIcon('shopping-cart', 32) }}
-        <span class="sr-only">Basket, {{ basketCount }} items, {{ basketTotal }}</span>
-        <span aria-hidden="true" class="absolute top-0.5 left-[26px] flex size-4 items-center justify-center rounded-full border-2 border-accent bg-primary text-2xs leading-none font-medium text-on-primary">{{ basketCount }}</span>
+        <span class="sr-only" x-text="label">Basket, {{ basketCount }} items, {{ basketTotal }}</span>
+        <span aria-hidden="true" class="absolute top-0.5 left-[26px] flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-accent bg-primary px-0.5 text-2xs leading-none font-medium text-on-primary" x-text="count" data-basket-count>{{ basketCount }}</span>
       </button>
     </nav>
   </div>
@@ -206,20 +207,16 @@
   </button>
 {% endmacro %}
 
-{% macro categoryMenu(categories) %}
+{% macro categoryMenu(categories, mega) %}
   {# From 1024 px; on phones categories are in the menu (Figma mobile has no row). #}
-  <nav aria-label="Categories" class="relative hidden border-b border-accent-line/25 bg-bg lg:block">
+  <nav aria-label="Categories" class="relative hidden border-b border-accent-line/25 bg-bg lg:block" data-category-nav>
     <div class="container-site hidden items-center gap-6 lg:flex lg:h-[71px]">
-      <div x-data="initDisclosure" @keydown.escape.window="close" class="shrink-0">
-        <button type="button" class="flex min-h-(--size-target) items-center gap-2 text-sm font-medium text-primary" aria-expanded="false" :aria-expanded="open" aria-controls="all-categories" @click="toggle">
-          {{ siteIcon('layout-grid', 24) }}<span class="flex items-center gap-1">All Categories{{ siteIcon('chevron-down', 16) }}</span>
+      {# All Categories – the desktop mega menu (partials/site/mega-menu.njk). #}
+      <div x-data="initMegaMenu" @keydown.escape.window="close" @click.outside="onOutside" class="shrink-0 self-stretch">
+        <button type="button" x-ref="trigger" class="relative flex h-full items-center gap-2 text-sm font-medium text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-primary after:opacity-0 aria-expanded:after:opacity-100" aria-expanded="false" :aria-expanded="open" aria-controls="all-categories" @click="toggle" data-mega-trigger>
+          <span x-show="closed">{{ siteIcon('layout-grid', 24) }}</span><span x-show="open" x-cloak>{{ uiIcon('x', 24) }}</span><span class="flex items-center gap-1">All Categories<span x-show="closed">{{ siteIcon('chevron-down', 16) }}</span></span>
         </button>
-        {# Placeholder panel until the mega menu design arrives. #}
-        <div id="all-categories" class="absolute inset-x-0 top-full z-(--z-dropdown) border-b border-accent-line/25 bg-bg shadow-md" x-show="open" x-cloak>
-          <ul class="container-site grid gap-x-6 gap-y-1 py-4 sm:grid-cols-2 lg:grid-cols-5">
-            {% for c in categories %}<li><a href="/site/listing.html" class="inline-flex min-h-(--size-target) items-center text-sm font-medium text-primary underline-offset-4 hover:underline">{{ c | join(' ') }}</a></li>{% endfor %}
-          </ul>
-        </div>
+        {{ megaMenu(mega) }}
       </div>
       <span aria-hidden="true" class="h-10 w-px shrink-0 bg-primary/20"></span>
       <ul class="flex min-w-0 flex-1 items-center justify-between gap-6 overflow-x-auto">
@@ -249,7 +246,7 @@
   </section>
 {% endmacro %}
 
-{% macro siteHeader(site) %}
+{% macro siteHeader(site, mega) %}
   {{ announcement(site.announcement) }}
   <header id="site-header" tabindex="-1">
     {{ utilityBar(site.utility) }}
@@ -258,6 +255,6 @@
   </header>
   {{ phoneSearch() }}
   {{ locationBar() }}
-  {{ categoryMenu(site.categories) }}
+  {{ categoryMenu(site.categories, mega) }}
   {{ uspStrip(site.usps) }}
 {% endmacro %}

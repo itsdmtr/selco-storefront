@@ -7,7 +7,9 @@ import Alpine from '@alpinejs/csp';
 import './components/dialog.js';
 import './components/disclosure.js';
 import './components/mega-nav.js';
+import './components/mega-menu.js';
 import './components/mini-basket.js';
+import './components/added-panel.js';
 import './components/toast.js';
 import './components/quantity.js';
 import './components/postcode-field.js';
@@ -23,6 +25,7 @@ import './components/location.js';
 import './components/mobile-header.js';
 import './components/plp.js';
 import './components/pdp.js';
+import './components/branch-modal.js';
 
 window.Alpine = Alpine;
 Alpine.start();

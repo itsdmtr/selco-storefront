@@ -1,0 +1,109 @@
+{#
+  All Categories – desktop mega menu (from 1024 px). No Selco design yet –
+  cascading columns like Walmart's departments menu (reference 10/11/2026),
+  in Selco's styles. ASSUMPTIONS until Selco's design: everything below.
+
+  A white card hangs under the category row, at the page margin, over a
+  scrim (a click on it closes the menu); the page behind doesn't scroll. It
+  is only as wide as its open columns (280 px each, split by light grey
+  rules) and as tall as the longest, up to the window's bottom less 24 px –
+  then each column scrolls on its own.
+    1. "All Categories" and every category.
+    2. Once a category is chosen: its name, "Shop all", its subcategories
+       (chevron = has its own list).
+    3. Once such a subcategory is chosen: its name, "Shop all", its list.
+  The chosen row is light grey with Selco's navy text and a navy bar.
+
+  Choosing: hover, after a short pause (so passing over other rows – or
+  heading back towards an earlier column – doesn't switch straight away),
+  or click. Keyboard: ↑ ↓ within a column, Enter / → opens a list and moves
+  into it, ← goes back, Escape closes. js/components/mega-menu.js.
+  The category icons (partials/site/category-icons, mega-menu.json "icon")
+  aren't shown.
+
+  m = mega-menu.json
+#}
+{% from "partials/site/ui-icon.njk" import uiIcon %}
+
+{# Rows: 48 px, light grey when hovered or chosen; the chosen one navy with a bar. #}
+{% macro rowClasses() %}relative flex min-h-12 w-full items-center gap-3 px-6 py-3 text-left text-base leading-6 text-ink-strong before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-primary before:opacity-0 hover:bg-surface hover:text-primary aria-expanded:bg-surface aria-expanded:font-medium aria-expanded:text-primary aria-expanded:before:opacity-100{% endmacro %}
+{% macro linkClasses() %}flex min-h-12 w-full items-center px-6 py-3 text-base leading-6 text-ink-strong hover:bg-surface hover:text-primary{% endmacro %}
+
+{% macro columnHead(title, id) %}
+  <h2 {% if id %}id="{{ id }}"{% endif %} class="px-6 pb-2 text-base leading-6 font-bold text-ink-strong">{{ title }}</h2>
+{% endmacro %}
+
+{% macro megaMenu(m) %}
+  <div x-show="open" x-cloak class="max-lg:hidden" data-mega-layer>
+    {# Scrim over the page, under the category row. #}
+    <div class="fixed inset-x-0 bottom-0 z-(--z-dropdown) bg-scrim" style="top: var(--mega-top, 0px)" @click="close" data-mega-scrim></div>
+
+    <div class="pointer-events-none fixed inset-x-0 z-(--z-dropdown)" style="top: var(--mega-top, 0px)">
+      <div class="container-site">
+        <div id="all-categories" role="region" aria-label="All categories" data-mega @mouseleave="cancelHover"
+          class="pointer-events-auto inline-flex max-w-full overflow-hidden rounded-b-xl bg-bg shadow-lg" style="max-height: calc(100dvh - var(--mega-top, 0px) - 24px)">
+
+          {# 1 – categories #}
+          <div class="w-[280px] shrink-0 overflow-y-auto overscroll-contain py-6" data-mega-col="1">
+            {{ columnHead('All Categories') }}
+            <ul>
+              {% for c in m.categories %}
+                <li>
+                  <button type="button" class="{{ rowClasses() }}" aria-expanded="false" aria-controls="mega-cat-{{ loop.index0 }}" data-cat="{{ loop.index0 }}"
+                    @click="chooseCat" @mouseenter="hoverCat" @keydown="onKey">
+                    <span class="min-w-0 flex-1">{{ c.label }}</span>{{ uiIcon('chevron-right', 20, 'text-ink-subtle') }}
+                  </button>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          {# 2 – the chosen category's subcategories #}
+          <div class="hidden w-[280px] shrink-0 overflow-y-auto overscroll-contain border-l border-rule py-6" data-mega-col="2">
+            {% for c in m.categories %}
+              {% set ci = loop.index0 %}
+              <section id="mega-cat-{{ ci }}" aria-labelledby="mega-cat-{{ ci }}-title" data-mega-panel="cat-{{ ci }}" hidden>
+                {{ columnHead(c.label, 'mega-cat-' ~ ci ~ '-title') }}
+                <ul>
+                  <li><a href="/site/listing.html" class="{{ linkClasses() }}" @mouseenter="hoverLeaf" @keydown="onKey">Shop all</a></li>
+                  {% for s in c.children %}
+                    <li>
+                      {% if s.children %}
+                        <button type="button" class="{{ rowClasses() }}" aria-expanded="false" aria-controls="mega-sub-{{ ci }}-{{ loop.index0 }}" data-sub="{{ loop.index0 }}"
+                          @click="chooseSub" @mouseenter="hoverSub" @keydown="onKey">
+                          <span class="min-w-0 flex-1">{{ s.label }}</span>{{ uiIcon('chevron-right', 20, 'text-ink-subtle') }}
+                        </button>
+                      {% else %}
+                        <a href="/site/listing.html" class="{{ linkClasses() }}" @mouseenter="hoverLeaf" @keydown="onKey">{{ s.label }}</a>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </section>
+            {% endfor %}
+          </div>
+
+          {# 3 – the chosen subcategory's list #}
+          <div class="hidden w-[280px] shrink-0 overflow-y-auto overscroll-contain border-l border-rule py-6" data-mega-col="3">
+            {% for c in m.categories %}
+              {% set ci = loop.index0 %}
+              {% for s in c.children %}
+                {% if s.children %}
+                  <section id="mega-sub-{{ ci }}-{{ loop.index0 }}" aria-labelledby="mega-sub-{{ ci }}-{{ loop.index0 }}-title" data-mega-panel="sub-{{ ci }}-{{ loop.index0 }}" hidden>
+                    {{ columnHead(s.label, 'mega-sub-' ~ ci ~ '-' ~ loop.index0 ~ '-title') }}
+                    <ul>
+                      <li><a href="/site/listing.html" class="{{ linkClasses() }}" @keydown="onKey">Shop all</a></li>
+                      {% for g in s.children %}
+                        <li><a href="/site/listing.html" class="{{ linkClasses() }}" @keydown="onKey">{{ g }}</a></li>
+                      {% endfor %}
+                    </ul>
+                  </section>
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endmacro %}

@@ -15,8 +15,10 @@
   Under the price: "How do you want it?" – the buy box from the wireframe and
   design draft (partials/buy-box.njk, ADR 0014): one shared quantity, then
   Collect and Deliver side by side, each with its branch, stock, unit price,
-  line total and action; over-stock warnings, the stock finder and a sticky
-  action bar on phones. The quantity takes the Figma look.
+  line total and action; over-stock warnings, the branch pop-up and a sticky
+  action bar on phones. The quantity takes the Figma look. Collect’s
+  "Change" and "Check stock at other branches" open the collection branch
+  pop-up (partials/site/branch-modal.njk).
 
   ASSUMPTIONS until designed:
     - The Collect / Deliver panels (the design stops at Quantity).
@@ -29,7 +31,7 @@
 {% from "partials/site/plp.njk" import breadcrumb %}
 {% from "partials/site/product-item.njk" import rating %}
 {% from "partials/buy-box.njk" import buyBox as methodBuyBox %}
-{% from "partials/dialog.njk" import dialog %}
+{% from "partials/site/branch-modal.njk" import branchModal %}
 {% from "partials/site/ui-icon.njk" import uiIcon %}
 {% from "partials/button.njk" import buttonClasses %}
 
@@ -108,7 +110,7 @@
       <h2 class="sr-only">How do you want it?</h2>
       {{ methodBuyBox({
         id: c.id, name: c.name, uom: p.uom or 'each', mode: 'ex', followVat: true,
-        price: c.price, collection: c.collection, delivery: c.delivery
+        price: c.price, collection: c.collection, delivery: c.delivery, branches: p.branches, item: c.item
       }, loc, true, 'pdp-', false) }}
     </div>
   </div>
@@ -149,23 +151,6 @@
   {% endif %}
 {% endmacro %}
 
-{# Stock at other branches (PR-LOC-11) – as on the draft PDP; branches are fictional. #}
-{% macro stockFinder(c, loc) %}
-  <div x-data="initDialog">
-    {% call dialog('stock-finder', 'Stock near ' ~ loc.deliveryPostcode, 'right') %}
-      <p class="text-sm text-ink-muted">Nearest first. Collection stock for {{ c.name }}.</p>
-      <ul class="mt-3 divide-y divide-divider">
-        {% for b in [[loc.collectionBranch, '2.1 miles', (c.collection.qty ~ ' in stock') if c.collection.qty else 'Available to order', 'current'], ['Riverside Depot', '3.4 miles', '12 in stock', 'switch'], ['Hillside Yard', '8.0 miles', 'Out of stock', ''], ['Eastfield Branch', '11.2 miles', 'Not sold here', '']] %}
-          <li class="flex flex-wrap items-center justify-between gap-3 py-3"{% if b[3] == 'current' %} data-loc-show="set"{% endif %}>
-            <div><p class="font-bold text-ink">{{ b[0] }}{% if b[3] == 'current' %} <span class="text-sm font-normal text-ink-muted">(your branch)</span>{% endif %}</p><p class="text-sm">{{ b[1] }} · {{ b[2] }}</p></div>
-            {% if b[3] == 'switch' %}<button type="button" data-open-postcode class="{{ buttonClasses('tertiary') | trim }} text-sm">Collect from here</button>{% endif %}
-          </li>
-        {% endfor %}
-      </ul>
-    {% endcall %}
-  </div>
-{% endmacro %}
-
 {# loc: the prototype's one location choice; data-loc-* lets the page follow the customer's actual choice (js/components/location.js). #}
 {% macro pdpPage(p, loc) %}
   {% set c = p.card %}
@@ -188,6 +173,6 @@
       {{ buyBox(p, loc) }}
     </div>
     {{ details(p) }}
-    {{ stockFinder(c, loc) }}
+    {{ branchModal(p, loc) }}
   </div>
 {% endmacro %}

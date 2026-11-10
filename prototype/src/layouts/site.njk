@@ -8,15 +8,15 @@
 {% from "partials/site/postcode-modal.njk" import postcodeModal %}
 {% from "partials/site/mobile-menu.njk" import mobileMenu %}
 {% from "partials/site/search-sheet.njk" import searchSheet %}
-{% from "partials/mini-basket.njk" import miniBasket %}
+{% from "partials/site/basket-panels.njk" import basketPanels %}
 {% from "partials/alert.njk" import toastRegion %}
 {% block body %}
-  {{ siteHeader(site) }}
+  {{ siteHeader(site, megaMenu) }}
   <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   {{ siteFooter(home.footer) }}
-  {{ miniBasket(fixtures.basket) }}
+  {{ basketPanels(productPool, basketDesign, draftLocation) }}
   {{ postcodeModal(site.locationChoice) }}
   {{ mobileMenu(site, home) }}
   {{ searchSheet(site, home) }}

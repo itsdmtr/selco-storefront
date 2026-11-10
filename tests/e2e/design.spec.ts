@@ -1,6 +1,7 @@
 // Behaviour of the design draft pages on the journey: product page buy box,
 // basket, and the location they follow.
 import { expect, test } from '@playwright/test';
+import { seedBasket } from './basket-seed';
 import { choosePostcode } from './header';
 
 test.describe('PDP buy box (PR-PDP-01, PR-FUL-02)', () => {
@@ -90,15 +91,22 @@ test.describe('product page', () => {
 });
 
 test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
-  test.beforeEach(async ({ page }) => {
+  // The basket starts empty: each test puts the design fixture's lines in it.
+  const open = async (
+    page: import('@playwright/test').Page,
+    scenario = 'guest',
+    vat: 'inc' | 'ex' = 'inc',
+  ) => {
+    await seedBasket(page, scenario, vat);
     await page.goto('/design/basket.html');
-  });
+  };
 
   const summary = (page: import('@playwright/test').Page) => page.locator('[data-summary]');
   const group = (page: import('@playwright/test').Page, m: string) =>
     page.locator(`[data-group="${m}"]`);
 
   test('groups lines by method with consistent totals', async ({ page }) => {
+    await open(page);
     await expect(group(page, 'collection').locator('[data-line-id]')).toHaveCount(3);
     await expect(group(page, 'delivery').locator('[data-line-id]')).toHaveCount(2);
     // Same product in both groups as separate lines (PR-FUL-04).
@@ -111,6 +119,7 @@ test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
   });
 
   test('changing quantity and delivery option updates the totals', async ({ page }) => {
+    await open(page);
     const line = page.locator('[data-line-id="c-sand"]');
     await line.getByRole('button', { name: 'Increase quantity' }).click();
     await expect(line).toContainText('£28.56');
@@ -120,6 +129,7 @@ test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
   });
 
   test('moving a line merges it into the same product in the other group', async ({ page }) => {
+    await open(page);
     const line = page.locator('[data-line-id="d-cement"]');
     await line.getByRole('button', { name: /Collect instead/ }).click();
     await expect(page.locator('[data-line-id="d-cement"]')).toHaveCount(0);
@@ -132,12 +142,14 @@ test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
   test('a line that can only be collected says why instead of offering a move', async ({
     page,
   }) => {
+    await open(page);
     const line = page.locator('[data-line-id="c-cleaner"]');
     await expect(line.getByRole('button', { name: /Deliver instead/ })).toBeHidden();
     await expect(line).toContainText('Age-restricted, so it can only be collected');
   });
 
   test('remove offers undo and restores the line', async ({ page }) => {
+    await open(page);
     await page
       .locator('[data-line-id="c-sand"]')
       .getByRole('button', { name: /^Remove/ })
@@ -151,7 +163,7 @@ test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
   });
 
   test('unknown price pauses checkout until it is back (PR-XCT-10)', async ({ page }) => {
-    await page.getByLabel('Price unavailable').check();
+    await open(page, 'price');
     const line = page.locator('[data-line-id="d-timber"]');
     await expect(line).toContainText('Price temporarily unavailable');
     await expect(line.locator('[data-line-name]')).toBeVisible();
@@ -162,7 +174,7 @@ test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
   });
 
   test('over-stock blocks checkout and explains (PR-LOC-08)', async ({ page }) => {
-    await page.getByLabel('Stock changed').check();
+    await open(page, 'stock');
     await expect(page.locator('[data-line-id="c-sand"]')).toContainText(
       'so we reduced this from 10',
     );
@@ -174,9 +186,8 @@ test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
     await expect(summary(page).getByRole('link', { name: 'Go to checkout' })).toBeVisible();
   });
 
-  test('trade shows ex. VAT, changed prices and free delivery (PR-PRC-12)', async ({ page }) => {
-    await page.getByLabel(/Trade, signed in/).check();
-    await expect(page.getByText('Signing in changed 2 prices')).toBeVisible();
+  test('ex. VAT mode, changed prices and free delivery (PR-PRC-12)', async ({ page }) => {
+    await open(page, 'trade', 'ex');
     await expect(page.locator('[data-line-id="c-cement"]')).toContainText(
       'Price changed from £5.95',
     );
@@ -187,8 +198,9 @@ test.describe('basket (PR-FUL-04/05/06/10, PR-XCT-10)', () => {
   });
 
   test('empty basket offers a way back', async ({ page }) => {
-    await page.getByLabel('Empty', { exact: true }).check();
+    await page.goto('/design/basket.html');
     await expect(page.getByRole('heading', { name: 'Your basket is empty' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start shopping' })).toBeVisible();
     await expect(summary(page)).toBeHidden();
   });
 });
@@ -197,6 +209,7 @@ test.describe('draft pages follow the location chosen in the header (PR-LOC-01/0
   const chosen = { postcode: 'GU1 1LA', branch: 'Selco Guildford' };
 
   test('with no location they say "your branch" and "your postcode"', async ({ page }) => {
+    await seedBasket(page);
     await page.goto('/design/basket.html');
     await expect(page.locator('#grp-collect')).toHaveText('Collect from your branch');
     await expect(page.locator('#grp-deliver')).toHaveText('Delivery to your postcode');
@@ -205,6 +218,7 @@ test.describe('draft pages follow the location chosen in the header (PR-LOC-01/0
   });
 
   test('choosing a postcode from the basket updates the page in place', async ({ page }) => {
+    await seedBasket(page);
     await page.goto('/design/basket.html');
     await page.getByRole('button', { name: 'Change postcode' }).click();
     const modal = page.getByRole('dialog', { name: 'Enter your postcode' });

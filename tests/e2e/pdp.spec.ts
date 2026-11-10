@@ -36,3 +36,35 @@ test('Collect and Deliver: an option re-prices both and checks stock', async ({ 
   await deliver.getByRole('button', { name: 'Deliver 1' }).click();
   await expect(deliver.getByRole('status')).toContainText('Added 1 for delivery');
 });
+
+test('Collect "Change" opens the branch pop-up; a new branch updates Collect and the header', async ({
+  page,
+}) => {
+  await page.goto('/site/product/rugby-premium-cement-25kg.html');
+  const collect = page.locator('[data-actions] [data-panel="collection"]');
+  await collect.getByRole('button', { name: 'Change collection branch' }).click();
+  const modal = page.getByRole('dialog', { name: 'Choose your collection branch' });
+  await expect(modal).toBeVisible();
+  await expect(modal.getByLabel('Postcode or town')).toHaveValue('GU1 1LA');
+  await expect(modal.getByRole('radio', { name: /Selco Guildford/ })).toBeChecked();
+  await expect(modal.getByRole('radio')).toHaveCount(6);
+  // Only branches with stock hides Camberley (out of stock).
+  await modal.getByLabel('Only branches with stock').check();
+  await expect(modal.getByRole('radio', { name: /Selco Camberley/ })).toBeHidden();
+  await modal.getByLabel('Only branches with stock').uncheck();
+  await modal.getByText('Selco Camberley').click();
+  await modal.getByRole('button', { name: 'Collect from this branch' }).click();
+  await expect(modal).toBeHidden();
+  await expect(collect).toContainText('From Selco Camberley');
+  await expect(collect).toContainText('Out of stock');
+  await expect(collect.getByRole('button', { name: 'Collect 1' })).toBeDisabled();
+  // Another branch with stock: Collect works again.
+  await page.getByRole('link', { name: 'Check stock at other branches' }).click();
+  await modal.getByText('Selco Chessington').click();
+  await modal.getByRole('button', { name: 'Collect from this branch' }).click();
+  await expect(collect).toContainText('120 in stock');
+  await expect(collect.getByRole('button', { name: 'Collect 1' })).toBeEnabled();
+  await page.reload();
+  await expect(collect).toContainText('From Selco Chessington');
+  await expect(collect).toContainText('120 in stock');
+});

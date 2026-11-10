@@ -6,7 +6,7 @@
 {% from "partials/site/search-sheet.njk" import searchSheet %}
 {% from "partials/alert.njk" import toastRegion %}
 {% from "partials/add-sheet.njk" import addSheet %}
-{% from "partials/mini-basket.njk" import miniBasket %}
+{% from "partials/site/basket-panels.njk" import basketPanels %}
 {% block body %}
   {# Review bar – not part of the design; left out of the live (SITE_ONLY) build. #}
   {% if not siteOnly %}
@@ -30,7 +30,6 @@
   {{ postcodeModal(site.locationChoice, false) }}
   {% if siteHeader %}{{ mobileMenu(site, home) }}{{ searchSheet(site, home) }}{% endif %}
   {{ addSheet() }}
-  {# The mini basket's gallery copy names the gallery's two branches. #}
-  <div data-loc-scope data-loc-postcode="{{ fixtures.location.deliveryPostcode }}" data-loc-branch="{{ fixtures.location.collectionBranch }}|{{ fixtures.location.deliveryBranch }}">{{ miniBasket(fixtures.basket) }}</div>
+  {{ basketPanels(productPool, basketDesign, draftLocation) }}
   {{ toastRegion() }}
 {% endblock %}

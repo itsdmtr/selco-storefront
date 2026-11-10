@@ -7,6 +7,7 @@
 //   initViewToggle – Grid / List on the listing
 import { formatPrice } from '../../lib/format.ts';
 import { addVat } from '../../lib/vat.ts';
+import { add as addToBasket } from '../basket-store.js';
 
 const BUYABLE = new Set(['in_stock', 'low', 'always_available']);
 const ADD_DELAY_MS = 700;
@@ -230,6 +231,8 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 
+  // Cards with basket details (data-item) add to the basket and open the
+  // "Added to basket" panel; older draft cards only confirm with a toast.
   Alpine.data('initQuickAdd', () => ({
     busy: false,
 
@@ -238,12 +241,29 @@ document.addEventListener('alpine:init', () => {
       this.busy = true;
       const { name, method, qtyInput } = this.$el.dataset;
       const qty = Number(document.getElementById(qtyInput)?.value) || 1;
+      const raw = this.$el.closest('[data-item]')?.dataset.item;
       setTimeout(() => {
         this.busy = false;
-        const detail = simulateAddError()
-          ? { type: 'error', message: `We couldn’t add ${name} to your basket. Please try again.` }
-          : { type: 'success', message: `Added ${qty} × ${name} for ${method}.` };
-        window.dispatchEvent(new CustomEvent('toast', { detail }));
+        if (simulateAddError()) {
+          window.dispatchEvent(
+            new CustomEvent('toast', {
+              detail: {
+                type: 'error',
+                message: `We couldn’t add ${name} to your basket. Please try again.`,
+              },
+            }),
+          );
+        } else if (raw) {
+          const item = JSON.parse(raw);
+          const line = addToBasket(item, method, qty);
+          window.dispatchEvent(new CustomEvent('basket-added', { detail: { line, qty, item } }));
+        } else {
+          window.dispatchEvent(
+            new CustomEvent('toast', {
+              detail: { type: 'success', message: `Added ${qty} × ${name} for ${method}.` },
+            }),
+          );
+        }
       }, ADD_DELAY_MS);
     },
   }));

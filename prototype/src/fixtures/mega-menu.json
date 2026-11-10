@@ -1,0 +1,1083 @@
+{
+  "_note": "Desktop mega menu (All Categories) – a dropdown card like Walmart's departments menu, with a Keyline-style subcategory grid (references 10/11/2026): click a category to see all its subcategories, each with up to 5 of its own and \"Show more\". Categories, subcategories and their order are Selco's own navigation (selcobw.com GraphQL categoryList, checked 10/11/2026; Clearance left out). \"icon\": Tabler outline icons (MIT) – not shown at the moment. Links: Selco's footer Services and Help/About links. PROTOTYPE: every category link opens the Cement listing.",
+  "links": [
+    "Get a Trade Card",
+    "Trade Accounts Explained",
+    "Click & Collect",
+    "Click & Deliver",
+    "Dial & Deliver",
+    "All Trade Services"
+  ],
+  "smallLinks": [
+    "About Selco",
+    "Branch Finder",
+    "Buying from Selco",
+    "Returns Policy",
+    "What are Project Lists?",
+    "The Toolkit Blog",
+    "Careers",
+    "Contact Us"
+  ],
+  "categories": [
+    {
+      "label": "Timber, MDF & Sheet Materials",
+      "icon": "wood",
+      "children": [
+        {
+          "label": "Treated Timber"
+        },
+        {
+          "label": "Sheet Materials",
+          "children": ["OSB", "Plywood Sheets & Boards", "MDF Sheets", "Chipboard", "Hardboard"]
+        },
+        {
+          "label": "Sawn Timber"
+        },
+        {
+          "label": "CLS Timber"
+        },
+        {
+          "label": "Planed Timber"
+        },
+        {
+          "label": "Melamine Faced Chipboard"
+        },
+        {
+          "label": "Skirting",
+          "children": [
+            "MDF Skirting",
+            "Softwood Pine Skirting",
+            "Oak Veneer Skirting",
+            "UPVC Skirting"
+          ]
+        },
+        {
+          "label": "Architrave",
+          "children": [
+            "MDF Architrave",
+            "Softwood Pine Architrave",
+            "Oak Veneer Architrave",
+            "UPVC Architrave"
+          ]
+        },
+        {
+          "label": "Mouldings",
+          "children": [
+            "Angle",
+            "Arch & Doorstop",
+            "Decorative Cover",
+            "Dowel",
+            "Glass Beading",
+            "Half Round",
+            "Hockey Stick",
+            "Picture Frame",
+            "Quadrant",
+            "Scotia",
+            "Stripwood",
+            "Dado Rail & Picture Rail"
+          ]
+        },
+        {
+          "label": "Laminated Timber Boards"
+        },
+        {
+          "label": "Timber Cladding"
+        },
+        {
+          "label": "Floorboards"
+        },
+        {
+          "label": "Window Board"
+        },
+        {
+          "label": "Wall Panelling"
+        }
+      ]
+    },
+    {
+      "label": "Building Materials",
+      "icon": "wall",
+      "children": [
+        {
+          "label": "Bricks & Blocks",
+          "children": [
+            "Engineering Bricks & Facing Bricks",
+            "Concrete Blocks",
+            "Cavity Liners & Air Bricks",
+            "Aerated Blocks"
+          ]
+        },
+        {
+          "label": "Building Aggregates",
+          "children": ["Ballast Bags", "Aggregate Bulk Bags", "Sand", "Stone & Gravel"]
+        },
+        {
+          "label": "Cement Products",
+          "children": ["Cement", "Cement Additives & Dyes"]
+        },
+        {
+          "label": "Floor Levelling Compounds"
+        },
+        {
+          "label": "Builders Metalwork",
+          "children": [
+            "Angle Beads",
+            "Angle Brackets",
+            "Chimney Cowls",
+            "Expanded Metal Sheeting",
+            "Joist Hangers",
+            "Joist Straps",
+            "Timber Connectors",
+            "Wall Ties & Wall Starter Kits",
+            "Sheet Metal",
+            "Metal Profiles"
+          ]
+        },
+        {
+          "label": "Weather & Waterproofing",
+          "children": ["Damp Proofing", "Roof Flashing", "Weatherproofing Tapes"]
+        },
+        {
+          "label": "Building Sealants"
+        },
+        {
+          "label": "Render"
+        },
+        {
+          "label": "Lintels",
+          "children": ["Cavity Trays & Closers", "Concrete Lintels", "Padstones", "Steel Lintels"]
+        },
+        {
+          "label": "Sealants & Adhesives"
+        },
+        {
+          "label": "Cladding"
+        }
+      ]
+    },
+    {
+      "label": "Landscaping & Fencing",
+      "icon": "fence",
+      "children": [
+        {
+          "label": "Fencing Supplies",
+          "children": [
+            "Fence Panels",
+            "Fence Posts",
+            "Fence Gravel Boards",
+            "Fence Post Caps",
+            "Wire Fencing Rolls & Panels",
+            "Post Cement",
+            "Fence Post Spikes & Brackets",
+            "Garden Gates",
+            "Trellis Panels",
+            "Arris Rails"
+          ]
+        },
+        {
+          "label": "Paving",
+          "children": ["Paving Slabs", "Garden Edging Stones"]
+        },
+        {
+          "label": "Driveways",
+          "children": ["Block Paving", "Kerbs", "Gravel Grids", "Driveway Repairs"]
+        },
+        {
+          "label": "Decking",
+          "children": [
+            "Timber Decking",
+            "Composite Deck Board",
+            "Decking Rails, Spindles & Accessories"
+          ]
+        },
+        {
+          "label": "Sleepers & Boards"
+        },
+        {
+          "label": "Paving Care"
+        },
+        {
+          "label": "Artificial Grass"
+        },
+        {
+          "label": "Drainage Channels"
+        },
+        {
+          "label": "Landscaping Fabrics"
+        },
+        {
+          "label": "Wood Care",
+          "children": ["Deck Stain & Oil", "Fence & Shed Treatments & Preservatives"]
+        },
+        {
+          "label": "Walling, Coping Stones & Pier Caps"
+        },
+        {
+          "label": "External Lighting"
+        },
+        {
+          "label": "Landscaping Aggregates",
+          "children": ["Decorative Aggregates", "Decorative Aggregate Bulk Bags", "Soil"]
+        },
+        {
+          "label": "Commercial Paving"
+        },
+        {
+          "label": "Garden & Landscaping Tools",
+          "children": [
+            "Digging",
+            "Cutting & Pruning",
+            "Rakes & Weeding",
+            "Fencing Tools",
+            "Watering",
+            "Wheelbarrows & Incinerators",
+            "Lawn Care & Weed Control"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Plaster & Dry Lining",
+      "icon": "trowel",
+      "children": [
+        {
+          "label": "Plasterboard Sheets",
+          "children": [
+            "Standard Plasterboard",
+            "Fire Rated Plasterboard",
+            "Vapour Plasterboard",
+            "Insulated Plasterboard",
+            "Moisture Resistant Plasterboard",
+            "Acoustic Plasterboard"
+          ]
+        },
+        {
+          "label": "Plasterboard Adhesives"
+        },
+        {
+          "label": "Plasterboard Tape & Accessories"
+        },
+        {
+          "label": "Jointing Compound & Filler"
+        },
+        {
+          "label": "Plaster"
+        },
+        {
+          "label": "Plaster Beads"
+        },
+        {
+          "label": "Coving & Cornices"
+        },
+        {
+          "label": "Plasterboard Screws"
+        },
+        {
+          "label": "Artex"
+        },
+        {
+          "label": "Fire Protection Board"
+        },
+        {
+          "label": "Dry Lining & Partitioning",
+          "children": [
+            "Metal Stud",
+            "Dry Lining",
+            "MF Ceiling System",
+            "Suspended Ceiling",
+            "Acoustic Flooring"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Insulation",
+      "icon": "temperature",
+      "children": [
+        {
+          "label": "Floor Insulation"
+        },
+        {
+          "label": "Loft Insulation"
+        },
+        {
+          "label": "Roof Insulation"
+        },
+        {
+          "label": "Acoustic Insulation"
+        },
+        {
+          "label": "Cavity Wall Insulation"
+        },
+        {
+          "label": "Insulation Fixings"
+        }
+      ]
+    },
+    {
+      "label": "Bathrooms",
+      "icon": "bath",
+      "children": [
+        {
+          "label": "Accessible Bathroom Equipment"
+        },
+        {
+          "label": "Basins & Pedestals"
+        },
+        {
+          "label": "Bath Panels & Bath Screens",
+          "children": ["Bath Panels", "Bath Screens"]
+        },
+        {
+          "label": "Bathroom Accessories & Sundries"
+        },
+        {
+          "label": "Bathroom Furniture"
+        },
+        {
+          "label": "Baths"
+        },
+        {
+          "label": "Extractor Fans"
+        },
+        {
+          "label": "Macerators"
+        },
+        {
+          "label": "Bathroom Mirrors"
+        },
+        {
+          "label": "Showers",
+          "children": [
+            "Electric Showers",
+            "Mixer Showers",
+            "Shower Enclosures",
+            "Shower Accessories",
+            "Shower Waterproofing",
+            "Shower Trays"
+          ]
+        },
+        {
+          "label": "Toilet Seats & Accessories"
+        },
+        {
+          "label": "Toilets",
+          "children": ["Cisterns", "Toilet Cubicles", "Toilet Pans", "Urinals"]
+        },
+        {
+          "label": "Taps"
+        }
+      ]
+    },
+    {
+      "label": "Kitchens",
+      "icon": "tools-kitchen-2",
+      "children": [
+        {
+          "label": "Appliances",
+          "children": ["Cooker Hoods & Extractors", "Hobs", "Ovens", "Dishwashers"]
+        },
+        {
+          "label": "Kitchen Taps"
+        },
+        {
+          "label": "Kitchen Sinks"
+        },
+        {
+          "label": "Worktops & Upstands",
+          "children": ["Laminate Worktops", "Solid Wood Worktops", "Worktop Accessories"]
+        },
+        {
+          "label": "Kitchen Accessories"
+        },
+        {
+          "label": "Kitchen Lighting"
+        },
+        {
+          "label": "Self-Assembly Kitchens",
+          "children": [
+            "Capri White",
+            "Capri Grey",
+            "Capri Dark Grey",
+            "Verona Grey",
+            "Verona Navy",
+            "Verona Dark Grey",
+            "Verona Pebble",
+            "Paris White"
+          ]
+        },
+        {
+          "label": "Splash Backs"
+        }
+      ]
+    },
+    {
+      "label": "Doors, Windows & Stairs",
+      "icon": "door",
+      "children": [
+        {
+          "label": "Doors",
+          "children": ["Internal Doors", "External Doors", "Door Frames & Lining", "Fire Doors"]
+        },
+        {
+          "label": "Roof Windows & Skylights",
+          "children": ["Axis 90 Roof Windows", "FAKRO Roof Windows", "Velux Skylight Windows"]
+        },
+        {
+          "label": "Stair Parts & Accesories",
+          "children": [
+            "Staircases & Staircase Kits",
+            "Wall Mounted Handrails",
+            "Oak Stair Parts",
+            "Pine Stair Parts",
+            "Primed Stair Parts",
+            "Stair Cladding"
+          ]
+        },
+        {
+          "label": "Loft Ladders & Hatches"
+        },
+        {
+          "label": "uPVC Windows",
+          "children": ["Double Glazed Windows", "Triple Glazed Windows"]
+        }
+      ]
+    },
+    {
+      "label": "Flooring & Tiling",
+      "icon": "layout-board-split",
+      "children": [
+        {
+          "label": "Floor Levelling Compounds"
+        },
+        {
+          "label": "Flooring Adhesives"
+        },
+        {
+          "label": "Tile Adhesives & Grouts"
+        },
+        {
+          "label": "Tiling",
+          "children": [
+            "Wall Tiles",
+            "Floor Tiles",
+            "Tile Matting",
+            "Tile Trims",
+            "Tile Spacers",
+            "Tiling Tools",
+            "Tile Backer Boards"
+          ]
+        },
+        {
+          "label": "Flooring",
+          "children": [
+            "Engineered Flooring",
+            "Laminate Flooring",
+            "Solid Wood Flooring",
+            "LVT",
+            "Underlay",
+            "Flooring Trims",
+            "Floor Protection"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Roofing Supplies",
+      "icon": "building-cottage",
+      "children": [
+        {
+          "label": "Chimney Cowls & Pots"
+        },
+        {
+          "label": "Roof Felting & Waterproofing Systems",
+          "children": ["Felt Adhesive", "Roof Felts", "Roof Sealant", "Roof Membranes"]
+        },
+        {
+          "label": "Roof Fixings"
+        },
+        {
+          "label": "Lead Flashing"
+        },
+        {
+          "label": "Roofing Tools"
+        },
+        {
+          "label": "Roof Windows & Skylights",
+          "children": ["Axis 90 Roof Windows", "FAKRO Roof Windows", "VELUX Roof Windows"]
+        },
+        {
+          "label": "Roofing Sheets",
+          "children": ["Clear Styrene Sheets", "Corrugated Roofing Sheets", "Polycarbonate Roofing"]
+        },
+        {
+          "label": "Roof Tiles & Slates",
+          "children": ["Roof Slates", "Roof Tiles"]
+        },
+        {
+          "label": "Roof Vents"
+        },
+        {
+          "label": "Roof Accessories"
+        },
+        {
+          "label": "GRP Roofing System"
+        },
+        {
+          "label": "Roof Timber"
+        }
+      ]
+    },
+    {
+      "label": "Plumbing Supplies & Heating",
+      "icon": "flame",
+      "children": [
+        {
+          "label": "Copper Pipe & Fittings",
+          "children": [
+            "Copper Pipe & Tubing",
+            "Compression Fittings",
+            "End Feed Fittings",
+            "Solder Ring Fittings"
+          ]
+        },
+        {
+          "label": "Heating",
+          "children": [
+            "Heating Accessories & Sundries",
+            "Combi Boilers & Accessories",
+            "Central Heating Pumps",
+            "Gas Fittings",
+            "Heated Towel Rails",
+            "Heating Controls",
+            "Portable Heating",
+            "Pump Valves",
+            "Radiator Valves & Caps",
+            "Radiators",
+            "Underfloor Heating",
+            "Electric Radiators"
+          ]
+        },
+        {
+          "label": "Plumbing",
+          "children": [
+            "Flexible Connectors",
+            "Immersion Heaters",
+            "Pipe Insulation",
+            "MDPE",
+            "Pipe Clips",
+            "Plumbing Consumables",
+            "Toilet Parts & Fittings",
+            "Water Valves & Stopcocks",
+            "Tap Washers",
+            "Washing Machine Accessories",
+            "Toilet Waste Connectors",
+            "Push Fit Pipe & Fittings"
+          ]
+        },
+        {
+          "label": "Plumbing Tools"
+        },
+        {
+          "label": "Waste & Pipe Fittings",
+          "children": [
+            "Overflow Pipe & Fittings",
+            "Push Fit Waste Pipes",
+            "Solvent Weld",
+            "Traps & Wastes",
+            "Compression Waste Fittings"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Hand & Power Tools",
+      "icon": "tool",
+      "children": [
+        {
+          "label": "Hand Tools",
+          "children": [
+            "Building Tools",
+            "Clamps",
+            "Cold Chisels",
+            "Crowbars",
+            "Cutters & Snips",
+            "Plastering & Drylining",
+            "Electricians Tools",
+            "Flooring Tools",
+            "Garden Hand Tools",
+            "Glazing",
+            "Soldering & Brazing",
+            "General Tools",
+            "Tile Cutting",
+            "Hammers & Axes",
+            "Knives",
+            "Levels",
+            "Mitre Blocks",
+            "Planes & Surforms",
+            "Pliers",
+            "Plumbing Tools",
+            "Roofing Tools",
+            "Handsaws",
+            "Screwdrivers",
+            "Sealant Guns",
+            "Spanners, Wrenches & Allen Keys",
+            "Squares",
+            "Tackers & Riveters",
+            "Tape Measures",
+            "Woodworking"
+          ]
+        },
+        {
+          "label": "Power Tool Accessories",
+          "children": [
+            "Multi Tool Accessories",
+            "Auger Bits",
+            "Chisels",
+            "Drill Chucks",
+            "Circular Saw Blades",
+            "Cutting & Grinding Discs",
+            "Hole Saws",
+            "Jigsaw Blades",
+            "Power Abrasive & Accessories",
+            "Reciprocating Saw Blades",
+            "Router Bits",
+            "Screwdriver Bits",
+            "Diamond Core Drill Bits & Sets",
+            "Planer Blades",
+            "Drill Bits"
+          ]
+        },
+        {
+          "label": "Power Tools",
+          "children": [
+            "Nailers",
+            "Saws",
+            "Digital Tools",
+            "Drills & Drivers",
+            "Grinders",
+            "Hot Air Guns",
+            "Jigsaws",
+            "Planers",
+            "Plaster & Power Mixers",
+            "Routers",
+            "Sanders",
+            "Multi Tools",
+            "Power Tool Batteries & Chargers"
+          ]
+        },
+        {
+          "label": "Tool Storage",
+          "children": ["Tool Belts", "Tool Boxes"]
+        }
+      ]
+    },
+    {
+      "label": "Painting & Decorating",
+      "icon": "paint",
+      "children": [
+        {
+          "label": "Paint",
+          "children": [
+            "Emulsions",
+            "Exterior Paints",
+            "Gloss & Undercoat",
+            "Primers & Specialist Paints",
+            "Colour Mixing",
+            "Floor Paint",
+            "Metal Paint"
+          ]
+        },
+        {
+          "label": "Decorators Tools",
+          "children": [
+            "Rollers",
+            "Brushes",
+            "Roller Trays & Paint Kettles",
+            "Scrapers",
+            "Wallpapering"
+          ]
+        },
+        {
+          "label": "Wood Care",
+          "children": [
+            "Deck Stain",
+            "Floor Varnish",
+            "Preservers",
+            "Timber Treatments",
+            "Varnish",
+            "Wood Stain"
+          ]
+        },
+        {
+          "label": "Wallpaper"
+        },
+        {
+          "label": "Dust Sheets & Carpet Protectors"
+        },
+        {
+          "label": "Fillers",
+          "children": ["Wood Fillers", "Masonry Fillers", "Decorators Caulk"]
+        },
+        {
+          "label": "Sand Paper & Abrasives"
+        },
+        {
+          "label": "Masking Tapes"
+        },
+        {
+          "label": "Cleaning Solutions"
+        },
+        {
+          "label": "Paint Remover & Brush Cleaner"
+        }
+      ]
+    },
+    {
+      "label": "Electrical, Lighting & Ventilation",
+      "icon": "bulb",
+      "children": [
+        {
+          "label": "Alarms & Detectors"
+        },
+        {
+          "label": "Cable & Flex"
+        },
+        {
+          "label": "Consumer Units & MCBs"
+        },
+        {
+          "label": "Electric & Gas Meter Boxes"
+        },
+        {
+          "label": "Telephone Accessories"
+        },
+        {
+          "label": "TV Accessories"
+        },
+        {
+          "label": "Extension Leads & Adapters"
+        },
+        {
+          "label": "Site Transformers"
+        },
+        {
+          "label": "Electrical Accessories"
+        },
+        {
+          "label": "Timer Plugs"
+        },
+        {
+          "label": "Pattress, Junction & Back Boxes"
+        },
+        {
+          "label": "Light Fittings"
+        },
+        {
+          "label": "Switches & Sockets"
+        },
+        {
+          "label": "Trunking & Conduit"
+        },
+        {
+          "label": "Cable Connectors"
+        },
+        {
+          "label": "Batteries"
+        },
+        {
+          "label": "Electricians Tools"
+        },
+        {
+          "label": "Lighting",
+          "children": [
+            "External Lighting",
+            "Internal Lighting",
+            "Light Bulbs",
+            "Site Lighting",
+            "Torches"
+          ]
+        },
+        {
+          "label": "Ventilation",
+          "children": ["Fans", "Vents & Ducting"]
+        }
+      ]
+    },
+    {
+      "label": "Plastics & Drainage",
+      "icon": "bucket-droplet",
+      "children": [
+        {
+          "label": "Drainage",
+          "children": [
+            "Underground Drainage",
+            "Soil Drainage",
+            "Drainage Channels",
+            "Drainage Accessories",
+            "Manholes"
+          ]
+        },
+        {
+          "label": "Guttering",
+          "children": [
+            "Half Round Guttering",
+            "Square Guttering",
+            "Mini Guttering",
+            "Metal Brackets"
+          ]
+        },
+        {
+          "label": "PVC Fascia & Cladding",
+          "children": ["PVC Cladding", "Fascia", "Trims & Corners"]
+        },
+        {
+          "label": "Plastic Profiles"
+        }
+      ]
+    },
+    {
+      "label": "Door Furniture, Ironmongery & Locks",
+      "icon": "lock",
+      "children": [
+        {
+          "label": "Door Furniture",
+          "children": [
+            "Door Handles",
+            "Door Knobs",
+            "Door Locks & Bolts",
+            "Door Accessories",
+            "Front Door Furniture",
+            "Cabinet Hardware",
+            "Door Closers",
+            "Panic Hardware"
+          ]
+        },
+        {
+          "label": "Hinges",
+          "children": [
+            "Butt Hinges",
+            "Fire Door Hinges",
+            "Tee Hinges",
+            "Cabinet Hinges",
+            "Window Hinges",
+            "Door Finger Guards",
+            "Gate Hinges",
+            "Specialist Hinges"
+          ]
+        },
+        {
+          "label": "Jigtech"
+        },
+        {
+          "label": "Ironmongery",
+          "children": [
+            "Brackets",
+            "Hooks",
+            "Door & Window Seals",
+            "Wardrobe Fittings",
+            "Rope & Chain",
+            "Window Furniture",
+            "Handrails",
+            "Outdoor Hardware",
+            "Safety Rails",
+            "Curtain Poles & Accessories"
+          ]
+        },
+        {
+          "label": "Security",
+          "children": [
+            "Door Locks",
+            "Window Locks",
+            "Bolts",
+            "Hasp & Staples",
+            "Padlocks",
+            "Vehicle Security",
+            "Post Boxes",
+            "Safes"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Builders Equipment & Cleaning Supplies",
+      "icon": "ladder",
+      "children": [
+        {
+          "label": "Rope & Chain"
+        },
+        {
+          "label": "Ladders & Ladder Accessories"
+        },
+        {
+          "label": "Cleaning",
+          "children": [
+            "Brooms & Mops",
+            "Clothes Lines",
+            "Dustbins & Bags",
+            "Cleaning Solutions",
+            "Vacuum Cleaners",
+            "Hand Cleaning",
+            "Pest Control"
+          ]
+        },
+        {
+          "label": "Hoses & Waterpumps"
+        },
+        {
+          "label": "Buckets & Tubs"
+        },
+        {
+          "label": "Fire Protection"
+        },
+        {
+          "label": "Cement Mixers"
+        },
+        {
+          "label": "Tarpaulins"
+        },
+        {
+          "label": "Wheelbarrows & Sack Trucks"
+        },
+        {
+          "label": "Props & Trestles"
+        },
+        {
+          "label": "Workstands"
+        },
+        {
+          "label": "Mixing Trays"
+        },
+        {
+          "label": "Motoring Accessories"
+        },
+        {
+          "label": "Safety Signs"
+        },
+        {
+          "label": "Tapes"
+        },
+        {
+          "label": "Safety Fencing"
+        },
+        {
+          "label": "Oils & Lubricants"
+        },
+        {
+          "label": "Site Accessories"
+        }
+      ]
+    },
+    {
+      "label": "Screws, Nails & Fixings",
+      "icon": "nut",
+      "children": [
+        {
+          "label": "Screws",
+          "children": [
+            "Plasterboard Screws",
+            "Plastic Packers & Shims",
+            "Self Tapping Screws",
+            "Specialist Screws",
+            "Woodscrews",
+            "Timber Screws",
+            "Concrete Screws",
+            "Decking Screws"
+          ]
+        },
+        {
+          "label": "Nails & Pins",
+          "children": [
+            "Galvanised Nails",
+            "Masonry Nails",
+            "Rivets",
+            "Heavy Duty Staples",
+            "Steel Nails",
+            "Panel Pins",
+            "Poly Top Nails"
+          ]
+        },
+        {
+          "label": "Fixings",
+          "children": [
+            "Bolts, Nuts & Washers",
+            "Chemical Fixings",
+            "Dowels",
+            "Frame & Window Fixings",
+            "Furniture Fixings",
+            "Heavy Duty Fixings",
+            "Plasterboard & Cavity Fixings",
+            "Roof Fixings",
+            "Wall Plugs",
+            "Sanitary Fixings",
+            "Hooks & Pins",
+            "Rawlbolts"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Safety Wear & Clothing",
+      "icon": "helmet",
+      "children": [
+        {
+          "label": "Footwear"
+        },
+        {
+          "label": "Shorts & Trousers"
+        },
+        {
+          "label": "Hats & Gloves"
+        },
+        {
+          "label": "Jackets & Body Warmers"
+        },
+        {
+          "label": "Overalls"
+        },
+        {
+          "label": "Personal Protective Equipment (PPE)"
+        },
+        {
+          "label": "Tops"
+        },
+        {
+          "label": "Base Layers"
+        },
+        {
+          "label": "Waterproofs"
+        },
+        {
+          "label": "Hi Vis Workwear"
+        }
+      ]
+    },
+    {
+      "label": "Sealants & Adhesives",
+      "icon": "spray",
+      "children": [
+        {
+          "label": "Adhesives"
+        },
+        {
+          "label": "Sealants"
+        },
+        {
+          "label": "Building Sealants"
+        },
+        {
+          "label": "Expanding Foam"
+        },
+        {
+          "label": "Tile Adhesives & Grouts"
+        },
+        {
+          "label": "Flooring Adhesives"
+        },
+        {
+          "label": "Sealant Guns"
+        }
+      ]
+    }
+  ]
+}

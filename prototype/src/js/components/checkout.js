@@ -2,13 +2,15 @@
 // final site's components in the basket's layout). CSP-safe: templates bind
 // only to plain properties.
 //
-// PROTOTYPE: the basket hands its lines and delivery option over in
-// sessionStorage (HANDOFF); without them (a direct visit) the fixture's
-// basket is used. "Place order" stores a summary (ORDER) for the
-// confirmation page. Nothing is sent anywhere and no card details are taken.
+// PROTOTYPE: the lines are the basket kept on this device
+// (js/basket-store.js); the basket page hands over its delivery option in
+// sessionStorage (HANDOFF). "Place order" stores a summary with the lines
+// (ORDER) for the confirmation page and empties the basket. Nothing is sent
+// anywhere and no card details are taken.
 import { lineExVat, totals } from '../../lib/basket.ts';
 import { formatPrice } from '../../lib/format.ts';
 import { localise } from '../location-store.js';
+import { clear as clearBasket, getLines } from '../basket-store.js';
 
 export const HANDOFF = 'selco-checkout';
 const ORDER = 'selco-order';
@@ -40,10 +42,9 @@ function orderable(lines) {
 }
 
 /** Everything both pages show about the order, as text. */
-function summarise(data) {
-  const saved = read(HANDOFF);
-  const lines = orderable(saved?.lines?.length ? saved.lines : data.lines);
-  const optionId = saved?.optionId ?? data.options[0].id;
+function summarise(data, source = getLines(), savedOption = read(HANDOFF)?.optionId) {
+  const lines = orderable(source);
+  const optionId = savedOption ?? data.options[0].id;
   const option = data.options.find((o) => o.id === optionId) ?? data.options[0];
   const t = totals(lines, option, data.thresholdExVat);
   const loc = data.location ?? {};
@@ -52,6 +53,9 @@ function summarise(data) {
   const view = (l) => ({
     id: l.id,
     name: l.name,
+    img: l.img ?? '',
+    hasImg: Boolean(l.img),
+    noImg: !l.img,
     qtyText: `${l.qty} × ${formatPrice(l.exVat)}`,
     totalText: formatPrice(lineExVat(l)),
   });
@@ -88,6 +92,13 @@ function summarise(data) {
 const DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 const LONG = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const PLACED = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
 /** The next working days, from 2 working days ahead (the standard lead time – ASSUMPTION). */
 function deliveryDates(count = 6, lead = 2, from = new Date()) {
@@ -217,12 +228,18 @@ document.addEventListener('alpine:init', () => {
       const address = form.querySelector('[name="address"]:checked');
       write(ORDER, {
         reference: reference(),
+        name: value('name').trim(),
+        phone: value('phone').trim(),
+        placedAt: new Date().toISOString(),
         email: value('email').trim(),
         collector: value('collector').trim() || value('name').trim(),
         address: address?.dataset.address ?? '',
         dateText: date?.long ?? '',
         payment: this.isAccount ? 'account' : 'card',
+        lines: getLines(),
+        optionId: read(HANDOFF)?.optionId,
       });
+      clearBasket();
       this.placing = true;
       window.location.assign('/design/confirmation.html');
     },
@@ -259,22 +276,61 @@ document.addEventListener('alpine:init', () => {
     address: '',
     dateText: '',
     paidLabel: 'Paid by card',
+    paymentText: 'Card',
+    titleText: 'Thank you, your order is placed',
+    phone: '',
+    hasPhone: false,
+    placedText: '',
+    partsText: '',
+    hasParts: false,
+    isGuest: true,
+    copyText: 'Copy',
+    copyLabel: 'Copy order reference',
 
     init() {
       const data = JSON.parse(this.$el.dataset.checkout);
-      Object.assign(this, summarise(data));
       const order = read(ORDER);
+      // The order's own lines – the basket was emptied when it was placed.
+      Object.assign(this, summarise(data, order?.lines ?? getLines(), order?.optionId));
       if (order) {
         this.reference = order.reference;
         this.email = order.email || this.email;
         this.collector = order.collector;
         this.address = order.address;
         this.dateText = order.dateText;
-        this.paidLabel = order.payment === 'account' ? 'Paid on trade account' : 'Paid by card';
+        this.phone = order.phone ?? '';
+        const account = order.payment === 'account';
+        this.paidLabel = account ? 'Paid on trade account' : 'Paid by card';
+        this.paymentText = account ? 'Trade account (invoiced)' : 'Debit or credit card';
+        this.isGuest = !account;
+        const first = (order.name ?? '').split(/\s+/)[0];
+        if (first) this.titleText = `Thanks, ${first}. Your order is placed`;
       }
+      const placed = order?.placedAt ? new Date(order.placedAt) : new Date();
+      this.placedText = `Placed ${PLACED.format(placed)}`;
+      this.hasPhone = Boolean(this.phone);
       this.hasCollector = Boolean(this.collector);
+      this.hasParts = this.hasCollect && this.hasDeliver;
+      this.partsText =
+        'Your order comes in 2 parts: one to collect and one delivered. You’ll get updates for each.';
       if (!this.address) this.address = this.$el.dataset.address ?? '';
       if (!this.dateText) this.dateText = deliveryDates(1)[0].long;
+    },
+
+    async copyRef() {
+      try {
+        await navigator.clipboard.writeText(this.reference);
+        this.copyText = 'Copied';
+      } catch {
+        this.copyText = 'Copy failed';
+      }
+      setTimeout(() => {
+        this.copyText = 'Copy';
+      }, 2000);
+    },
+
+    printPage() {
+      window.print();
     },
   }));
 });

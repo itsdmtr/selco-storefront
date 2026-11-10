@@ -6,7 +6,8 @@
 {% set siteHeader = true %}
 {% set loc = draftLocation %}
 {% set b = basketDesign %}
-{% set model = { thresholdExVat: b.thresholdExVat, options: b.options, lines: b.lines, location: loc } %}
+{# The lines are the basket kept on this device (js/basket-store.js). #}
+{% set model = { thresholdExVat: b.thresholdExVat, options: b.options, location: loc } %}
 {#
   Checkout – design draft. No Figma design yet: the wireframe's content
   (wireframes/checkout.html) in the final site's components, one page
@@ -19,35 +20,37 @@
 #}
 
 {% macro textField(id, label, type = 'text', autocomplete = '', hint = '', required = true, inputmode = '') %}
-  <div class="flex flex-col gap-1.5">
+  <div>
     <label for="{{ id }}" class="field-label">{{ label }}{% if not required %} <span class="font-normal text-field-hint">(optional)</span>{% endif %}</label>
-    {% if hint %}<p id="{{ id }}-hint" class="field-hint">{{ hint }}</p>{% endif %}
     <div class="field">
       <input id="{{ id }}" name="{{ id }}" type="{{ type }}" {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %} {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
         {% if required %}data-required data-label="{{ label | lower }}" aria-required="true"{% endif %}
         aria-describedby="{{ id }}-error{% if hint %} {{ id }}-hint{% endif %}" @input="onField" />
     </div>
+    {% if hint %}<p id="{{ id }}-hint" class="field-hint">{{ hint }}</p>{% endif %}
     <p id="{{ id }}-error" class="field-hint field-message-error" hidden></p>
   </div>
 {% endmacro %}
 
 {% macro section(n, id, heading) %}
-  <section class="rounded-lg border border-border" aria-labelledby="{{ id }}">
-    <h2 id="{{ id }}" class="flex items-center gap-3 border-b border-divider bg-surface p-4 text-lg font-bold text-ink">
-      <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm text-on-primary" aria-hidden="true">{{ n }}</span>{{ heading }}
+  <section class="rounded-lg border border-rule" aria-labelledby="{{ id }}">
+    <h2 id="{{ id }}" class="flex items-center gap-3 border-b border-rule px-6 py-5 font-display text-display-sm font-bold text-heading">
+      <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-sans text-sm text-on-primary" aria-hidden="true">{{ n }}</span>{{ heading }}
     </h2>
-    <div class="flex flex-col gap-4 p-4">{{ caller() }}</div>
+    <div class="flex flex-col gap-5 p-6">{{ caller() }}</div>
   </section>
 {% endmacro %}
 
 {% macro summaryGroup(show, heading, list, subtotalLabel, subtotal) %}
   <div class="flex flex-col gap-2" x-show="{{ show }}">
-    <h3 class="text-sm font-bold text-ink" x-text="{{ heading }}"></h3>
-    <ul class="flex flex-col gap-2 text-sm">
+    <h3 class="text-sm leading-5 font-bold text-ink-strong" x-text="{{ heading }}"></h3>
+    <ul class="flex flex-col gap-3 text-sm leading-5">
       <template x-for="line in {{ list }}" :key="line.id">
-        <li class="flex justify-between gap-4">
-          <span class="min-w-0"><span class="block text-ink" x-text="line.name"></span><span class="block text-ink-muted" x-text="line.qtyText"></span></span>
-          <span class="shrink-0 text-ink" x-text="line.totalText"></span>
+        <li class="flex gap-3">
+          <template x-if="line.hasImg"><img :src="line.img" alt="" width="48" height="48" class="size-12 shrink-0 rounded-md object-contain" /></template>
+          <template x-if="line.noImg"><span class="size-12 shrink-0 rounded-md bg-surface" aria-hidden="true"></span></template>
+          <span class="min-w-0 flex-1"><span class="block text-ink-strong" x-text="line.name"></span><span class="block text-ink-subtle" x-text="line.qtyText"></span></span>
+          <span class="shrink-0 font-medium text-ink-strong" x-text="line.totalText"></span>
         </li>
       </template>
     </ul>
@@ -62,10 +65,10 @@
     </div>
 
     {# Direct visit with an emptied basket. #}
-    <section class="mt-8 max-w-lg space-y-3 rounded-lg border border-divider p-6" x-show="isEmpty" x-cloak aria-labelledby="empty-title">
-      <h2 id="empty-title" class="text-xl font-bold">There’s nothing to check out</h2>
+    <section class="mt-8 flex flex-col items-start gap-4 rounded-lg border border-rule p-8" x-show="isEmpty" x-cloak aria-labelledby="empty-title">
+      <h2 id="empty-title" class="font-display text-display-sm font-bold text-heading">There’s nothing to check out</h2>
       <p class="text-sm">Your basket is empty, or nothing in it can be ordered right now.</p>
-      <a href="/design/basket.html" class="{{ buttonClasses('primary') | trim }}">Go to basket</a>
+      <a href="/site/listing.html" class="{{ buttonClasses('primary', false, 'xl') | trim }}">Start shopping</a>
     </section>
 
     <form id="checkout-form" novalidate @submit.prevent="place" class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" x-show="hasLines">
@@ -73,7 +76,14 @@
         <div class="flex items-start gap-2 rounded-md bg-error-subtle p-3 text-sm text-error" role="alert" x-show="hasErrors" x-cloak>{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span x-text="errorText"></span></div>
 
         {% call section(1, 'step-details', 'Your details') %}
-          <p class="flex flex-wrap items-center gap-2 text-sm">{{ icon('user', 16) }}<span>Have a trade account? <a href="#sign-in" class="font-medium text-link underline underline-offset-4 hover:no-underline">Sign in</a> for your account prices and to pay on account. Your basket is kept.</span></p>
+          <div class="flex flex-col gap-4 rounded-lg bg-brand-subtle p-4 sm:flex-row sm:items-center sm:p-5" data-trade-sign-in>
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-bg text-heading" aria-hidden="true">{{ icon('user', 20) }}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-base leading-6 font-bold text-ink-strong">Have a trade account?</p>
+              <p class="text-sm leading-5 text-ink-strong">Sign in to see your account prices and pay on account. Your basket is kept.</p>
+            </div>
+            <a href="#sign-in" class="shrink-0 {{ buttonClasses('tertiary', false, 'm') | trim }}">Sign in</a>
+          </div>
           <div class="grid gap-4 sm:grid-cols-2">
             {{ textField('name', 'Full name', 'text', 'name') }}
             {{ textField('phone', 'Mobile number', 'tel', 'tel', 'For updates about this order', true, 'tel') }}
@@ -110,7 +120,7 @@
               {# PROTOTYPE: fictional addresses in the chosen postcode (PR-CHK-07: the address starts from the postcode already given). #}
               <div class="grid gap-2 sm:grid-cols-2">
                 {% for a in [['Site – 12 Sample Road', 'Saved address'], ['Unit 3, Example Park', 'Used in branch']] %}
-                  <label class="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-bg p-3 text-sm has-checked:border-2 has-checked:border-ink">
+                  <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-rule bg-bg p-3 text-sm has-checked:border-2 has-checked:border-primary">
                     <input type="radio" name="address" value="{{ loop.index0 }}" data-address="{{ a[0] }}, {{ loc.deliveryPostcode }}" class="size-6 shrink-0 accent-primary" {% if loop.first %}checked{% endif %} />
                     <span><span class="block font-bold text-ink">{{ a[0] }}</span><span class="block">{{ loc.deliveryPostcode }}</span><span class="block text-ink-muted">{{ a[1] }}</span></span>
                   </label>
@@ -124,7 +134,7 @@
               <p class="mb-2 text-sm">The earliest date allows for the branch’s lead time. We’ll confirm your slot when it’s dispatched – until then the date isn’t guaranteed.</p>
               <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 <template x-for="d in dates" :key="d.id">
-                  <label class="flex cursor-pointer flex-col items-center rounded-md border border-border bg-bg px-1 py-2 text-center text-sm has-checked:border-2 has-checked:border-ink has-checked:font-bold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+                  <label class="flex cursor-pointer flex-col items-center rounded-lg border border-rule bg-bg px-1 py-2 text-center text-sm has-checked:border-2 has-checked:border-primary has-checked:font-bold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
                     <input type="radio" name="delivery-date" class="sr-only" :value="d.value" :checked="d.first" />
                     <span class="text-ink" x-text="d.day"></span><span x-text="d.date"></span>
                   </label>
@@ -146,7 +156,7 @@
             <legend class="sr-only">Payment method</legend>
             <div class="grid gap-2 sm:grid-cols-2">
               {% for m in [['card', 'Card', 'Debit or credit card'], ['account', 'Trade account', 'Pay on your Selco account (placeholder: sign in needed)']] %}
-                <label class="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-bg p-3 text-sm has-checked:border-2 has-checked:border-ink">
+                <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-rule bg-bg p-3 text-sm has-checked:border-2 has-checked:border-primary">
                   <input type="radio" name="payment" value="{{ m[0] }}" class="size-6 shrink-0 accent-primary" @change="onPayment" {% if loop.first %}checked{% endif %} />
                   <span><span class="block font-bold text-ink">{{ m[1] }}</span><span class="block text-ink-muted">{{ m[2] }}</span></span>
                 </label>
@@ -154,7 +164,7 @@
             </div>
           </fieldset>
           {# PR-XCT-07: card data never enters Selco systems – Adyen's hosted fields go here. #}
-          <div class="flex flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-border bg-surface p-6 text-center text-sm" x-show="isCard">
+          <div class="flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-rule bg-surface p-6 text-center text-sm" x-show="isCard">
             <p class="font-bold text-ink">Secure card payment</p>
             <p class="text-ink-muted">Placeholder for Adyen’s hosted card fields. Nothing is charged in this prototype.</p>
           </div>
@@ -169,18 +179,18 @@
 
       {# Summary – sticky on desktop. #}
       <aside class="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start" aria-labelledby="summary-title" data-summary>
-        <div class="flex flex-col gap-4 rounded-lg border border-border p-4">
-          <h2 id="summary-title" class="text-lg font-bold">Order summary <span class="text-sm font-normal text-ink-muted">(<span x-text="countText"></span>)</span></h2>
+        <div class="flex flex-col gap-5 rounded-lg border border-rule p-6">
+          <h2 id="summary-title" class="font-display text-display-sm font-bold text-heading">Order summary <span class="font-sans text-sm font-normal text-ink-subtle">(<span x-text="countText"></span>)</span></h2>
           {{ summaryGroup('hasCollect', 'collectHeading', 'collectLines') }}
           {{ summaryGroup('hasDeliver', 'deliverHeading', 'deliverLines') }}
-          <dl class="flex flex-col gap-1.5 border-t border-divider pt-3 text-sm">
+          <dl class="flex flex-col gap-1.5 border-t border-rule pt-3 text-sm">
             <div class="flex justify-between gap-4" x-show="hasCollect"><dt>Collection items</dt><dd x-text="collectSubtotalText"></dd></div>
             <div class="flex justify-between gap-4" x-show="hasDeliver"><dt>Delivery items</dt><dd x-text="deliverSubtotalText"></dd></div>
             <div class="flex justify-between gap-4" x-show="hasDeliver"><dt>Delivery charge</dt><dd x-text="chargeText"></dd></div>
             <div class="flex justify-between gap-4 font-medium text-price-saving" x-show="hasSavings"><dt>Savings included</dt><dd x-text="savingsText"></dd></div>
-            <div class="flex justify-between gap-4 border-t border-divider pt-1.5"><dt>Subtotal ex. VAT</dt><dd x-text="subtotalText"></dd></div>
+            <div class="flex justify-between gap-4 border-t border-rule pt-1.5"><dt>Subtotal ex. VAT</dt><dd x-text="subtotalText"></dd></div>
             <div class="flex justify-between gap-4"><dt>VAT</dt><dd x-text="vatText"></dd></div>
-            <div class="flex justify-between gap-4 border-t border-divider pt-1.5 text-lg font-bold text-ink"><dt>Total</dt><dd x-text="totalText" data-total></dd></div>
+            <div class="flex justify-between gap-4 border-t border-rule pt-1.5 text-lg font-bold text-ink"><dt>Total</dt><dd x-text="totalText" data-total></dd></div>
           </dl>
           <div class="hidden flex-col gap-2 lg:flex">
             <button type="submit" class="{{ buttonClasses('primary', true, 'xl') | trim }}" :aria-busy="placing" x-text="placeText">Place order</button>

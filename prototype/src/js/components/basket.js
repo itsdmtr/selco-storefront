@@ -1,6 +1,8 @@
-// Basket page (design draft, ADR 0015 – proposed). CSP-safe: templates bind
-// only to plain properties; every derived value is rebuilt by render().
+// Basket page (ADR 0015 – proposed). CSP-safe: templates bind only to plain
+// properties; every derived value is rebuilt by render().
 // Figures come from lib/basket.ts so they always agree with each other.
+// The lines are the basket kept on this device (js/basket-store.js) – empty
+// until products are added; every edit here is written back to it.
 // Note: inside methods called from x-for rows, $el is the clicked element and
 // $root must be read before the row is removed.
 import { lineExVat, lineIncVat, isOverStock, moveLine, totals } from '../../lib/basket.ts';
@@ -8,6 +10,7 @@ import { formatPrice } from '../../lib/format.ts';
 import { addVat } from '../../lib/vat.ts';
 import { localise } from '../location-store.js';
 import { handOff } from './checkout.js';
+import { getLines, setLines } from '../basket-store.js';
 
 const METHOD_WORD = { collection: 'collection', delivery: 'delivery' };
 
@@ -19,11 +22,6 @@ function focusWhenReady(find, tries = 15) {
     return;
   }
   setTimeout(() => focusWhenReady(find, tries - 1), 16);
-}
-
-function applyScenario(data, scenario) {
-  if (scenario.empty) return [];
-  return data.lines.map((l) => ({ ...l, ...(scenario.patch?.[l.id] ?? {}) }));
 }
 
 document.addEventListener('alpine:init', () => {
@@ -63,6 +61,7 @@ document.addEventListener('alpine:init', () => {
     hasLoyalty: false,
     signedIn: false,
     guest: true,
+    showGuest: false,
     showUndo: false,
     undoText: '',
     announceText: '',
@@ -78,7 +77,22 @@ document.addEventListener('alpine:init', () => {
     init() {
       this.data = JSON.parse(this.$el.dataset.basket);
       this.optionId = this.data.options[0].id;
-      this.load(this.data.scenarios[0]);
+      // Prices follow the header's VAT switch.
+      this.mode = document.documentElement.dataset.vatMode === 'inc' ? 'inc' : 'ex';
+      window.addEventListener('vat-mode', (event) => {
+        this.mode = event.detail.mode === 'inc' ? 'inc' : 'ex';
+        this.render();
+      });
+      this.lines = getLines();
+      // "Try again" on an unknown price brings back the last known one
+      // (PROTOTYPE – in production it asks Commerce again).
+      this.restore = Object.fromEntries(this.lines.map((l) => [l.id, l.knownExVat ?? l.exVat]));
+      // The mini basket (or another tab) changed it.
+      window.addEventListener('basket-change', () => {
+        this.lines = getLines();
+        this.render();
+      });
+      this.render();
       const summary = this.$el.querySelector('[data-summary]');
       if (summary && 'IntersectionObserver' in window) {
         new IntersectionObserver(([entry]) => {
@@ -89,21 +103,9 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
-    load(scenario) {
-      this.mode = scenario.mode ?? 'inc';
-      this.lines = applyScenario(this.data, scenario);
-      this.restore = Object.fromEntries(this.data.lines.map((l) => [l.id, l.exVat]));
-      this.notice = scenario.notice ?? '';
-      this.loyalty = scenario.loyalty ?? '';
-      this.signedIn = Boolean(scenario.signedIn);
-      this.removed = null;
-      this.showUndo = false;
-      this.render();
-    },
-
-    setScenario(event) {
-      const s = this.data.scenarios.find((x) => x.id === event.target.dataset.scenario);
-      if (s) this.load(s);
+    /** Write the lines back to the basket kept on this device. */
+    save() {
+      setLines(this.lines);
     },
 
     // ----- formatting -------------------------------------------------------
@@ -125,7 +127,9 @@ document.addEventListener('alpine:init', () => {
         inputId: `qty-${l.id}`,
         name: l.name,
         sku: l.sku,
-        // The demo lines are fictional (no product page), so they open the listing.
+        img: l.img ?? '',
+        hasImg: Boolean(l.img),
+        noImg: !l.img,
         href: l.href ?? '/site/listing.html',
         qty: l.qty,
         unitText: known ? `${this.money(l.exVat)} ${basis} / ${l.uom}` : '',
@@ -185,6 +189,7 @@ document.addEventListener('alpine:init', () => {
       this.hasNotice = Boolean(this.notice) && this.hasLines;
       this.noticeText = this.say(this.notice);
       this.hasLoyalty = Boolean(this.loyalty) && this.hasLines;
+      this.showGuest = this.guest && this.hasLines;
       this.countText = `${t.lineCount} ${t.lineCount === 1 ? 'line' : 'lines'}`;
       this.collectHeading = this.say('Collect from {collectionBranch}');
       this.deliverHeading = this.say('Delivery to {deliveryPostcode}');
@@ -239,7 +244,7 @@ document.addEventListener('alpine:init', () => {
 
     setLineQty(line, qty) {
       line.qty = Math.max(1, qty);
-      this.render();
+      this.save();
     },
 
     increment(event) {
@@ -266,7 +271,7 @@ document.addEventListener('alpine:init', () => {
       this.lines = this.lines.filter((x) => x !== l);
       this.undoText = `Removed ${l.qty} × ${l.name} (${METHOD_WORD[l.method]}).`;
       this.showUndo = true;
-      this.render();
+      this.save();
       focusWhenReady(() => root.querySelector('[data-undo]'));
     },
 
@@ -278,7 +283,7 @@ document.addEventListener('alpine:init', () => {
       this.removed = null;
       this.showUndo = false;
       this.announceText = `${line.name} is back in your basket.`;
-      this.render();
+      this.save();
       focusWhenReady(() => root.querySelector(`[data-line-id="${line.id}"] [data-line-name]`));
     },
 
@@ -291,7 +296,7 @@ document.addEventListener('alpine:init', () => {
       this.lines = result.lines;
       const to = line.method === 'collection' ? 'delivery' : 'collection';
       this.announceText = `Moved ${line.qty} × ${line.name} to ${to}. Price and stock updated.`;
-      this.render();
+      this.save();
       focusWhenReady(() =>
         root.querySelector(`[data-line-id="${result.movedId}"] [data-line-name]`),
       );

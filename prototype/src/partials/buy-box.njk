@@ -16,6 +16,11 @@
         collection: { status, qty?, note? }, delivery: { status, qty?, note? },
         qty?: initial quantity, calculator?: { coverage: m² per unit } }
   loc = fixtures.location, or {} for no location (company level)
+  p.item (product pages): the product's basket details – Collect / Deliver
+  add to the real basket (js/basket-store.js) and open the "Added to basket"
+  panel.
+  p.branches (product pages): the collection branches and their stock – the
+  customer can switch branch, and Collect's stock and action follow.
   sticky = true adds the mobile sticky action bar (one per page)
   showPrice = false leaves the price to the page (the final PDP shows it
   above, as designed). p.followVat: the panels follow the header's VAT
@@ -40,6 +45,8 @@
   {% set can = s.status in buyable and priceKnown %}
   {% set ex = (p.price.byMethod[key] if p.price.byMethod else p.price.exVat) %}
   {% set basis = 'ex. VAT' if p.mode == 'ex' else 'inc. VAT' %}
+  {# Product pages: the customer can switch collection branch, so Collect's stock and action follow it (js/components/buy-box.js). #}
+  {% set live = isC and p.branches and priceKnown %}
   <section class="flex flex-col gap-3 rounded-lg border border-border p-4" aria-labelledby="{{ uid }}-{{ k }}-title" data-panel="{{ key }}" data-panel-status="{{ s.status }}">
     <div class="flex items-start justify-between gap-3">
       <h3 id="{{ uid }}-{{ k }}-title" class="flex items-center gap-2 text-lg font-bold">{{ icon('store' if isC else 'truck', 22) }}{{ 'Collect' if isC else 'Deliver' }}</h3>
@@ -49,19 +56,29 @@
     </div>
     <p class="text-sm">
       {% if isC %}From <strong class="text-ink">{{ loc.collectionBranch }}</strong>{% else %}To <strong class="text-ink">{{ loc.deliveryPostcode }}</strong>{% endif %}
-      <button type="button" data-open-postcode class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Change<span class="sr-only"> {{ 'collection branch' if isC else 'delivery postcode' }}</span></button>
+      <button type="button" {{ 'data-open-branch' if live else 'data-open-postcode' }} class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4 hover:no-underline">Change<span class="sr-only"> {{ 'collection branch' if isC else 'delivery postcode' }}</span></button>
     </p>
     {% set tone = { 'in_stock': 'text-success', 'always_available': 'text-success', 'low': 'text-warning', 'out_of_stock': 'text-error', 'not_ranged': 'text-ink-muted', 'restricted': 'text-info', 'unavailable': 'text-unavailable' } %}
     {% set stateIcon = { 'in_stock': 'check', 'always_available': 'check', 'low': 'alert', 'out_of_stock': 'ban', 'not_ranged': 'ban', 'restricted': 'info', 'unavailable': 'cloud-off' } %}
-    <p class="flex items-center gap-1.5 font-medium text-ink" data-stock-status="{{ s.status }}" {% if s.status == 'unavailable' %}role="status"{% endif %}>{{ icon(stateIcon[s.status], 18, '', tone[s.status]) }}<span>{{ 'Delivery not available' if s.status == 'restricted' else availShort(s) }}</span></p>
+    {% if live %}
+      <p class="flex items-center gap-1.5 font-medium text-ink" data-stock-status="{{ s.status }}" :data-stock-status="cStatus">
+        <span class="inline-flex" x-show="cOk" {% if tone[s.status] != 'text-success' %}style="display: none"{% endif %}>{{ icon('check', 18, '', 'text-success') }}</span>
+        <span class="inline-flex" x-show="cLow" {% if s.status != 'low' %}style="display: none"{% endif %}>{{ icon('alert', 18, '', 'text-warning') }}</span>
+        <span class="inline-flex" x-show="cOut" {% if tone[s.status] in ['text-success', 'text-warning'] %}style="display: none"{% endif %}>{{ icon('ban', 18, '', 'text-error') }}</span>
+        <span x-text="cStock">{{ availShort(s) }}</span>
+      </p>
+    {% else %}
+      <p class="flex items-center gap-1.5 font-medium text-ink" data-stock-status="{{ s.status }}" {% if s.status == 'unavailable' %}role="status"{% endif %}>{{ icon(stateIcon[s.status], 18, '', tone[s.status]) }}<span>{{ 'Delivery not available' if s.status == 'restricted' else availShort(s) }}</span></p>
+    {% endif %}
 
     {% if s.status == 'restricted' %}
       <p class="rounded-md bg-info-subtle p-3 text-sm text-info"><strong>Collection only.</strong> This item is age-restricted, so we check ID when you collect it and can’t deliver it.</p>
     {% else %}
-      <p class="text-sm text-ink-muted">{{ s.note or ('Usually ready within 1 hour of ordering (placeholder).' if isC else ('Sent from ' ~ loc.deliveryBranch ~ '. Choose a delivery date at checkout.')) }}</p>
-      {% if can %}
+      <p class="text-sm text-ink-muted">{{ s.note or ('Usually ready within 1 hour of ordering (placeholder).' if isC else 'Delivered by Selco. Choose a delivery date at checkout.') }}</p>
+      {% if can or live %}
+        {% if live %}<p class="text-sm text-ink-muted" x-show="cOut" {% if can %}style="display: none"{% endif %}>Out of stock at this branch. Choose another branch or try delivery.</p>{% endif %}
         <p class="flex items-start gap-1.5 rounded-md bg-warning-subtle p-3 text-sm text-warning" x-show="{{ k }}Over" x-cloak>{{ icon('alert', 16, '', 'mt-0.5') }}<span><span x-text="{{ k }}OverText"></span> <a href="#stock-finder" class="underline underline-offset-4">Check other branches</a></span></p>
-        <p class="text-sm text-ink" x-text="{{ k }}Total">{{ p.qty or 1 }} × {{ unitAmount(ex, p.mode) }}</p>
+        <p class="text-sm text-ink" x-text="{{ k }}Total" {% if live %}x-show="cHas"{% if not can %} style="display: none"{% endif %}{% endif %}>{{ p.qty or 1 }} × {{ unitAmount(ex, p.mode) }}</p>
         <button type="button" class="{{ buttonClasses('primary', true) | trim }}" data-method="{{ key }}" @click="add" :disabled="{{ k }}Disabled" :aria-busy="{{ k }}Busy" aria-describedby="{{ uid }}-{{ k }}-status">
           <span x-show="{{ k }}Busy" x-cloak>{{ icon('loader', 18, '', 'animate-spin') }}</span>
           {{ icon('store' if isC else 'truck', 18) }}<span x-text="{{ k }}Label">{{ 'Collect' if isC else 'Deliver' }} {{ p.qty or 1 }}</span>
@@ -93,6 +110,7 @@
   {% set config = {
     name: p.name, uom: p.uom, unitPlural: p.unitPlural or p.uom ~ 's', mode: p.mode, qty: p.qty or 1,
     exVat: p.price.exVat, byMethod: p.price.byMethod, followVat: p.followVat or false,
+    priceKnown: priceKnown, branches: p.branches or false, item: p.item or false,
     collection: { can: p.collection.status in buyable and priceKnown, status: p.collection.status, qty: p.collection.qty, place: loc.collectionBranch },
     delivery: { can: p.delivery.status in buyable and priceKnown, status: p.delivery.status, qty: p.delivery.qty, place: loc.deliveryPostcode },
     coverage: p.calculator.coverage if p.calculator else 0

@@ -277,7 +277,7 @@ function paintScope(scope, choice) {
   const rendered = { postcode: scope.dataset.locPostcode, branch: scope.dataset.locBranch };
   const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) =>
-      node.parentElement?.closest('script, style, template, #postcode-modal')
+      node.parentElement?.closest('script, style, template, #postcode-modal, #branch-modal')
         ? NodeFilter.FILTER_REJECT
         : NodeFilter.FILTER_ACCEPT,
   });
