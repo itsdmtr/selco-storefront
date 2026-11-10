@@ -72,7 +72,7 @@
       <a href="/site/listing.html" class="{{ buttonClasses('primary', false, 'xl') | trim }}">Start shopping</a>
     </section>
 
-    <form id="checkout-form" novalidate @submit.prevent="place" class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" x-show="hasLines">
+    <form id="checkout-form" novalidate @submit.prevent="place" class="mt-6 mb-14 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]" x-show="hasLines">
       <div class="flex min-w-0 flex-col gap-6">
         <div class="flex items-start gap-2 rounded-md bg-error-subtle p-3 text-sm text-error" role="alert" x-show="hasErrors" x-cloak>{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span x-text="errorText"></span></div>
 
