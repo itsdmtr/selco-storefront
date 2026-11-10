@@ -2,6 +2,7 @@
 {% from "partials/site/product-item.njk" import productItem %}
 {% from "partials/site/section-title.njk" import sectionTitle %}
 {% from "partials/icon.njk" import icon %}
+{% from "partials/site/trade-sign-in.njk" import tradeSignIn %}
 {% from "partials/field.njk" import fieldIcon %}
 {% from "partials/button.njk" import buttonClasses %}
 {% set title = "Basket" %}
@@ -63,7 +64,7 @@
 
     <div class="mt-4 space-y-3">
       <p class="flex items-start gap-2 rounded-md bg-warning-subtle p-3 text-sm text-warning" x-show="hasNotice" x-cloak>{{ icon('alert', 16, '', 'mt-0.5') }}<span x-text="noticeText"></span></p>
-      <p class="flex flex-wrap items-center gap-2 rounded-lg border border-rule px-4 py-3 text-sm leading-5" x-show="showGuest">{{ icon('user', 16) }}<span>Trade customer? <strong class="text-ink">Sign in at checkout</strong> to see your account prices. Your basket is kept.</span></p>
+      {{ tradeSignIn('x-show="showGuest"') }}
       <p class="flex flex-wrap items-center gap-x-3 rounded-md bg-surface p-3 text-sm" x-show="showUndo" x-cloak role="status"><span x-text="undoText"></span><button type="button" data-undo class="inline-flex min-h-(--size-target-min) items-center font-medium text-ink underline underline-offset-4" @click="undo">Undo</button></p>
     </div>
 

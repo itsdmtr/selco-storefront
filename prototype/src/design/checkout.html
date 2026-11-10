@@ -1,6 +1,7 @@
 {% extends "layouts/design.njk" %}
 {% from "partials/icon.njk" import icon %}
 {% from "partials/button.njk" import buttonClasses %}
+{% from "partials/site/trade-sign-in.njk" import tradeSignIn %}
 {% set title = "Checkout" %}
 {% set wireframe = "checkout" %}
 {% set siteHeader = true %}
@@ -76,14 +77,7 @@
         <div class="flex items-start gap-2 rounded-md bg-error-subtle p-3 text-sm text-error" role="alert" x-show="hasErrors" x-cloak>{{ icon('alert-circle', 16, '', 'mt-0.5') }}<span x-text="errorText"></span></div>
 
         {% call section(1, 'step-details', 'Your details') %}
-          <div class="flex flex-col gap-4 rounded-lg bg-brand-subtle p-4 sm:flex-row sm:items-center sm:p-5" data-trade-sign-in>
-            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-bg text-heading" aria-hidden="true">{{ icon('user', 20) }}</span>
-            <div class="min-w-0 flex-1">
-              <p class="text-base leading-6 font-bold text-ink-strong">Have a trade account?</p>
-              <p class="text-sm leading-5 text-ink-strong">Sign in to see your account prices and pay on account. Your basket is kept.</p>
-            </div>
-            <a href="#sign-in" class="shrink-0 {{ buttonClasses('tertiary', false, 'm') | trim }}">Sign in</a>
-          </div>
+          {{ tradeSignIn() }}
           <div class="grid gap-4 sm:grid-cols-2">
             {{ textField('name', 'Full name', 'text', 'name') }}
             {{ textField('phone', 'Mobile number', 'tel', 'tel', 'For updates about this order', true, 'tel') }}
