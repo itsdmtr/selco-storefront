@@ -48,6 +48,12 @@ paraphrased short labels, not copied text.
 | PR-PRC-10 | Promotion on its line                        | –           | `prototype/src/js/components/basket.js`                                                    | `basket.test.ts`                                   | placeholder |
 | PR-XCT-10 | Data unavailable state                       | –           | `price.njk`, `stock-badge.njk`, `product-card.njk`                                         | `tests/e2e/components.spec.ts`                     | placeholder |
 
+## Concepts outside the PRD
+
+| Concept      | Source                                    | Component / template                                                                                                                                                                                                                                             | Test evidence                                                        | Status  |
+| ------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------- |
+| Door builder | `docs/door-builder/door-builder-brief.md` | `prototype/src/site/door-builder.html`, `partials/site/door-builder/`, `js/components/door-builder.js`, `lib/door-builder/rules.ts`; five screens (Job, Door, Lining, Function, Parts list); captured photos in `assets/door-builder/` (not in the Vercel build) | `prototype/src/lib/door-builder/rules.test.ts`, manual click-through | concept |
+
 <!-- Template row:
 | PR-XXX-00 | Short label | Figma link | path/to/component | path/to/test | placeholder |
 -->

@@ -1,0 +1,499 @@
+{
+  "meta": {
+    "retailer": "Selco Builders Warehouse (selcobw.com)",
+    "captured": "2026-12-16",
+    "currency": "GBP",
+    "priceBasis": "ex VAT, public price without trade login. inc VAT = ex VAT x 1.2",
+    "method": "Read from public product and listing pages as text, not logged in. Some pages were cached copies from Sep-Oct 2026.",
+    "sourceField": "product-page = details read from the product's own page. listing = name, price and URL read from a category listing only; attributes beyond those are unknown.",
+    "warnings": [
+      "Prices are snapshots. Five products showed a different price on the listing and on the product page; both are recorded (priceExVat = product page, listingPriceExVat = listing).",
+      "Multi-size doors show one 'from' price; the price per size is not known.",
+      "Selco publishes no compatibility data. Every rule in 'rules' is either a statement from a product page, industry guidance, or derived from attributes. See each rule's basis.",
+      "null means the page did not state the value. Do not fill nulls with assumptions."
+    ]
+  },
+
+  "doors": [
+    {
+      "id": "door-hardboard-white", "name": "Internal Hardboard White Primed Door", "brand": "Premdor",
+      "type": "internal", "fireRating": null, "finish": "Primed white, ready to paint", "construction": "Hardboard skin on timber frame",
+      "sizes": [
+        {"h": 1981, "w": 610, "t": 35}, {"h": 1981, "w": 686, "t": 35}, {"h": 1981, "w": 711, "t": 35}, {"h": 1981, "w": 762, "t": 35}
+      ],
+      "priceExVat": 37.00, "priceIsFrom": true, "weightKg": null, "buyOnline": true,
+      "url": "https://www.selcobw.com/internal-hardboard-white-primed-door-060600161p", "source": "product-page", "flags": []
+    },
+    {
+      "id": "door-plywood-internal", "name": "Internal Plywood Door", "brand": "Premdor",
+      "type": "internal", "fireRating": null, "finish": "Unfinished, paint grade", "construction": "Semi-solid core, plywood",
+      "sizes": [
+        {"h": 1981, "w": 610, "t": 35}, {"h": 1981, "w": 686, "t": 35}, {"h": 1981, "w": 711, "t": 35},
+        {"h": 1981, "w": 762, "t": 35}, {"h": 1981, "w": 838, "t": 35}, {"h": 2032, "w": 813, "t": 35}
+      ],
+      "priceExVat": 51.00, "priceIsFrom": true, "weightKg": null, "buyOnline": true,
+      "url": "https://www.selcobw.com/internal-plywood-door-060590081p", "source": "product-page", "flags": []
+    },
+    {
+      "id": "door-ladder-smooth", "name": "Ladder Style Smooth Internal Door", "brand": "Premdor",
+      "type": "internal", "fireRating": null, "finish": "Primed white, ready to paint", "construction": "Moulded, mixed materials",
+      "sizes": [{"h": 1981, "w": 686, "t": 35}, {"h": 1981, "w": 762, "t": 35}],
+      "priceExVat": 41.00, "priceIsFrom": true, "weightKg": null, "buyOnline": true,
+      "url": "https://www.selcobw.com/ladder-style-smooth-internal-door-060621070p", "source": "product-page",
+      "flags": ["Page text says 'available in 3 sizes' but the size selector lists two."]
+    },
+    {
+      "id": "door-dx30-white", "name": "DX30 Primed White Door", "brand": null,
+      "type": "internal", "fireRating": null, "finish": "Primed white", "construction": "Solid core",
+      "sizes": [{"h": 1981, "w": 686, "t": 35}, {"h": 1981, "w": 762, "t": 35}],
+      "priceExVat": 90.00, "priceIsFrom": true, "weightKg": null, "buyOnline": true,
+      "url": "https://www.selcobw.com/dx30-primed-white-door-060621097p", "source": "product-page", "flags": []
+    },
+    {
+      "id": "door-belize-oak", "name": "Belize Oak Door FSC", "brand": "LPD Doors",
+      "type": "internal", "fireRating": null, "finish": "Unfinished oak veneer", "construction": "Solid core, oak veneer on timber frame",
+      "sizes": [
+        {"h": 1981, "w": 686, "t": 35, "code": "060600339", "url": "https://www.selcobw.com/belize-oak-door-fsc-1981-x-686mm-6-6-x-2-3-060600339"},
+        {"h": 1981, "w": 762, "t": 35, "code": "060600340", "url": "https://www.selcobw.com/belize-oak-door-fsc-1981-x-762mm-6-6-x-2-6-060600340"},
+        {"h": 1981, "w": 838, "t": 35, "code": "060600341", "url": "https://www.selcobw.com/belize-oak-door-fsc-1981-x-838mm-6-6-x-2-9-060600341"}
+      ],
+      "priceExVat": 83.00, "listingPriceExVat": 63.00, "priceIsFrom": false, "weightKg": null, "buyOnline": true,
+      "url": "https://www.selcobw.com/belize-oak-door-fsc-1981-x-762mm-6-6-x-2-6-060600340", "source": "product-page",
+      "flags": ["Product page read for the 762mm size only; 686 and 838 are separate products seen on the listing. Thickness for those two is taken as 35mm from the range, not read from their pages.", "Price differs: product page 83.00, listing 63.00."]
+    },
+    {
+      "id": "door-vancouver-grey", "name": "Light Grey Laminate Vancouver Internal Doors", "brand": null,
+      "type": "internal", "fireRating": null, "finish": "Light grey laminate, fully finished", "construction": "Five-panel",
+      "sizes": [{"h": 1981, "w": 686, "t": 35}, {"h": 1981, "w": 762, "t": 35}, {"h": 1981, "w": 838, "t": 35}],
+      "priceExVat": 115.00, "priceIsFrom": true, "weightKg": null, "buyOnline": false,
+      "url": "https://www.selcobw.com/light-grey-laminate-vancouver-internal-doors-060660409p", "source": "product-page",
+      "flags": ["Not available to buy online; order in branch."]
+    },
+
+    {
+      "id": "door-primed-fd30", "name": "Primed Internal Fire Door FD30 1981 x 762mm", "brand": "Premdor", "code": "060600325",
+      "type": "fire", "fireRating": "FD30", "finish": "Primed white", "construction": "Plywood, solid tube core",
+      "sizes": [{"h": 1981, "w": 762, "t": 44}],
+      "priceExVat": 60.00, "priceIsFrom": false, "weightKg": 32.25, "certification": "PEFC only; no fire certification scheme named on page", "buyOnline": true,
+      "url": "https://www.selcobw.com/primed-internal-fire-door-fd30-1981-x-762mm-6-6-x-2-6", "source": "product-page", "flags": []
+    },
+    {
+      "id": "door-ladder-fd30", "name": "Ladder Style Internal Fire Door FD30 1981 x 762 x 44mm", "brand": "Premdor", "code": "060670776",
+      "type": "fire", "fireRating": "FD30", "finish": "Primed white", "construction": "Moulded",
+      "sizes": [{"h": 1981, "w": 762, "t": 44}],
+      "priceExVat": 96.00, "listingPriceExVat": 75.00, "priceIsFrom": false, "weightKg": 37.5, "certification": "Certifire Certificate CF198", "buyOnline": true,
+      "url": "https://www.selcobw.com/ladder-style-moulded-fd30-internal-fire-door-1981-x-762-x-44mm-6-6-x-2-6", "source": "product-page",
+      "flags": ["Price differs: product page 96.00, listing 75.00."]
+    },
+    {
+      "id": "door-vertical5-fd30", "name": "Vertical 5 Panel Textured Internal FD30 Fire Doors", "brand": "Premdor",
+      "type": "fire", "fireRating": "FD30", "finish": "Textured, white primed", "construction": null,
+      "sizes": [{"h": 1981, "w": 762, "t": 44}, {"h": 1981, "w": 838, "t": 44}],
+      "priceExVat": 93.00, "priceIsFrom": true, "weightKg": null, "certification": null, "buyOnline": true,
+      "url": "https://www.selcobw.com/vertical-5-panel-textured-internal-fd30-fire-doors-060670774p", "source": "product-page", "flags": []
+    },
+    {
+      "id": "door-belize-oak-fd30", "name": "Belize Unfinished Oak FD30 Fire Doors", "brand": null,
+      "type": "fire", "fireRating": "FD30", "finish": "Unfinished oak", "construction": "Five-panel",
+      "sizes": [{"h": 1981, "w": 686, "t": 44}, {"h": 1981, "w": 762, "t": 44}, {"h": 1981, "w": 838, "t": 44}],
+      "priceExVat": 138.00, "listingPriceExVat": 135.00, "priceIsFrom": true, "weightKg": null, "certification": null, "buyOnline": false,
+      "url": "https://www.selcobw.com/belize-unfinished-oak-fd30-fire-doors-060670797p", "source": "product-page",
+      "flags": ["Not available to buy online; order in branch.", "Price differs: product page 138.00, listing from 135.00."]
+    },
+    {
+      "id": "door-4panel-oak-fd30", "name": "4 Panel Unfinished Oak FD30 Fire Doors", "brand": null,
+      "type": "fire", "fireRating": "FD30", "finish": "Unfinished white oak", "construction": "Four-panel",
+      "sizes": [{"h": 1981, "w": 686, "t": 44}, {"h": 1981, "w": 762, "t": 44}, {"h": 1981, "w": 838, "t": 44}],
+      "priceExVat": 179.00, "priceIsFrom": true, "weightKg": null, "certification": null, "buyOnline": false,
+      "url": "https://www.selcobw.com/4-panel-unfinished-oak-fd30-fire-doors-060670815p", "source": "product-page",
+      "flags": ["Not available to buy online; order in branch."]
+    },
+    {
+      "id": "door-arnhem-white-fd30", "name": "Arnhem Primed Plus White FD30 Fire Doors", "brand": "LPD Doors",
+      "type": "fire", "fireRating": "FD30", "finish": "Primed white, fully finished", "construction": "Two-panel, solid",
+      "sizes": [{"h": 1981, "w": 686, "t": 44}, {"h": 1981, "w": 762, "t": 44}, {"h": 1981, "w": 838, "t": 44}],
+      "priceExVat": 337.00, "priceIsFrom": true, "weightKg": null, "certification": null, "buyOnline": false,
+      "url": "https://www.selcobw.com/arnhem-primed-plus-white-fd30-fire-doors-060670864p", "source": "product-page",
+      "flags": ["Not available to buy online; order in branch.", "Brand inferred from the warranty text on the page."]
+    },
+    {
+      "id": "door-mexicano-oak-fd30", "name": "Mexicano Pre-Finished Blonde Oak FD30 Fire Door", "brand": "LPD Doors",
+      "type": "fire", "fireRating": "FD30", "finish": "Pre-finished blonde oak", "construction": "Solid engineered core",
+      "sizes": [{"h": 1981, "w": 686, "t": 35}, {"h": 1981, "w": 762, "t": 44}, {"h": 1981, "w": 838, "t": 44}],
+      "priceExVat": 211.00, "priceIsFrom": true, "weightKg": null, "certification": null, "buyOnline": false,
+      "url": "https://www.selcobw.com/mexicano-pre-finished-blonde-oak-fd30-fire-door-060670870p", "source": "product-page",
+      "flags": ["Not available to buy online; order in branch.", "DATA ERROR SUSPECTED: the 686mm size is listed as 35mm thick; FD30 doors are normally 44mm. Exclude the 686 size from the builder or show a warning.", "Brand inferred from the warranty text on the page."]
+    },
+
+    {
+      "id": "door-external-plywood", "name": "External Plywood Door", "brand": "Premdor",
+      "type": "external", "fireRating": null, "finish": "Unfinished, paint grade", "construction": "Plywood",
+      "sizes": [{"h": 1981, "w": 762, "t": 44}, {"h": 1981, "w": 838, "t": 44}, {"h": 2032, "w": 813, "t": 44}],
+      "priceExVat": 92.00, "priceIsFrom": true, "weightKg": null, "buyOnline": true,
+      "url": "https://www.selcobw.com/external-plywood-door-070810201p", "source": "product-page", "flags": []
+    },
+    {
+      "id": "door-colonial-hardwood", "name": "Colonial External Hardwood Door", "brand": null,
+      "type": "external", "fireRating": null, "finish": "Unfinished, ready to paint or stain", "construction": "Solid six-panel hardwood",
+      "sizes": [{"h": 1981, "w": 762, "t": 44}, {"h": 1981, "w": 838, "t": 44}, {"h": 2032, "w": 813, "t": 54}],
+      "priceExVat": 135.72, "priceIsFrom": true, "weightKg": null, "buyOnline": true,
+      "url": "https://www.selcobw.com/colonial-external-hardwood-door-070721721p", "source": "product-page",
+      "flags": ["The 2032 x 813 size is listed as 54mm thick while the others are 44mm. Possible data error; show a warning."]
+    }
+  ],
+
+  "linings": [
+    {
+      "id": "lining-pack-32x138", "name": "Door Lining Pack 32 x 138mm (27\"/30\") NOM In Door Width PEFC", "code": "030150121", "brand": "BSW",
+      "use": "internal", "fireRated": false, "suitsDoorWidths": [686, 762], "suitsDoorHeight": 1981,
+      "finishedSizeMm": "27 x 132", "includesStops": true, "stopSizeMm": "12 x 32", "material": "Softwood (whitewood spruce)", "suggestedWall": "100mm finish light block or sawn studding",
+      "priceExVat": 29.00, "listingPriceExVat": 25.57,
+      "url": "https://www.selcobw.com/door-lining-pack-32-x-138mm-27-30-nom-in-door-width-pefc", "source": "product-page",
+      "flags": ["Price differs: product page 29.00, listing 25.57."]
+    },
+    {
+      "id": "lining-pack-32x115", "name": "Door Lining Pack 32mm x 115mm (27\"/30\") NOM In Door Width", "code": "030150081", "brand": "BSW",
+      "use": "internal", "fireRated": false, "suitsDoorWidths": [686, 762], "suitsDoorHeight": 1981,
+      "finishedSizeMm": "27 x 108", "includesStops": true, "material": "Softwood (whitewood spruce)", "suggestedWall": "75mm finish sawn or metal studding",
+      "priceExVat": 18.00, "listingPriceExVat": 25.77,
+      "url": "https://www.selcobw.com/door-lining-pack-32mm-x-115mm-27-30-nom-in-door-width", "source": "product-page",
+      "flags": ["Price differs: product page 18.00, listing 25.77."]
+    },
+    {
+      "id": "lining-sawn-32x138", "name": "Door Lining Sawn/Light Block 32 x 138mm NOM", "code": "030150130", "brand": "BSW",
+      "use": "internal", "fireRated": false, "suitsDoorWidths": [762, 838], "suitsDoorHeight": 1981,
+      "finishedSizeMm": "27 x 132", "includesStops": true, "material": "Softwood (whitewood spruce)", "suggestedWall": "100mm finish light block or sawn studding",
+      "priceExVat": 27.55,
+      "url": "https://www.selcobw.com/door-lining-sawn-light-block-32-x-138mm-nom", "source": "product-page", "flags": []
+    },
+    {
+      "id": "lining-sawn-32x115", "name": "Door Lining Sawn/Metal Stud 32 x 115mm NOM", "code": "030150125", "brand": "BSW",
+      "use": "internal", "fireRated": false, "suitsDoorWidths": [762, 838], "suitsDoorHeight": 1981,
+      "finishedSizeMm": "27 x 108", "includesStops": true, "stopSizeMm": "12 x 32", "material": "Softwood (whitewood spruce)", "suggestedWall": "75mm sawn or metal studding",
+      "priceExVat": 25.36,
+      "url": "https://www.selcobw.com/door-lining-sawn-metal-stud-32-x-115mm-nom", "source": "product-page", "flags": []
+    },
+    {
+      "id": "lining-mdf-108", "name": "Primed MDF Door Lining Set 108 x 25mm FSC", "code": "030210278", "brand": "SAM Mouldings",
+      "use": "internal", "fireRated": false, "suitsDoorWidths": null, "suitsDoorHeight": null,
+      "finishedSizeMm": "108 x 25, 2100 long", "includesStops": null, "material": "Primed MDF", "weightKg": 12.2,
+      "priceExVat": 40.84,
+      "url": "https://www.selcobw.com/primed-mdf-door-lining-set-108-x-25mm-fsc-030210278", "source": "product-page",
+      "flags": ["Page does not state which door widths it suits or what the set contains. Offer with a 'check size' note, not as a confirmed match."]
+    },
+    {
+      "id": "lining-mdf-132", "name": "Primed MDF Door Lining Set 132 x 25mm FSC", "code": "030210279", "brand": null,
+      "use": "internal", "fireRated": false, "suitsDoorWidths": null, "suitsDoorHeight": null,
+      "finishedSizeMm": null, "includesStops": null, "material": "Primed MDF",
+      "priceExVat": 45.96,
+      "url": "https://www.selcobw.com/primed-mdf-door-lining-set-132-x-25mm-fsc-030210279", "source": "listing",
+      "flags": ["Door widths not known. Offer with a 'check size' note."]
+    },
+    {
+      "id": "lining-firecheck-38x138", "name": "Door Lining Firecheck BWF Sawn Light Block 38 x 138mm NOM", "code": "030150142", "brand": "BSW",
+      "use": "internal", "fireRated": true, "certification": "Certifire BWF Approved; certified for single leaf fire doors", "fireRatingMinutes": null,
+      "suitsDoorWidths": [762, 838], "suitsDoorHeight": 1981,
+      "finishedSizeMm": "30.5 x 132", "includesStops": true, "stopSizeMm": "25 x 38", "intumescentGroove": true, "intumescentIncluded": false, "material": "Softwood (redwood)",
+      "priceExVat": 31.33,
+      "url": "https://www.selcobw.com/door-lining-firecheck-bwf-sawn-light-block-38-x-138mm-nom", "source": "product-page",
+      "flags": ["Groove width for the intumescent strip is not stated.", "Fire rating in minutes is not stated on the page."]
+    },
+    {
+      "id": "lining-firecheck-38x115", "name": "Door Lining Firecheck BWF Sawn Metal Stud 38 x 115mm NOM", "code": "030150141", "brand": "BSW",
+      "use": "internal", "fireRated": true, "certification": "Certifire BWF Approved; certified for single leaf fire doors", "fireRatingMinutes": null,
+      "suitsDoorWidths": [762, 838], "suitsDoorHeight": 1981,
+      "finishedSizeMm": "30.5 x 106", "includesStops": true, "stopSizeMm": "25 x 38", "intumescentGroove": true, "intumescentIncluded": false, "material": "Softwood (redwood)",
+      "priceExVat": 32.47,
+      "url": "https://www.selcobw.com/door-lining-firecheck-bwf-sawn-metal-stud-38-x-115mm-nom", "source": "product-page",
+      "flags": ["Groove width for the intumescent strip is not stated.", "Fire rating in minutes is not stated on the page."]
+    },
+    {
+      "id": "frame-hardwood-762", "name": "Hardwood Door Frame 1981 x 762mm", "code": "111110641", "brand": "LPD Doors",
+      "use": "external", "fireRated": false, "suitsDoorWidths": [762], "suitsDoorHeight": 1981, "material": "Hardwood, unfinished", "reversible": true,
+      "priceExVat": 73.89, "listingPriceExVat": 79.00,
+      "url": "https://www.selcobw.com/hardwood-door-frame-1981-x-762mm-2-6-x-6-6", "source": "product-page",
+      "flags": ["Price differs: product page 73.89, listing 79.00.", "Contents (cill, weatherbar) and suitable door thickness not stated."]
+    },
+    {
+      "id": "frame-hardwood-838", "name": "Hardwood Door Frame 1981 x 838mm", "code": "111110721", "brand": "LPD Doors",
+      "use": "external", "fireRated": false, "suitsDoorWidths": [838], "suitsDoorHeight": 1981, "material": "Hardwood, unfinished", "reversible": true,
+      "outerFrameMm": "2064 x 922", "brickOpeningMm": "2074 x 932",
+      "priceExVat": 79.00,
+      "url": "https://www.selcobw.com/hardwood-door-frame-1981-x-838mm-2-9-x-6-6", "source": "product-page",
+      "flags": ["Contents (cill, weatherbar) and suitable door thickness not stated."]
+    },
+    {
+      "id": "frame-hardwood-813", "name": "Hardwood Door Frame 2032 x 813mm", "code": "111110681", "brand": "LPD Doors",
+      "use": "external", "fireRated": false, "suitsDoorWidths": [813], "suitsDoorHeight": 2032, "material": "Hardwood, unfinished", "reversible": true,
+      "outerFrameMm": "2115 x 897", "brickOpeningMm": "2125 x 907",
+      "priceExVat": 79.00,
+      "url": "https://www.selcobw.com/hardwood-door-frame-2032-x-813mm-2-8-x-6-8", "source": "product-page",
+      "flags": ["Contents (cill, weatherbar) and suitable door thickness not stated."]
+    }
+  ],
+
+  "hinges": [
+    {
+      "id": "hinge-butt-75-cp", "name": "Butt Hinges 1838 Chrome Plated 75mm Pack 2", "code": "466822241", "brand": "Dale",
+      "fireRated": false, "sizeMm": 75, "packQty": 2, "finish": "Polished chrome", "maxDoorKg": null,
+      "priceExVat": 3.09, "url": "https://www.selcobw.com/butt-hinges-1838-chrome-plated-75mm-pack-2", "source": "product-page",
+      "notes": "Fixed pin. Page: suited to medium security internal doors."
+    },
+    {
+      "id": "hinge-bb-76-sc", "name": "Ball Bearing Butt Hinges Satin Chrome 76mm Pack 2", "code": "466820009", "brand": "Dale",
+      "fireRated": false, "sizeMm": 76, "packQty": 2, "finish": "Satin chrome", "maxDoorKg": 40,
+      "priceExVat": 3.65, "url": "https://www.selcobw.com/ball-bearing-butt-hinges-satin-chrome-76mm-pack-2", "source": "product-page",
+      "notes": "Page: 3 hinges recommended per door."
+    },
+    {
+      "id": "hinge-bb-76-sn", "name": "Ball Bearing Butt Hinges Satin Nickel 76mm Pack 2", "code": null, "brand": null,
+      "fireRated": false, "sizeMm": 76, "packQty": 2, "finish": "Satin nickel", "maxDoorKg": null,
+      "priceExVat": 3.65, "url": "https://www.selcobw.com/ball-bearing-butt-hinges-satin-nickel-76mm-pack-2", "source": "listing"
+    },
+    {
+      "id": "hinge-butt-76-brass", "name": "Butt Hinges Brass Plated 76mm Pack 2", "code": null, "brand": null,
+      "fireRated": false, "sizeMm": 76, "packQty": 2, "finish": "Brass plated", "maxDoorKg": null,
+      "priceExVat": 4.45, "url": "https://www.selcobw.com/butt-hinges-brass-plated-76mm-pack-2", "source": "listing"
+    },
+    {
+      "id": "hinge-butt-100-cp", "name": "Butt Hinges 1838 Chrome Plated 100mm Pack 3", "code": null, "brand": null,
+      "fireRated": false, "sizeMm": 100, "packQty": 3, "finish": "Chrome plated", "maxDoorKg": null,
+      "priceExVat": 7.75, "url": "https://www.selcobw.com/butt-hinges-1838-chrome-plated-100mm-pack-3", "source": "listing"
+    },
+    {
+      "id": "hinge-fire-c7-102-cp", "name": "Class 7 Fire Door Hinges Chrome Plated 102mm Pack 3", "code": "466820086", "brand": "Dale",
+      "fireRated": true, "fireDoorUse": ["FD30"], "grade": "Class 7", "sizeMm": 102, "packQty": 3, "finish": "Polished chrome", "maxDoorKg": 40,
+      "certification": "CE marked", "intumescentPadsIncluded": true,
+      "priceExVat": 5.05, "url": "https://www.selcobw.com/class-7-fire-door-hinges-chrome-plated-102mm-pack-3", "source": "product-page"
+    },
+    {
+      "id": "hinge-fire-c13-100-sss", "name": "Class 13 Fire Door Hinges Satin Stainless Steel 100mm Pack 3", "code": "466822235", "brand": "Dale",
+      "fireRated": true, "fireDoorUse": ["FD30", "FD60"], "grade": "Class 13", "sizeMm": 100, "packQty": 3, "finish": "Satin stainless steel", "maxDoorKg": 120,
+      "certification": "Tested to BS EN 1935", "intumescentPadsIncluded": null,
+      "priceExVat": 11.40, "url": "https://www.selcobw.com/class-13-fire-door-hinges-satin-stainless-steel-100mm-pack-3", "source": "product-page",
+      "flags": ["Page does not say whether intumescent hinge pads are included."]
+    },
+    {
+      "id": "hinge-fire-eclipse-g13-102-sss", "name": "Eclipse Grade 13 Fire Door Ball Bearing Hinge 102mm Satin Stainless Steel Pack 3", "code": "466911359", "brand": "Eclipse",
+      "fireRated": true, "fireDoorUse": ["FD30", "FD60"], "grade": "Grade 13", "sizeMm": 102, "packQty": 3, "finish": "Satin stainless steel", "maxDoorKg": 120,
+      "certification": "CE, Certifire; page states 'Fire Rated FD60'", "intumescentPadsIncluded": true,
+      "priceExVat": 16.95, "url": "https://www.selcobw.com/eclipse-grade-13-fire-door-ball-bearing-hinge-102mm-satin-stainless-steel-pack-3", "source": "product-page",
+      "flags": ["FD30 use is assumed from the FD60 rating; the page names FD60 only."]
+    },
+    {
+      "id": "hinge-fire-eclipse-g13-102-pb", "name": "Eclipse Grade 13 Fire Door Ball Bearing Hinge 102mm Polished Brass Pack 3", "code": null, "brand": "Eclipse",
+      "fireRated": true, "fireDoorUse": null, "grade": "Grade 13", "sizeMm": 102, "packQty": 3, "finish": "Polished brass", "maxDoorKg": null,
+      "priceExVat": 23.45, "url": "https://www.selcobw.com/eclipse-grade-13-fire-door-ball-bearing-hinge-102mm-polished-brass-pack-3", "source": "listing"
+    }
+  ],
+
+  "latchesAndLocks": [
+    {
+      "id": "latch-dale-63-np", "name": "Dale 63mm Tubular Mortice Latch Nickel Plated", "brand": "Dale", "function": "latch",
+      "sizeMm": 63, "backsetMm": null, "fireDoorSuitable": null, "finishes": ["Nickel plated"], "packOptions": [1, 5, 10],
+      "priceExVat": 2.79, "priceIsFrom": true, "url": "https://selcobw.com/dale-63m-tubular-mortice-latch-nickel-plated", "source": "product-page",
+      "notes": "Page: for use with internal wooden doors."
+    },
+    {
+      "id": "latch-dale-76-np", "name": "Dale 76mm Tubular Mortice Latch Nickel Plated", "brand": "Dale", "function": "latch",
+      "sizeMm": 76, "backsetMm": null, "fireDoorSuitable": null, "finishes": ["Nickel plated"], "packOptions": [1, 5, 10],
+      "priceExVat": 4.79, "priceIsFrom": true, "url": "https://www.selcobw.com/dale-76mm-tubular-mortice-latch-nickel-plated", "source": "product-page",
+      "notes": "Page: for use with internal wooden doors."
+    },
+    {
+      "id": "latch-dale-63-brass", "name": "Dale Tubular Mortice Latch Brass Plated 63mm", "brand": "Dale", "function": "latch",
+      "sizeMm": 63, "backsetMm": null, "fireDoorSuitable": null, "finishes": ["Brass plated"],
+      "priceExVat": 3.55, "url": "https://www.selcobw.com/dale-tubular-mortice-latch-brass-plated-63mm", "source": "product-page"
+    },
+    {
+      "id": "latch-dale-bt-63", "name": "Dale 63mm Bolt Through Tubular Mortice Latch", "brand": "Dale", "function": "latch",
+      "sizeMm": 63, "backsetMm": null, "fireDoorSuitable": true, "finishes": ["Polished stainless steel", "Satin nickel"],
+      "priceExVat": 2.59, "priceIsFrom": true, "url": "https://www.selcobw.com/dale-63mm-bolt-through-tubular-mortice-latch", "source": "product-page",
+      "notes": "Page: suitable for use on fire doors. No rating or certificate stated."
+    },
+    {
+      "id": "latch-dale-bt-76", "name": "Dale 76mm Bolt Through Tubular Mortice Latch", "brand": "Dale", "function": "latch",
+      "sizeMm": 76, "backsetMm": null, "fireDoorSuitable": true, "finishes": ["Polished stainless steel", "Satin nickel", "Satin stainless steel"],
+      "priceExVat": 3.25, "priceIsFrom": true, "url": "https://www.selcobw.com/dale-76mm-bolt-through-tubular-mortice-latch", "source": "product-page",
+      "notes": "Page: suitable for use on fire doors. No rating or certificate stated."
+    },
+    {
+      "id": "lock-union-bath-63-cp", "name": "Union Y2294 Bathroom Mortice Lock Chrome 63mm", "code": "466770501", "brand": "Union", "function": "bathroom",
+      "sizeMm": 63, "backsetMm": null, "fireDoorSuitable": true, "finishes": ["Polished chrome"],
+      "priceExVat": 11.75, "url": "https://www.selcobw.com/union-y2294-bathroom-mortice-lock-chrome-63mm", "source": "product-page",
+      "notes": "Page: assessed to EN 1634-1 for 60-minute timber fire doors. Emergency release, reversible latch bolt."
+    },
+    {
+      "id": "lock-union-bath-76-cp", "name": "Union Y2294 Bathroom Mortice Lock Chrome 76mm", "code": "466770513", "brand": "Union", "function": "bathroom",
+      "sizeMm": 76, "backsetMm": null, "fireDoorSuitable": null, "finishes": ["Chrome"],
+      "priceExVat": 13.95, "url": "https://www.selcobw.com/union-y2294-bathroom-mortice-lock-chrome-76mm", "source": "listing"
+    },
+    {
+      "id": "lock-union-sash-2.5-cp", "name": "Union 3 Lever Mortice Sashlock 2.5\" Chrome", "code": "466741017", "brand": "Union", "function": "lock",
+      "sizeMm": 63, "backsetMm": null, "fireDoorSuitable": null, "finishes": ["Chrome"],
+      "priceExVat": 7.75, "url": "https://www.selcobw.com/union-3-lever-mortice-sashlock-2-5-chrome", "source": "product-page",
+      "notes": "Page: for internal timber doors where standard security is needed. sizeMm converted from 2.5 inch."
+    },
+    {
+      "id": "lock-union-sash-3-cp", "name": "Union 3 Lever Mortice Sashlock 3\" Chrome", "code": "466741018", "brand": "Union", "function": "lock",
+      "sizeMm": 76, "backsetMm": null, "fireDoorSuitable": null, "finishes": ["Chrome"],
+      "priceExVat": 8.75, "url": "https://www.selcobw.com/union-3-lever-mortice-sashlock-3-chrome", "source": "listing",
+      "notes": "sizeMm converted from 3 inch."
+    },
+    {
+      "id": "lock-strongbolt-5l-2.5", "name": "StrongBOLT 5 Lever Mortice Sashlock 2.5\" Stainless Steel", "code": "466741035", "brand": "StrongBOLT", "function": "lock",
+      "sizeMm": 63, "backsetMm": null, "fireDoorSuitable": null, "finishes": ["Stainless steel"],
+      "priceExVat": 16.25, "url": "https://www.selcobw.com/strongbolt-5-lever-mortice-sashlock-2-5-stainless-steel", "source": "listing",
+      "notes": "Candidate for external doors; suitability for external use was not read from the page."
+    }
+  ],
+
+  "handles": [
+    {
+      "id": "handle-sandal-latch", "name": "Sandal Latch Door Handles Satin Aluminium", "code": "466700161", "brand": "Dale",
+      "family": "Sandal", "function": "latch", "style": "Lever on backplate", "finish": "Satin aluminium", "requires": "mortice latch",
+      "priceExVat": 12.35, "url": "https://www.selcobw.com/sandal-latch-door-handles-satin-aluminium", "source": "product-page",
+      "notes": "Pair of handles. Latch not included."
+    },
+    {
+      "id": "handle-sandal-lock", "name": "Sandal Lock Door Handles Satin Aluminium", "code": "466700181", "brand": "Dale",
+      "family": "Sandal", "function": "lock", "style": "Lever on backplate", "finish": "Satin aluminium", "requires": "mortice lock",
+      "priceExVat": 12.55, "url": "https://www.selcobw.com/sandal-lock-door-handles-satin-aluminium", "source": "product-page",
+      "notes": "Page: for wooden internal and external doors."
+    },
+    {
+      "id": "handle-sandal-bathroom", "name": "Sandal Bathroom Door Handles Satin Aluminium", "code": "466700191", "brand": "Dale",
+      "family": "Sandal", "function": "bathroom", "style": "Lever on backplate", "finish": "Satin aluminium", "requires": "bathroom lock",
+      "priceExVat": 14.45, "url": "https://www.selcobw.com/sandal-bathroom-door-handles-satin-aluminium", "source": "product-page"
+    },
+    {
+      "id": "handle-vscroll-latch-pc", "name": "Victorian Scroll Latch Door Handles Polished Chrome", "code": "466711911", "brand": "Dale",
+      "family": "Victorian Scroll", "function": "latch", "style": "Lever on backplate", "finish": "Polished chrome", "requires": "mortice latch",
+      "priceExVat": 10.40, "url": "https://www.selcobw.com/victorian-scroll-latch-door-handles-polished-chrome", "source": "product-page",
+      "notes": "Page: internal doors only."
+    },
+    {
+      "id": "handle-vscroll-lock-pc", "name": "Victorian Scroll Lock Door Handles Polished Chrome", "code": null, "brand": null,
+      "family": "Victorian Scroll", "function": "lock", "style": null, "finish": "Polished chrome", "requires": null,
+      "priceExVat": 12.55, "url": "https://www.selcobw.com/victorian-scroll-lock-door-handles-polished-chrome", "source": "listing"
+    }
+  ],
+
+  "packs": [
+    {
+      "id": "pack-vscroll-latch-pc", "name": "Victorian Scroll Latch Door Pack Polished Chrome", "code": "466711991", "brand": "Dale",
+      "system": "standard", "function": "latch", "finish": "Polished chrome",
+      "contents": {"handles": "1 pair", "latch": "1 x 65mm mortice latch", "hinges": "2 x 75mm chrome plated steel butt hinges"},
+      "includesLatch": true, "includesHinges": 2, "doorThicknessMm": null, "fireDoorSuitable": null,
+      "priceExVat": 13.99, "url": "https://www.selcobw.com/victorian-scroll-latch-door-pack-polished-chrome", "source": "product-page",
+      "notes": "Page: complete kit for installing one internal door."
+    },
+    {
+      "id": "pack-zenith-sss", "name": "Zenith Door Pack Satin Stainless Steel", "code": "466712402", "brand": null,
+      "system": "standard", "function": "latch", "finish": "Satin stainless steel",
+      "contents": {"handles": "1 handle set", "latch": null, "hinges": "2 x 76mm ball bearing hinges"},
+      "includesLatch": null, "includesHinges": 2, "doorThicknessMm": null, "fireDoorSuitable": null,
+      "priceExVat": 10.95, "url": "https://www.selcobw.com/zenith-door-pack-satin-stainless-steel", "source": "product-page",
+      "flags": ["Page does not say whether a latch is included."]
+    },
+    {
+      "id": "pack-jigtech-vecta-sc", "name": "Jigtech Vecta Door Handle Pack Satin Chrome", "code": "466712425", "brand": "Jigtech",
+      "system": "jigtech", "function": "latch", "finish": "Satin chrome", "style": "Lever on round rose",
+      "contents": null, "includesLatch": null, "includesHinges": 0, "doorThicknessMm": [35, 44], "fireDoorSuitable": null,
+      "priceExVat": 20.85, "url": "https://www.selcobw.com/jigtech-vecta-door-handle-pack-satin-chrome", "source": "product-page",
+      "notes": "Page: only compatible with the Jigtech Pro Kit (fitting jig). Convertible to privacy with accessory roses. Internal doors.",
+      "flags": ["Pack contents not listed on the page."]
+    },
+    {"id": "pack-jigtech-vecta-pc", "name": "Jigtech Vecta Door Handle Pack Polished Chrome", "code": "466712422", "brand": "Jigtech", "system": "jigtech", "function": "latch", "finish": "Polished chrome", "contents": null, "includesHinges": 0, "doorThicknessMm": null, "priceExVat": 20.85, "url": "https://www.selcobw.com/jigtech-vecta-door-handle-pack-polished-chrome", "source": "listing"},
+    {"id": "pack-jigtech-riva-pc", "name": "Jigtech Riva Door Handle Pack Polished Chrome", "code": "466712423", "brand": "Jigtech", "system": "jigtech", "function": "latch", "finish": "Polished chrome", "contents": null, "includesHinges": 0, "doorThicknessMm": null, "priceExVat": 20.85, "url": "https://www.selcobw.com/jigtech-riva-door-handle-pack-polished-chrome", "source": "listing"},
+    {"id": "pack-jigtech-riva-sc", "name": "Jigtech Riva Door Handle Pack Satin Chrome", "code": "466712426", "brand": "Jigtech", "system": "jigtech", "function": "latch", "finish": "Satin chrome", "contents": null, "includesHinges": 0, "doorThicknessMm": null, "priceExVat": 20.85, "url": "https://www.selcobw.com/jigtech-riva-door-handle-pack-satin-chrome", "source": "listing"},
+    {"id": "pack-jigtech-condor-pc", "name": "Jigtech Condor Door Handle Pack Polished Chrome", "code": "466712428", "brand": "Jigtech", "system": "jigtech", "function": "latch", "finish": "Polished chrome", "contents": null, "includesHinges": 0, "doorThicknessMm": null, "priceExVat": 24.39, "url": "https://www.selcobw.com/jigtech-condor-door-handle-pack-polished-chrome", "source": "listing"},
+    {"id": "pack-jigtech-condor-sc", "name": "Jigtech Condor Door Handle Pack Satin Chrome", "code": "466712430", "brand": "Jigtech", "system": "jigtech", "function": "latch", "finish": "Satin chrome", "contents": null, "includesHinges": 0, "doorThicknessMm": null, "priceExVat": 24.39, "url": "https://www.selcobw.com/jigtech-condor-door-handle-pack-satin-chrome", "source": "listing"},
+    {"id": "pack-jigtech-solar-pc", "name": "Jigtech Solar Door Handle Pack Polished Chrome", "code": "466712427", "brand": "Jigtech", "system": "jigtech", "function": "latch", "finish": "Polished chrome", "contents": null, "includesHinges": 0, "doorThicknessMm": null, "priceExVat": 24.39, "url": "https://www.selcobw.com/jigtech-solar-door-handle-pack-polished-chrome", "source": "listing"},
+    {"id": "pack-jigtech-solar-bn", "name": "Jigtech Solar Door Handle Pack Black Nickel", "code": "466712431", "brand": "Jigtech", "system": "jigtech", "function": "latch", "finish": "Black nickel", "contents": null, "includesHinges": 0, "doorThicknessMm": null, "priceExVat": 24.39, "url": "https://www.selcobw.com/jigtech-solar-door-handle-pack-black-nickel", "source": "listing"},
+    {"id": "pack-jigtech-solar-ab", "name": "Jigtech Solar Door Handle Pack Antique Brass", "code": "466712432", "brand": "Jigtech", "system": "jigtech", "function": "latch", "finish": "Antique brass", "contents": null, "includesHinges": 0, "doorThicknessMm": null, "priceExVat": 24.39, "url": "https://www.selcobw.com/jigtech-solar-door-handle-pack-antique-brass", "source": "listing"},
+    {"id": "pack-jigtech-solar-privacy-ab", "name": "Jigtech Solar Privacy Latch Door Handle Pack Antique Brass", "code": "466712444", "brand": "Jigtech", "system": "jigtech", "function": "bathroom", "finish": "Antique brass", "contents": null, "includesHinges": 0, "doorThicknessMm": null, "priceExVat": 31.59, "url": "https://www.selcobw.com/jigtech-solar-privacy-latch-door-handle-pack-antique-brass", "source": "listing"},
+    {
+      "id": "kit-union-fire-sashlock", "name": "Union Fire Door Kit Sashlock & Lever", "code": "466720719", "brand": "Union",
+      "system": "fire-kit", "function": "lock", "finish": null,
+      "contents": {"hinges": "included", "closer": "included", "lock": "lock case", "handles": "levers", "intumescent": "intumescent sets", "signage": "included"},
+      "includesLatch": true, "includesHinges": null, "includesCloser": true, "doorThicknessMm": null, "fireDoorSuitable": true,
+      "priceExVat": 88.99, "url": "https://www.selcobw.com/union-fire-door-kit-sashlock-lever-466720719", "source": "product-page",
+      "notes": "Page: fully fire door tested; includes a test evidence summary. For lockable doors such as classrooms and offices.",
+      "flags": ["Fire rating in minutes, hinge count and door thickness not stated on the page."]
+    }
+  ],
+
+  "jigtechAccessories": [
+    {"id": "jigtech-smartbolt-bn", "name": "Jigtech CE SmartBolt Latch Black Nickel", "code": "466781528", "brand": "Jigtech", "backsetMm": 57, "priceExVat": 7.19, "url": "https://www.selcobw.com/jigtech-ce-smartbolt-latch-black-nickel", "source": "product-page", "notes": "Round push-fit deadbolt for timber fire doors. Requires a bathroom turn and release. Compatible with Jigtech Premium door furniture."},
+    {"id": "jigtech-turn-sc", "name": "Jigtech Round Bathroom Turn & Release Set Satin Chrome", "code": "466770605", "brand": "Jigtech", "finish": "Satin chrome", "doorThicknessMm": [35, 44], "priceExVat": 9.35, "url": "https://www.selcobw.com/jigtech-round-bathroom-turn-release-set-satin-chrome", "source": "product-page", "notes": "Used with Jigtech privacy latches; converts passage to privacy."},
+    {"id": "jigtech-turn-pc", "name": "Jigtech Round Bathroom Turn & Release Set Polished Chrome", "code": "466770604", "brand": "Jigtech", "finish": "Polished chrome", "priceExVat": 9.35, "url": "https://www.selcobw.com/jigtech-round-bathroom-turn-release-set-polished-chrome", "source": "listing"},
+    {"id": "jigtech-turn-bn", "name": "Jigtech Round Bathroom Turn & Release Set Black Nickel", "code": "466770606", "brand": "Jigtech", "finish": "Black nickel", "priceExVat": 10.49, "url": "https://www.selcobw.com/jigtech-round-bathroom-turn-release-set-black-nickel", "source": "listing"},
+    {"id": "jigtech-turn-ab", "name": "Jigtech Round Bath Turn & Release Set Antique Brass", "code": "466770607", "brand": "Jigtech", "finish": "Antique brass", "priceExVat": 10.49, "url": "https://www.selcobw.com/jigtech-round-bath-turn-release-set-antique-brass", "source": "listing"}
+  ],
+
+  "closers": [
+    {
+      "id": "closer-union-size3", "name": "Union Rack & Pinion Door Closer Fixed Size 3", "code": "466911356", "brand": "Union",
+      "powerSize": "3", "certification": "BS EN 1154, BS EN 1634, Certifire CF5495, CE marked", "fireDoorSuitable": true, "maxDoorKg": null, "maxDoorMm": null,
+      "priceExVat": 21.31, "url": "https://www.selcobw.com/union-rack-pinion-door-closer-fixed-size-3", "source": "product-page",
+      "notes": "Page: suitable for timber (FD120) and metal (FD240) fire doors."
+    },
+    {
+      "id": "closer-eclipse-400", "name": "Eclipse 400 Size 3 Door Closer Silver", "code": "466911345", "brand": "Eclipse",
+      "powerSize": "3", "certification": "CE, Certifire", "fireDoorSuitable": true, "maxDoorKg": 60, "maxDoorMm": "2100 x 950",
+      "priceExVat": 25.49, "url": "https://www.selcobw.com/eclipse-400-size-3-door-closer-silver", "source": "product-page",
+      "notes": "Page: fire tested up to one hour on timber doors."
+    }
+  ],
+
+  "seals": [
+    {
+      "id": "seal-intumescent-10", "name": "ID Fire Seal Intumescent Strip 10 x 4 x 2100mm Brown", "code": null, "brand": "Mann McGowan",
+      "widthMm": 10, "thicknessMm": 4, "lengthMm": 2100, "fireDoorUse": ["FD30"], "type": null, "certification": "Certifire", "selfAdhesive": true,
+      "priceExVat": 2.69, "url": "https://www.selcobw.com/id-fire-seal-intumescent-strip-10-x-4-x-2100mm-brown", "source": "product-page"
+    },
+    {
+      "id": "seal-intumescent-15", "name": "ID Fire Seal Intumescent Strip 15 x 4 x 2100mm Brown", "code": "466920995", "brand": "Mann McGowan",
+      "widthMm": 15, "thicknessMm": 4, "lengthMm": 2100, "fireDoorUse": ["FD30"], "type": null, "certification": "Certifire", "selfAdhesive": true,
+      "priceExVat": 3.55, "url": "https://www.selcobw.com/id-fire-seal-intumescent-strip-15-x-4-x-2100mm-brown", "source": "product-page"
+    }
+  ],
+
+  "rules": [
+    {"id": "R1", "rule": "Door type decides the flow: internal, fire (FD30) or external.", "basis": "derived", "source": "Selco category structure"},
+    {"id": "R2", "rule": "Lining or frame must list the chosen door width in suitsDoorWidths (and height where stated). Items with suitsDoorWidths null are shown separately with a 'check size' note.", "basis": "product-page", "source": "Lining and frame product pages"},
+    {"id": "R3", "rule": "Fire doors: offer only linings with fireRated true.", "basis": "industry-guidance", "source": "BWF Fire Door Alliance: frame or lining is part of the certified assembly"},
+    {"id": "R4", "rule": "Some door sizes have no confirmed lining in this data: fire doors at 686mm, and internal doors at 610mm, 711mm and 2032 x 813mm. For these show 'no confirmed lining found online; ask in branch' instead of guessing.", "basis": "data-gap", "source": "Captured linings"},
+    {"id": "R4b", "rule": "Where two linings fit the door, the wall build-up decides: about 132mm finished width for 100mm block or sawn stud walls, about 108mm (106mm on the fire lining) for 75mm stud walls. Ask the wall type and pre-select; let the user override.", "basis": "product-page", "source": "suggestedWall and finishedSizeMm on BSW lining pages; fire linings are named Light Block and Metal Stud"},
+    {"id": "R5", "rule": "External doors: offer only frames with use external and matching door width and height.", "basis": "product-page", "source": "Hardwood frame pages state external use and door size"},
+    {"id": "R6", "rule": "Fire doors: offer only hinges with fireRated true, minimum 3 per door.", "basis": "industry-guidance", "source": "BWF Fire Door Alliance best practice guide: minimum of 3 fire rated hinges with intumescent pads"},
+    {"id": "R7", "rule": "If the door weight is known, hide hinges whose maxDoorKg is below it. If the door weight is unknown on a fire door, offer only hinges with maxDoorKg of 120.", "basis": "derived", "source": "maxDoorKg on hinge pages; door weight on door pages"},
+    {"id": "R8", "rule": "Internal non-fire doors: offer non-fire hinges, default 3 per door, user may change to 2.", "basis": "product-page", "source": "Dale ball bearing hinge page: 3 hinges recommended per door"},
+    {"id": "R9", "rule": "If a fire hinge has intumescentPadsIncluded null or false, show a note that hinge pads may be needed.", "basis": "derived", "source": "Hinge pages"},
+    {"id": "R10", "rule": "Function (passage, bathroom, lockable) decides the mechanism: latch, bathroom lock, or mortice lock.", "basis": "product-page", "source": "Dale handle pages: latch handles need a mortice latch, lock handles a mortice lock, bathroom handles a bathroom lock"},
+    {"id": "R11", "rule": "Handle function must equal the mechanism function. Handles are grouped by family, then function, then finish.", "basis": "product-page", "source": "Dale Sandal and Victorian Scroll pages"},
+    {"id": "R12", "rule": "Fire doors: offer only latches and locks with fireDoorSuitable true.", "basis": "product-page", "source": "Dale bolt-through latch pages and Union Y2294 page"},
+    {"id": "R13", "rule": "Choosing a standard pack removes the separate handle step. If includesLatch is true, skip the latch step. Subtract includesHinges from the hinges needed.", "basis": "derived", "source": "Pack contents on product pages"},
+    {"id": "R14", "rule": "Standard packs (2 non-fire hinges, latch not marked fire suitable) are not offered for fire doors.", "basis": "derived", "source": "R6 and R12 applied to pack contents"},
+    {"id": "R15", "rule": "Jigtech packs: offer only when door thickness is within doorThicknessMm, where stated. Show the note 'requires the Jigtech Pro Kit jig'. Jigtech bathroom function needs a matching-finish turn and release set.", "basis": "product-page", "source": "Jigtech Vecta, turn and release, and SmartBolt pages"},
+    {"id": "R16", "rule": "Fire doors: intumescent strip is a required step. Offer seals whose fireDoorUse includes the door's rating. Quantity per door: 3 strips (two jambs and the head; each side is shorter than one 2100mm strip).", "basis": "derived", "source": "Strip length 2100mm against door 1981mm high and up to 838mm wide; BWF guidance that seals are part of the assembly"},
+    {"id": "R17", "rule": "The lining's groove width is not published, so the builder cannot say whether the 10mm or 15mm strip fits. Show both with a 'check the door's fitting instructions' note.", "basis": "data-gap", "source": "Firecheck lining pages"},
+    {"id": "R18", "rule": "Fire doors: door closer is an optional step labelled 'where required'. Hide closers whose maxDoorKg or maxDoorMm is below the door.", "basis": "industry-guidance", "source": "BWF: closer required in some locations; closer pages for limits"},
+    {"id": "R19", "rule": "The Union Fire Door Kit can replace the hinge, lock, handle, closer and intumescent-pad steps for a lockable fire door. Perimeter intumescent strips and the lining are still needed.", "basis": "derived", "source": "Kit contents on the product page"},
+    {"id": "R20", "rule": "If any chosen item has buyOnline false, the result is 'send to branch for a quote', not 'add to basket'.", "basis": "product-page", "source": "Door pages stating 'not available to buy online'"},
+    {"id": "R21", "rule": "Pack maths: packs needed = ceil(doors x units per door / packQty). Show the spare units.", "basis": "derived", "source": "packQty on product pages"},
+    {"id": "R22", "rule": "Never state that a fire door set is compliant or certified. Use: 'Check every component against the door manufacturer's fitting instructions and fire certificate.'", "basis": "industry-guidance", "source": "BWF and BMF guidance: compatibility is defined by each door's certificate"}
+  ],
+
+  "notCaptured": [
+    "Tubular latch backsets and handle fixing centres",
+    "Intumescent groove width on fire linings",
+    "Fire certificates and permitted-component lists for any door",
+    "Weights for most doors",
+    "Architrave, door stops, weather bars, cills, letterplates, cylinders",
+    "External door locks suitable for front doors (BS 3621) and external-grade hinges",
+    "Price per size for multi-size doors",
+    "Branch stock"
+  ]
+}

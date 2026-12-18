@@ -96,6 +96,10 @@
                       {% for g in s.children %}
                         <li><a href="/site/listing.html" class="{{ linkClasses() }}" @keydown="onKey">{{ g }}</a></li>
                       {% endfor %}
+                      {# Feature links (e.g. the door builder) after the category's lists. #}
+                      {% for l in s.links %}
+                        <li><a href="{{ l[1] }}" class="{{ linkClasses() }}" @keydown="onKey">{{ l[0] }}</a></li>
+                      {% endfor %}
                     </ul>
                   </section>
                 {% endif %}
