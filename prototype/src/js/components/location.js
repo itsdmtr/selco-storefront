@@ -10,6 +10,7 @@ import {
   savedChoice,
   localise,
 } from '../location-store.js';
+import { stylesReady } from '../styles-ready.js';
 
 document.addEventListener('alpine:init', () => {
   const { Alpine } = window;
@@ -32,8 +33,10 @@ document.addEventListener('alpine:init', () => {
 
     init() {
       // First visit: nothing chosen and not skipped yet (site pages only).
+      // Wait for the stylesheet: open() measures which field is visible, and
+      // an unstyled phone field would fade in from the browser's grey button.
       if (this.$root.dataset.autoOpen === 'true' && read() === null)
-        this.$nextTick(() => this.open());
+        stylesReady().then(() => this.$nextTick(() => this.open()));
     },
 
     open() {
