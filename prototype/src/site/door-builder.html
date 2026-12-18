@@ -1,0 +1,93 @@
+{#
+  Door builder – "complete the door" flow. CONCEPT PROTOTYPE for the pitch:
+  brief and data in docs/door-builder/ (data captured 16/12/2026, static,
+  never fetched at runtime). Rules: lib/door-builder/rules.ts. Behaviour:
+  js/components/door-builder.js. Not in the Vercel journey (vite.config.js).
+  PRD: none – door builder concept. PR-XCT-04 throughout.
+#}
+{% extends "layouts/site.njk" %}
+{% from "partials/site/door-builder/steps.njk" import stepJob, stepDoor, stepLining, stepFunction, stepSummary %}
+{% from "partials/site/door-builder/bits.njk" import countStepper, vatAmount, totalRows, totalLine %}
+{% from "partials/button.njk" import buttonClasses %}
+{% set title = "Build the complete door" %}
+{# Only this page loads the builder (and its data): no cost to other pages. #}
+{% block head %}<script type="module" src="/js/components/door-builder.js"></script>{% endblock %}
+{% block content %}
+  <div class="container-site flex flex-col gap-6 pt-6 pb-20 lg:pt-10" x-data="initDoorBuilder">
+    <p class="rounded-md border-l-4 border-info bg-info-subtle p-3 text-sm font-bold text-ink-strong" data-door-builder-label>Concept prototype. Product data and photos captured from selcobw.com on 16 Dec 2026. Prices may be out of date.</p>
+
+    <div class="flex flex-col gap-2">
+      <h1 class="font-display text-display-lg font-bold text-heading">Build the complete door</h1>
+      <p class="max-w-2xl text-fg">Pick a door and we’ll walk you through every other part you need to hang it, showing only parts that fit. Each match says what it’s based on.</p>
+    </div>
+
+    <nav aria-label="Door builder steps">
+      <ol class="step-list">
+        <template x-for="s in steps" :key="s.id">
+          <li>
+            <template x-if="s.reached">
+              <button type="button" data-state="reached" :data-step="s.id" @click="jump"><span x-text="s.n"></span><span x-text="s.label"></span></button>
+            </template>
+            <template x-if="s.notReached">
+              <span :data-state="s.state" :aria-current="s.ariaCurrent"><span x-text="s.n"></span><span x-text="s.label"></span></span>
+            </template>
+          </li>
+        </template>
+      </ol>
+    </nav>
+
+    <div class="grid gap-8 lg:grid-cols-12">
+      <section class="relative flex flex-col gap-6" :class="mainClass" aria-labelledby="db-step-heading">
+        {# The step bar above shows the step; the heading is for screen readers and takes focus on a step change. #}
+        <h2 id="db-step-heading" x-ref="heading" tabindex="-1" class="sr-only" x-text="stepHeading"></h2>
+        {{ stepJob() }}
+        {{ stepDoor() }}
+        {{ stepLining() }}
+        {{ stepFunction() }}
+        {{ stepSummary() }}
+
+        {# Action bar: stays at the bottom of the screen while the step scrolls. #}
+        <div class="sticky bottom-0 z-10 flex flex-col gap-2 border-t border-rule bg-bg py-3">
+          {# Phones: the running summary is below the step, so the count and total live here. #}
+          <div class="flex items-center justify-between gap-3 lg:hidden" x-show="summary.showBarCount">
+            {{ countStepper('db-count-bar', 'Doors', '', 'w-32', true) }}
+            {{ totalLine() }}
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" class="{{ buttonClasses('tertiary') | trim }}" x-show="notFirst" @click="back">Back</button>
+            <button type="button" class="{{ buttonClasses('primary') | trim }}" x-show="notSummary" @click="next" x-text="continueText">Continue</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-4" aria-labelledby="db-running-title" x-show="notSummary">
+        <div class="flex flex-col gap-4 rounded-lg border border-rule p-5 lg:sticky lg:top-6">
+          <div class="flex items-center justify-between gap-3">
+            <h2 id="db-running-title" class="font-display text-xl font-bold text-heading">Your door so far</h2>
+            {{ countStepper('db-count-total', 'Doors in this set', '', 'w-32', true, true) }}
+          </div>
+          <p class="text-sm text-fg" x-show="summary.noLines">No parts yet. Choose a door to start.</p>
+          <ul class="flex flex-col gap-3 text-sm" x-show="summary.hasLines">
+            <template x-for="l in summary.lines" :key="l.key">
+              <li class="flex items-start gap-3">
+                <img :src="l.img" alt="" width="40" height="40" loading="lazy" class="size-10 shrink-0 rounded-md border border-rule bg-bg object-contain" />
+                <span class="min-w-0 flex-1">
+                  <span class="block font-bold text-ink-strong" x-text="l.part"></span>
+                  <span class="line-clamp-2 text-fg" x-text="l.itemText" :title="l.name"></span>
+                  <span class="block text-ink-subtle" x-show="l.sub" x-text="l.sub"></span>
+                </span>
+                <span class="shrink-0 font-bold text-ink-strong">{{ vatAmount('l.line') }}</span>
+              </li>
+            </template>
+          </ul>
+          <dl class="space-y-1.5 text-sm" x-show="summary.hasLines">{{ totalRows() }}</dl>
+          <p class="sr-only" role="status" x-text="countStatus"></p>
+          <p class="flex flex-col gap-1 rounded-md border-l-4 border-warning bg-warning-subtle p-3 text-sm text-ink-strong" x-show="summary.isFire">
+            <span class="font-bold">Fire door</span>
+            <span x-text="summary.fireStatement"></span>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+{% endblock %}

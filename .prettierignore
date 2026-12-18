@@ -9,3 +9,7 @@ magento/app/design/frontend/Selco/default/web/tailwind/selco/
 .lighthouseci/
 playwright-report/
 test-results/
+
+# Door builder sources, kept exactly as supplied (docs/door-builder/)
+docs/door-builder/
+prototype/src/fixtures/door-builder-data.json

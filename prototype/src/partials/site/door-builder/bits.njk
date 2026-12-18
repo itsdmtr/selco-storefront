@@ -1,0 +1,153 @@
+{#
+  Door builder building blocks (site/door-builder.html) – concept prototype,
+  docs/door-builder/. Hyvä boundary: a CMS/feature page template with its
+  Alpine component (js/components/door-builder.js). Lists are rendered from
+  the component's plain properties, which come from lib/door-builder/rules.ts.
+  PRD: none – door builder concept. Non-negotiables: PR-XCT-04 (labels in
+  text, never colour alone; 24 px targets; keyboard), UK prices via format.ts.
+#}
+
+{% from "partials/field.njk" import fieldIcon %}
+
+{#
+  Door count stepper. Every part's quantity is worked out from this number,
+  so changing it anywhere updates the whole set. id: unique per placement.
+#}
+{% macro countStepper(id, label, hint = '', width = 'w-40', inline = false, hideLabel = false) %}
+  <div{% if inline %} class="flex items-center gap-2"{% endif %}>
+    <label for="{{ id }}" class="{{ 'sr-only' if hideLabel else ('text-sm font-bold text-ink-strong' if inline else 'field-label') }}">{{ label }}</label>
+    <div class="field {{ width }}">
+      <button type="button" class="field-step" @click="decCount" :disabled="countAtMin" aria-controls="{{ id }}">{{ fieldIcon('minus', '') }}<span class="sr-only">Fewer doors</span></button>
+      <input id="{{ id }}" type="text" inputmode="numeric" pattern="[0-9]*" class="text-center" :value="doorCount" @change="onCount" />
+      <button type="button" class="field-step" @click="incCount" :disabled="countAtMax" aria-controls="{{ id }}">{{ fieldIcon('plus', '') }}<span class="sr-only">More doors</span></button>
+    </div>
+    {% if hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{#
+  Rule notes (notesView in the component). What we couldn't confirm stays in
+  view, as plain text with a left rule; how the options were matched (honesty
+  label, message, rule id) sits in a closed disclosure so it doesn't compete
+  with the choices.
+#}
+{% macro notes(list) %}
+  <div class="flex flex-col gap-2" x-show="{{ list }}.any">
+    <template x-for="n in {{ list }}.gaps" :key="n.key">
+      <p class="border-l-2 border-warning pl-3 text-sm leading-5 text-fg" x-text="n.message"></p>
+    </template>
+    <details class="text-sm" x-show="{{ list }}.hasBasis">
+      <summary class="inline-flex min-h-(--size-target-min) cursor-pointer items-center text-fg underline underline-offset-4" x-text="{{ list }}.summary"></summary>
+      <ul class="flex flex-col gap-2 pt-1 pb-2">
+        <template x-for="n in {{ list }}.basis" :key="n.key">
+          <li class="flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-5 text-fg">
+            <span class="tag" :data-tone="n.basis" x-text="n.label"></span>
+            <span class="min-w-0 flex-1" x-text="n.message"></span>
+            <span class="text-xs text-ink-subtle" x-text="n.ruleText"></span>
+          </li>
+        </template>
+      </ul>
+    </details>
+  </div>
+{% endmacro %}
+
+{# Price in both VAT bases; the header's VAT switch picks which shows. #}
+{% macro vatPrice(obj, from = '') %}
+  <span>{% if from %}<span x-show="{{ from }}">from </span>{% endif %}<span class="vat-ex"><span x-text="{{ obj }}.exText"></span> <span class="text-ink-subtle">ex. VAT</span></span><span class="vat-inc"><span x-text="{{ obj }}.incText"></span> <span class="text-ink-subtle">inc. VAT</span></span></span>
+{% endmacro %}
+
+{# Amount only, in the basis the header's VAT switch picks (the total says which). #}
+{% macro vatAmount(obj) %}
+  <span><span class="vat-ex" x-text="{{ obj }}.exText"></span><span class="vat-inc" x-text="{{ obj }}.incText"></span></span>
+{% endmacro %}
+
+{#
+  Product choices as radio cards, with the captured product photo
+  (decorative: the name is next to it). list: the component property; field: the
+  job field the choice sets; name: the radio group name.
+#}
+{#
+  Optional "without one" choice in the same list: noneShow and noneSelected
+  name component properties; noneLabel and noneHint are the card text.
+#}
+{% macro productChoices(list, field, name, noneShow = '', noneSelected = '', noneLabel = '', noneHint = '') %}
+  <ul class="grid gap-3 md:grid-cols-2">
+    <template x-for="p in {{ list }}" :key="p.id">
+      <li>{{ productCard(field, name) }}</li>
+    </template>
+    {% if noneShow %}
+      <li x-show="{{ noneShow }}">
+        <label class="choice-card h-full">
+          <input type="radio" name="{{ name }}" data-field="{{ field }}" value="none" :checked="{{ noneSelected }}" @change="choose" />
+          <span class="flex flex-col gap-1">
+            <span class="font-bold text-ink-strong">{{ noneLabel }}</span>
+            {% if noneHint %}<span class="text-sm text-fg">{{ noneHint }}</span>{% endif %}
+          </span>
+        </label>
+      </li>
+    {% endif %}
+  </ul>
+{% endmacro %}
+
+{# One product radio card for the product p in scope. #}
+{% macro productCard(field, name) %}
+        <label class="choice-card h-full">
+          <input type="radio" name="{{ name }}" data-field="{{ field }}" :value="p.id" :checked="p.selected" @change="choose" />
+          <img :src="p.img" alt="" width="96" height="96" loading="lazy" class="size-16 shrink-0 rounded-md border border-rule bg-bg object-contain sm:size-24" x-show="p.hasImg" />
+          <span class="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span class="font-bold text-ink-strong" x-text="p.name"></span>
+            <span class="text-sm text-ink-subtle" x-show="p.meta" x-text="p.meta"></span>
+            <span class="text-sm text-fg" x-show="p.hasDetail" x-text="p.detail"></span>
+            <span class="font-bold text-ink-strong">{{ vatPrice('p', 'p.from') }}</span>
+            <span class="flex flex-wrap gap-1">
+              <span class="tag" data-tone="warning" x-show="p.branchOnly">Branch order only</span>
+              <span class="tag" data-tone="data-gap" x-show="p.sizeUnconfirmed">Size not confirmed</span>
+              <span class="tag" data-tone="data-gap" x-show="p.hasSourceNote" x-text="p.sourceNote"></span>
+            </span>
+            <span class="text-sm text-fg" x-show="p.hasPageNote"><span x-text="p.pageNoteLabel"></span> <span x-text="p.pageNote"></span></span>
+            <ul class="flex flex-col gap-1 text-sm" x-show="p.hasFlags">
+              <template x-for="f in p.flags" :key="f">
+                <li><span class="tag mr-1" data-tone="data-gap">Data note</span> <span x-text="f"></span></li>
+              </template>
+            </ul>
+            <a :href="p.url" target="_blank" rel="noopener" class="inline-flex min-h-(--size-target-min) items-center self-start text-sm text-link underline underline-offset-4 hover:no-underline">View on selcobw.com<span class="sr-only"> (opens in a new tab)</span></a>
+          </span>
+        </label>
+{% endmacro %}
+
+{# Simple radio cards: list items need value, id, label, hint (optional), selected. #}
+{% macro simpleChoices(list, field, name, cols = 'sm:grid-cols-3') %}
+  <ul class="grid gap-3 {{ cols }}">
+    <template x-for="o in {{ list }}" :key="o.value">
+      <li>
+        <label class="choice-card h-full">
+          <input type="radio" name="{{ name }}" data-field="{{ field }}" :value="o.value" :checked="o.selected" @change="choose" />
+          <span class="flex flex-col gap-1">
+            <span class="font-bold text-ink-strong" x-text="o.label"></span>
+            <span class="text-sm text-fg" x-show="o.hint" x-text="o.hint"></span>
+          </span>
+        </label>
+      </li>
+    </template>
+  </ul>
+{% endmacro %}
+
+{% macro groupHeading(text) %}
+  <h3 class="font-display text-xl font-bold text-heading">{{ text }}</h3>
+{% endmacro %}
+
+{#
+  Total rows, as the basket's order summary (design/basket.html): ex. VAT
+  shows VAT then "Total inc. VAT"; inc. VAT shows "Total" then "Includes VAT
+  of". The header's VAT switch picks the rows. Goes inside a dl.
+#}
+{% macro totalRows() %}
+  <div class="vat-ex flex justify-between gap-4 border-t border-rule pt-2"><dt>VAT</dt><dd x-text="summary.vatText"></dd></div>
+  <div class="flex justify-between gap-4 border-t border-rule pt-2 text-lg font-bold text-ink"><dt><span class="vat-ex">Total inc. VAT</span><span class="vat-inc">Total</span></dt><dd x-text="summary.total.incText"></dd></div>
+  <div class="vat-inc flex justify-between gap-4 text-ink-muted"><dt>Includes VAT of</dt><dd x-text="summary.vatText"></dd></div>
+{% endmacro %}
+
+{# The total in one line, as the basket's phone bar. #}
+{% macro totalLine() %}
+  <p class="text-right text-sm"><span class="vat-ex">Total inc. VAT</span><span class="vat-inc">Total</span> <strong class="text-lg text-ink-strong" x-text="summary.total.incText"></strong></p>
+{% endmacro %}
