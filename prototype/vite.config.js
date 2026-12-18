@@ -42,6 +42,8 @@ const JOURNEY = [
   'design/basket',
   'design/checkout',
   'design/confirmation',
+  // Door builder concept: linked from the Doors menu, so it ships with the journey.
+  'site/door-builder',
 ];
 const inJourney = (name) => JOURNEY.includes(name) || name.startsWith('site/product/');
 const pages = siteOnly

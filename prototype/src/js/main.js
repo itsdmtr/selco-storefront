@@ -28,4 +28,8 @@ import './components/pdp.js';
 import './components/branch-modal.js';
 
 window.Alpine = Alpine;
-Alpine.start();
+// Start once the page's own script has registered its components. In a
+// build, Vite bundles a page script (layouts/base.njk head block) and this
+// file into one entry and runs this file first, so start on the next
+// microtask – after every module of the page has run.
+queueMicrotask(() => Alpine.start());
