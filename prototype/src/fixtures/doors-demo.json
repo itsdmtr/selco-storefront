@@ -1,0 +1,190 @@
+{
+  "_note": "FICTIONAL demo data for the doors listing and door pages (door builder concept), so they look like the rest of the prototype: ratings, review counts, badges and Collect / Deliver stock are invented, like the placeholder copy in plp.json. Not from selcobw.com and not in door-builder-data.json (which stays as captured). Every door can be bought here, including those the captured data has as branch order only. Statuses as product-item.njk: in_stock (qty = how many), low, always_available, out_of_stock; delivery free + promise as the Cement listing.",
+  "doors": {
+    "door-hardboard-white": {
+      "rating": 4.6,
+      "reviews": 212,
+      "badge": "Customers Favourite",
+      "badgeKind": "customer",
+      "delivery": {
+        "status": "in_stock",
+        "free": true,
+        "promise": "Delivery in 1-2 days"
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 18
+      }
+    },
+    "door-plywood-internal": {
+      "rating": 4.3,
+      "reviews": 57,
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "low",
+        "qty": 3
+      }
+    },
+    "door-ladder-smooth": {
+      "rating": 4.8,
+      "reviews": 134,
+      "badge": "Real Deals",
+      "badgeKind": "deal",
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "always_available"
+      }
+    },
+    "door-dx30-white": {
+      "rating": 4.7,
+      "reviews": 41,
+      "delivery": {
+        "status": "out_of_stock"
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 6
+      }
+    },
+    "door-belize-oak": {
+      "rating": 4.9,
+      "reviews": 88,
+      "badge": "Customers Favourite",
+      "badgeKind": "customer",
+      "delivery": {
+        "status": "in_stock",
+        "free": true,
+        "promise": "Delivery in 2-3 days"
+      },
+      "collection": {
+        "status": "out_of_stock"
+      }
+    },
+    "door-vancouver-grey": {
+      "rating": 4.4,
+      "reviews": 12,
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 7
+      }
+    },
+    "door-primed-fd30": {
+      "rating": 4.5,
+      "reviews": 96,
+      "badge": "Real Deals",
+      "badgeKind": "deal",
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 24
+      }
+    },
+    "door-ladder-fd30": {
+      "rating": 4.6,
+      "reviews": 33,
+      "delivery": {
+        "status": "low",
+        "qty": 2
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 9
+      }
+    },
+    "door-vertical5-fd30": {
+      "rating": 4.2,
+      "reviews": 19,
+      "delivery": {
+        "status": "in_stock",
+        "free": true,
+        "promise": "Delivery in 1-2 days"
+      },
+      "collection": {
+        "status": "always_available"
+      }
+    },
+    "door-belize-oak-fd30": {
+      "rating": 4.8,
+      "reviews": 27,
+      "badge": "Customers Favourite",
+      "badgeKind": "customer",
+      "delivery": {
+        "status": "in_stock",
+        "free": true,
+        "promise": "Delivery in 2-3 days"
+      },
+      "collection": {
+        "status": "low",
+        "qty": 2
+      }
+    },
+    "door-4panel-oak-fd30": {
+      "rating": 4.7,
+      "reviews": 15,
+      "delivery": {
+        "status": "out_of_stock"
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 5
+      }
+    },
+    "door-arnhem-white-fd30": {
+      "rating": 4.1,
+      "reviews": 8,
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "always_available"
+      }
+    },
+    "door-mexicano-oak-fd30": {
+      "rating": 4.9,
+      "reviews": 22,
+      "badge": "Real Deals",
+      "badgeKind": "deal",
+      "delivery": {
+        "status": "in_stock",
+        "free": true,
+        "promise": "Delivery in 3-5 days"
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 11
+      }
+    },
+    "door-external-plywood": {
+      "rating": 4.0,
+      "reviews": 11,
+      "delivery": {
+        "status": "in_stock"
+      },
+      "collection": {
+        "status": "out_of_stock"
+      }
+    },
+    "door-colonial-hardwood": {
+      "rating": 4.6,
+      "reviews": 64,
+      "delivery": {
+        "status": "in_stock",
+        "free": true,
+        "promise": "Delivery in 3-5 days"
+      },
+      "collection": {
+        "status": "in_stock",
+        "qty": 4
+      }
+    }
+  }
+}

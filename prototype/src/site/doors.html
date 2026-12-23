@@ -1,0 +1,11 @@
+{#
+  Doors listing – door builder concept: every door in the builder's data,
+  by type, each linking to its door page. Partial: partials/site/doors.njk.
+  In the Vercel journey (vite.config.js JOURNEY).
+#}
+{% extends "layouts/site.njk" %}
+{% from "partials/site/doors.njk" import doorsListing %}
+{% set title = "Doors" %}
+{% block content %}
+  {{ doorsListing(doorCatalogue) }}
+{% endblock %}

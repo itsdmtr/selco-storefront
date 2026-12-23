@@ -108,7 +108,7 @@
   {% set noLocation = not loc.collectionBranch %}
   {% set notRanged = p.collection.status == 'not_ranged' and p.delivery.status == 'not_ranged' %}
   {% set config = {
-    name: p.name, uom: p.uom, unitPlural: p.unitPlural or p.uom ~ 's', mode: p.mode, qty: p.qty or 1,
+    name: p.name, baseName: p.baseName or p.name, optionKey: p.optionKey or '', uom: p.uom, unitPlural: p.unitPlural or p.uom ~ 's', mode: p.mode, qty: p.qty or 1,
     exVat: p.price.exVat, byMethod: p.price.byMethod, followVat: p.followVat or false,
     priceKnown: priceKnown, branches: p.branches or false, item: p.item or false,
     collection: { can: p.collection.status in buyable and priceKnown, status: p.collection.status, qty: p.collection.qty, place: loc.collectionBranch },

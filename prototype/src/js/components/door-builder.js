@@ -35,22 +35,15 @@ import {
   summarise,
 } from '../../lib/door-builder/rules.ts';
 
-// Product photos captured with the data (16/12/2026), one per product id.
-// Imported here, not from public/, so they ship only with this page.
-const PHOTOS = Object.fromEntries(
-  Object.entries(
-    import.meta.glob('../../assets/door-builder/*.jpg', {
-      eager: true,
-      query: '?url',
-      import: 'default',
-    }),
-  ).map(([path, url]) => [path.split('/').pop().replace('.jpg', ''), url]),
-);
-const photo = (id) => PHOTOS[id] ?? '';
+// Product photos captured with the data (16/12/2026), one per product id, in
+// public/site/img/door-builder/ – shared with the doors pages and basket
+// lines. Every product has one (rules.test.ts).
+const photo = (id) => `/site/img/door-builder/${id}.jpg`;
 
 // Choices in flow order: changing one clears every choice after it.
 const ORDER = [
   'doorType',
+  'sizeKey',
   'doorId',
   'sizeIndex',
   'wall',
@@ -65,25 +58,65 @@ const ORDER = [
   'closerId',
 ];
 const NUMERIC = ['sizeIndex', 'hingesPerDoor'];
+
+// The Door step asks the size first, then shows the doors made in it.
+// sizeKey ("1981x762x44") is the chosen size across doors; choosing a door
+// sets its own sizeIndex, which the rules use (rules.ts chosenSize).
+const sizeKeyOf = (size) => `${size.h}x${size.w}x${size.t}`;
+const newJob = () => ({ ...emptyJob(), sizeKey: null });
+/** The door's offered size matching the chosen size, or undefined. */
+const doorSize = (door, key) =>
+  sizeOptions(door).find((s) => !s.blocked && sizeKeyOf(s.size) === key);
 const MAX_DOORS = 99;
 
 const STEP_LABELS = {
-  job: 'Job',
-  door: 'Door',
+  job: 'Door type',
+  door: 'Size & door',
   lining: 'Lining',
   function: 'Function',
   summary: 'Parts list',
 };
 
+// Illustrations from the Figma file "Door builder" (frames Internal, Fire
+// doors, External), resized to 400 px JPEGs.
 const DOOR_TYPES = [
-  { value: 'internal', label: 'Internal', hint: 'A standard internal door.' },
-  { value: 'fire', label: 'Fire door (FD30)', hint: 'An internal 30-minute fire door.' },
-  { value: 'external', label: 'External', hint: 'A door to the outside.' },
+  {
+    value: 'internal',
+    label: 'Internal',
+    hint: 'A standard internal door.',
+    img: '/site/img/door-builder/type-internal.jpg',
+  },
+  {
+    value: 'fire',
+    label: 'Fire door (FD30)',
+    hint: 'An internal 30-minute fire door.',
+    img: '/site/img/door-builder/type-fire.jpg',
+  },
+  {
+    value: 'external',
+    label: 'External',
+    hint: 'A door to the outside.',
+    img: '/site/img/door-builder/type-external.jpg',
+  },
 ];
+// Illustrations from the Figma file "Door builder" (section "Function
+// illustrations – single render"), exported at 400 px.
 const FUNCTIONS = {
-  passage: { label: 'Passage', hint: 'Latch only – for most rooms.' },
-  bathroom: { label: 'Bathroom', hint: 'Privacy lock with emergency release.' },
-  lockable: { label: 'Lockable', hint: 'Key-operated mortice lock.' },
+  passage: {
+    label: 'Passage',
+    hint: 'Latch only – for most rooms.',
+    img: '/site/img/door-builder/fn-passage.jpg',
+  },
+  bathroom: {
+    label: 'Bathroom',
+    hint: 'Privacy lock with emergency release.',
+    img: '/site/img/door-builder/fn-bathroom.jpg',
+  },
+  lockable: {
+    label: 'Lockable',
+    hint: 'Key-operated mortice lock.',
+    img: '/site/img/door-builder/fn-lockable.jpg',
+  },
 };
 
 const ADD_DELAY_MS = 700; // as the product page's buy box
@@ -113,9 +146,9 @@ const money = (exVat) => ({ exText: formatPrice(exVat), incText: formatPrice(add
 const noteView = (n, i) => ({ key: `${n.ruleId}-${i}`, ...n, ruleText: `Rule ${n.ruleId}` });
 
 /**
- * Rule notes for one place on the page. What we couldn't confirm stays in
- * view; how the options were matched (supplier, guidance, worked out) sits
- * in a closed "How we matched these" so it doesn't compete with the choices.
+ * Rule notes for one section: what we couldn't confirm (gaps) and how the
+ * options were matched (supplier, guidance, worked out). Both sit behind the
+ * info button beside the section heading.
  */
 function notesView(list) {
   const all = list.map(noteView);
@@ -127,14 +160,12 @@ function notesView(list) {
     hasGaps: gaps.length > 0,
     hasBasis: basis.length > 0,
     any: all.length > 0,
-    summary: `How we matched these (${basis.length} rule${basis.length === 1 ? '' : 's'})`,
+    summary: `How we matched these (${all.length} note${all.length === 1 ? '' : 's'})`,
   };
 }
 
 /** A product as a choice card shows it. */
 function productView(p, selectedId, extra = {}) {
-  const sourceNote =
-    p.source === 'listing' ? 'Only name, price and link known (category listing)' : '';
   return {
     id: p.id,
     name: p.name,
@@ -147,21 +178,9 @@ function productView(p, selectedId, extra = {}) {
     url: p.url,
     img: photo(p.id),
     hasImg: photo(p.id) !== '',
-    sizeUnconfirmed: false,
     supplier: p.source === 'product-page',
-    sourceNote,
-    hasSourceNote: sourceNote !== '',
-    flags: p.flags ?? [],
-    hasFlags: (p.flags ?? []).length > 0,
     detail: '',
     hasDetail: false,
-    pageNote: (p.notes ?? '').replace(/^Page: /, ''),
-    // Notes starting "Page:" quote the product page; the rest are from data capture.
-    pageNoteLabel: (p.notes ?? '').startsWith('Page:')
-      ? 'From the product page:'
-      : 'Note from data capture:',
-    hasPageNote: !!p.notes,
-    branchOnly: p.buyOnline === false,
     selected: p.id === selectedId,
     ...extra,
   };
@@ -172,14 +191,14 @@ function hingeText(o) {
   if (o.fromPack && o.unitsPerDoor === 0)
     return `The pack includes all ${o.perDoor} hinges each door needs.`;
   if (o.fromPack)
-    return `The pack has ${o.fromPack} hinges per door, so choose ${o.unitsPerDoor} more.`;
+    return `The pack has ${o.fromPack} hinges per door, so ${o.unitsPerDoor} more ${o.unitsPerDoor === 1 ? 'is' : 'are'} needed.`;
   if (o.perDoorOptions.length > 1) return '';
   return `${o.perDoor} hinges per door.`;
 }
 
 document.addEventListener('alpine:init', () => {
   window.Alpine.data('initDoorBuilder', () => ({
-    job: emptyJob(),
+    job: newJob(),
     stepId: 'job',
     steps: [],
     stepNumber: 1,
@@ -209,12 +228,9 @@ document.addEventListener('alpine:init', () => {
     countStatus: '',
     doors: [],
     doorNotes: notesView([]),
-    hasDoor: false,
+    hasSize: false,
+    doorsHeading: 'Door',
     sizes: [],
-    sizeWarnings: [],
-    hasSizeWarnings: false,
-    doorFlags: [],
-    hasDoorFlags: false,
     lining: {},
     functions: [],
     functionNotes: notesView([]),
@@ -226,8 +242,6 @@ document.addEventListener('alpine:init', () => {
     hinges: {},
     fire: {},
     summary: {},
-    confirmation: '',
-    hasConfirmation: false,
     // Parts list: Collect / Deliver (c / d), as the product page's buy box.
     fulfil: {
       branch: '',
@@ -255,7 +269,37 @@ document.addEventListener('alpine:init', () => {
         this.resetAdded();
         this.render();
       });
+      const linked = this.startFromLink();
       this.render();
+      // The linked door may be low in the list: bring it into view.
+      if (linked)
+        this.$nextTick(() =>
+          this.$root
+            .querySelector('[data-field="doorId"]:checked')
+            ?.closest('li')
+            ?.scrollIntoView({ block: 'center', behavior: 'auto' }),
+        );
+    },
+
+    /**
+     * From a door page (site/doors/*): ?door=<id>&size=<index> starts the
+     * builder on the Door step with that size and door already chosen. A
+     * size the builder doesn't offer (or none) falls back to the door's
+     * first offered size. Anything else is ignored.
+     */
+    startFromLink() {
+      const params = new URLSearchParams(window.location.search);
+      const door = findDoor(params.get('door'));
+      if (!door) return false;
+      const offered = sizeOptions(door).filter((s) => !s.blocked);
+      const size = offered.find((s) => String(s.index) === params.get('size')) ?? offered[0];
+      if (!size) return false;
+      this.job.doorType = door.type;
+      this.job.sizeKey = sizeKeyOf(size.size);
+      this.job.doorId = door.id;
+      this.job.sizeIndex = size.index;
+      this.stepId = 'door';
+      return true;
     },
 
     // ── Events ──────────────────────────────────────────────────────────────
@@ -271,8 +315,10 @@ document.addEventListener('alpine:init', () => {
         const at = ORDER.indexOf(field);
         for (const f of ORDER.slice(at + 1)) this.job[f] = null;
         this.job[field] = value;
+        // A door comes in the chosen size: take its own size index.
+        if (field === 'doorId')
+          this.job.sizeIndex = doorSize(findDoor(value), this.job.sizeKey)?.index ?? null;
       }
-      this.confirmation = '';
       this.resetAdded();
       this.render();
     },
@@ -346,13 +392,12 @@ document.addEventListener('alpine:init', () => {
       if (!id) return;
       this.stepId = id;
       this.flagged = [];
-      this.confirmation = '';
       this.render();
       this.$nextTick(() => this.$refs.heading?.focus());
     },
 
     restart() {
-      this.job = emptyJob();
+      this.job = newJob();
       this.goTo('job');
     },
 
@@ -426,7 +471,6 @@ document.addEventListener('alpine:init', () => {
             `${l.qty} × ${l.name}${l.code ? ` (code ${l.code})` : ''}: ${formatPrice(l.lineExVat)} ex. VAT`,
         ),
         `Total: ${formatPrice(s.totalExVat)} ex. VAT, ${formatPrice(s.totalIncVat)} inc. VAT`,
-        'Concept prototype: prices may be out of date.',
       ].join('\n');
       try {
         if (navigator.share) {
@@ -438,12 +482,6 @@ document.addEventListener('alpine:init', () => {
       } catch (error) {
         if (error?.name !== 'AbortError') toast('error', 'We couldn’t share this list.');
       }
-    },
-
-    sendToBranch() {
-      this.confirmation =
-        'Prototype: in the live site this list would go to your branch for a quote. Nothing has been sent.';
-      this.render();
     },
 
     // ── Rendering: rule results → plain properties ──────────────────────────
@@ -479,7 +517,6 @@ document.addEventListener('alpine:init', () => {
       this.doorCount = job.doorCount;
       this.countAtMin = job.doorCount <= 1;
       this.countAtMax = job.doorCount >= MAX_DOORS;
-      this.hasConfirmation = this.confirmation !== '';
 
       this.renderJob();
       this.renderDoor();
@@ -547,32 +584,39 @@ document.addEventListener('alpine:init', () => {
       }
       const r1 = r1DoorType(job.doorType);
       this.doorNotes = notesView(r1.notes);
-      this.doors = r1.items.map((d) =>
-        productView(d, job.doorId, {
-          detail: [d.finish, d.construction].filter(Boolean).join(' · '),
-          hasDetail: true,
-        }),
-      );
-      const door = findDoor(job.doorId);
-      this.hasDoor = !!door;
-      this.doorFlags = door?.flags ?? [];
-      this.hasDoorFlags = this.doorFlags.length > 0;
-      const sizes = door ? sizeOptions(door) : [];
-      this.sizes = sizes.map((s) => ({
-        ...s,
-        id: `db-size-${s.index}`,
-        value: String(s.index),
-        selected: job.sizeIndex === s.index,
-        // Short for the pill; the reason is in the size warnings under the pills.
-        text: s.blocked ? `${s.label} – not offered` : s.label,
-      }));
-      this.sizeWarnings = sizes
-        .filter((s) => s.warning)
-        .map(
-          (s) =>
-            `${s.label}${s.blocked ? ' (not offered, suspected data error)' : ''}: ${s.warning}`,
-        );
-      this.hasSizeWarnings = this.sizeWarnings.length > 0;
+      // Every size a door of this type comes in (a size flagged as a
+      // suspected data error isn't offered), smallest first.
+      const bySize = new Map();
+      for (const d of r1.items)
+        for (const s of sizeOptions(d).filter((o) => !o.blocked)) {
+          const key = sizeKeyOf(s.size);
+          if (!bySize.has(key)) bySize.set(key, { key, size: s.size, label: s.label, count: 0 });
+          bySize.get(key).count += 1;
+        }
+      this.sizes = [...bySize.values()]
+        .sort((a, b) => a.size.h - b.size.h || a.size.w - b.size.w || a.size.t - b.size.t)
+        .map((s) => ({
+          id: `db-size-${s.key}`,
+          value: s.key,
+          text: s.label,
+          countText: `${s.count} door${s.count === 1 ? '' : 's'}`,
+          selected: job.sizeKey === s.key,
+        }));
+      // Then the doors made in the chosen size.
+      this.hasSize = !!job.sizeKey;
+      this.doors = job.sizeKey
+        ? r1.items
+            .filter((d) => doorSize(d, job.sizeKey))
+            .map((d) =>
+              productView(d, job.doorId, {
+                detail: [d.finish, d.construction].filter(Boolean).join(' · '),
+                hasDetail: true,
+              }),
+            )
+        : [];
+      this.doorsHeading = job.sizeKey
+        ? `Doors in ${bySize.get(job.sizeKey)?.label ?? 'this size'} (${this.doors.length})`
+        : 'Door';
     },
 
     renderLining() {
@@ -603,11 +647,9 @@ document.addEventListener('alpine:init', () => {
         })),
         showLists: wallReady,
         notes: notesView(o.notes),
-        // One list: confirmed first, then those whose size isn't confirmed (tagged on the card).
-        choices: [
-          ...view(o.confirmed),
-          ...view(o.unconfirmed).map((l) => ({ ...l, sizeUnconfirmed: true })),
-        ],
+        // One list: confirmed first, then those whose size isn't confirmed
+        // (the "Size not confirmed" note is in the heading's info dialog).
+        choices: [...view(o.confirmed), ...view(o.unconfirmed)],
         others: view(o.others),
         hasOthers: o.others.length > 0,
         offerNone: wallReady && o.confirmed.length === 0,
@@ -667,7 +709,11 @@ document.addEventListener('alpine:init', () => {
         hasConfirmed: o.confirmed.length > 0,
         unconfirmed: view(o.unconfirmed),
         hasUnconfirmed: o.unconfirmed.length > 0,
-        effectNotes: notesView([...effect.notes, ...kit.notes, ...turn.notes]),
+        // Everything matched for the pack list, for the heading's rules button
+        // (only while the pack list shows).
+        rules: notesView(
+          this.showPacks ? [...o.notes, ...effect.notes, ...kit.notes, ...turn.notes] : [],
+        ),
       };
     },
 
@@ -731,6 +777,9 @@ document.addEventListener('alpine:init', () => {
         hingeText: hingeText(o),
         hasHingeText: !!hingeText(o),
         needed: o.unitsPerDoor > 0,
+        // No hinge matches the pack's own (rules.packHinges): leave it to the branch.
+        offerNone: o.unitsPerDoor > 0 && o.items.length === 0,
+        noneSelected: job.hingeId === 'none',
         items: o.items.map((h) =>
           productView(h, job.hingeId, {
             detail: [
@@ -744,7 +793,8 @@ document.addEventListener('alpine:init', () => {
             hasDetail: true,
           }),
         ),
-        padNotes: notesView(hinge ? r9HingePads(hinge).notes : []),
+        // Everything matched in this section, for the heading's rules button.
+        rules: notesView([...o.notes, ...(hinge ? r9HingePads(hinge).notes : [])]),
         mathsText: maths
           ? `${job.doorCount} × ${o.unitsPerDoor} = ${maths.needed} hinges: ${maths.packs} pack${maths.packs === 1 ? '' : 's'} of ${hinge.packQty} = ${maths.units} hinges, ${maths.spare} spare.`
           : '',
@@ -803,9 +853,6 @@ document.addEventListener('alpine:init', () => {
         notConfirmedTitle: `Not confirmed for this build (${s.notConfirmed.length})`,
         total: { exText: formatPrice(s.totalExVat), incText: formatPrice(s.totalIncVat) },
         anyFrom: s.lines.some((l) => l.priceIsFrom),
-        basket: s.outcome.outcome === 'basket',
-        branch: s.outcome.outcome === 'branch',
-        reasons: s.outcome.reasons,
         notConfirmed: s.notConfirmed,
         hasNotConfirmed: s.notConfirmed.length > 0,
         fireStatement: s.fireStatement ?? '',
@@ -837,17 +884,11 @@ document.addEventListener('alpine:init', () => {
       const job = this.job;
       // Only sections on screen: hardware appears once the function (and route) is chosen.
       const has = (k) => !!this.sec[k];
-      const size = this.sizes.find((x) => x.selected);
       const checks = {
         job: [['doorType', !job.doorType && 'Choose a door type.']],
         door: [
-          ['door', !job.doorId && 'Choose a door.'],
-          [
-            'size',
-            job.doorId &&
-              ((job.sizeIndex === null && 'Choose a size.') ||
-                (size?.blocked && 'This size isn’t offered. Choose another.')),
-          ],
+          ['size', !job.sizeKey && 'Choose a size.'],
+          ['door', job.sizeKey && !job.doorId && 'Choose a door.'],
         ],
         lining: [
           ['wall', this.lining.asksWall && !job.wall && 'Choose the wall type.'],

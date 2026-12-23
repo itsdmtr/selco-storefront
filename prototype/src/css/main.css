@@ -894,6 +894,9 @@ html:has(#branch-modal[open]) {
     border-radius: var(--radius-md);
     background-color: var(--color-bg);
     cursor: pointer;
+    transition-property: border-color, box-shadow, background-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
   }
 
   .choice-card:hover {
@@ -929,6 +932,9 @@ html:has(#branch-modal[open]) {
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-md);
     background-color: var(--color-bg);
+    transition-property: border-color, box-shadow;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
   }
 
   .choice-group:has(> .choice-card :checked) {
@@ -1010,6 +1016,9 @@ html:has(#branch-modal[open]) {
     border-radius: var(--radius-full);
     font-size: var(--text-xs);
     font-weight: 700;
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-out);
   }
 
   .step-list [data-state='current'] {
@@ -1021,11 +1030,63 @@ html:has(#branch-modal[open]) {
     border-color: var(--color-primary);
     background-color: var(--color-primary);
     color: var(--color-on-primary);
+
+    /* The step you move to fills in and settles from slightly smaller. */
+    animation: step-settle var(--duration-slow) var(--ease-out);
   }
 
   .step-list [data-state='reached'] {
     color: var(--color-link);
     text-decoration: underline;
     text-underline-offset: 4px;
+  }
+}
+
+/* Microanimations – short and ease-out; reduced motion turns them off (tokens
+   are 0ms and the global rule stops keyframes).
+   .motion-enter: content that appears after a choice (the door list once a
+   size is chosen, Function sections, pack or parts lists, product cards,
+   notes, a new line in the running summary, an error note) fades in and
+   rises 4 px. .motion-fade: a whole step, fade only. Both play whenever
+   x-show shows the element or x-for adds it. */
+@keyframes motion-enter {
+  from {
+    opacity: 0;
+    translate: 0 0.25rem;
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes step-settle {
+  from {
+    scale: 0.8;
+  }
+}
+
+@layer components {
+  .motion-enter {
+    animation: motion-enter var(--duration-base) var(--ease-out);
+  }
+
+  /* A whole step only fades, so the sections and cards inside it that rise
+     don't add their movement to the step's. */
+  .motion-fade {
+    animation: motion-fade var(--duration-base) var(--ease-out);
+  }
+
+  /* Card pictures lift a little under the pointer (mouse only). */
+  @media (hover: hover) {
+    .choice-card img {
+      transition: translate var(--duration-fast) var(--ease-out);
+    }
+
+    .choice-card:hover img {
+      translate: 0 -0.125rem;
+    }
   }
 }

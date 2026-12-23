@@ -1,0 +1,72 @@
+{#
+  Doors listing and door pages – door builder concept (docs/door-builder/).
+  The flow: Doors listing → a door's page → "Build the complete door" card →
+  the door builder with that door (and size) already chosen.
+
+  Same layouts and partials as the product listing (plp.njk, product-item.njk)
+  and product page (pdp.njk), so they look and behave the same. Hyvä
+  boundaries: Magento_Catalog::category/view and Magento_Catalog::product/view,
+  with a CMS block for the builder card.
+
+  Data: fixtures/door-builder-data.json (captured 16/12/2026, never edited,
+  never fetched at runtime), shaped by doorCatalogue in vite.config.js. It
+  has no descriptions, galleries, ratings, stock or per-size prices, so:
+    - one photo, the specifications and a "From" price;
+    - null values show as "Not stated" – never filled in;
+    - the first size offered is chosen to start with (the card adds it);
+    - ratings, badges and stock are FICTIONAL demo data
+      (fixtures/doors-demo.json);
+    - ASSUMPTION (see doorCatalogue): every size has the "from" price.
+  PRD: none – door builder concept. PR-XCT-04 (text labels, 24 px targets,
+  keyboard), UK prices via format.ts (gbp filter).
+#}
+{% from "partials/site/plp.njk" import plpPage %}
+{% from "partials/site/pdp.njk" import pdpPage %}
+{% from "partials/button.njk" import buttonClasses %}
+
+{#
+  The builder card: the same quiet card on the listing and on a door page.
+  The door-type illustrations from the builder's first step: all three on
+  the listing (any door), the door's own type on a door page. Text in the
+  middle, a secondary button on the right; the button wraps under on phones.
+  types: door types (internal, fire, external). refName: the link's x-ref,
+  for the door page's size.
+#}
+{% macro builderCard(href, types, refName = '') %}
+  {% set id = refName or 'door-builder-card' %}
+  <section class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-rule p-3 pr-4" aria-labelledby="{{ id }}-title">
+    <div class="flex shrink-0 gap-1">
+      {% for t in types %}<img src="/site/img/door-builder/type-{{ t }}.jpg" alt="" width="64" height="64" loading="lazy" class="size-16 object-contain" />{% endfor %}
+    </div>
+    <div class="flex min-w-48 flex-1 flex-col gap-1">
+      <h2 id="{{ id }}-title" class="text-base leading-6 font-bold text-ink-strong">Need the whole door, not just the slab?</h2>
+      <p class="text-sm leading-5 text-ink">Pick a door, then we show the lining, hinges, latch, handles and fire parts that fit it, with one parts list to add to your basket.</p>
+    </div>
+    <a href="{{ href }}" class="{{ buttonClasses('secondary', false, 's') | trim }} shrink-0"{% if refName %} x-ref="{{ refName }}"{% endif %}>Build the complete door</a>
+  </section>
+{% endmacro %}
+
+{# The listing: plpPage as the Cement listing, with the builder card under the rule. #}
+{% macro doorsListing(cat) %}
+  {% call plpPage(cat.plp) %}
+    {{ builderCard('/site/door-builder.html', ['internal', 'fire', 'external']) }}
+  {% endcall %}
+{% endmacro %}
+
+{#
+  d: one door from doorCatalogue, shaped as a catalogue product: the product
+  page itself (pdpPage) – gallery, title block, size pills with the first
+  size offered chosen, price, Collect / Deliver –
+  with the builder card under the title block's buttons (after the buy box
+  on phones).
+  initDoorPage: the chosen size goes into the builder link
+  (js/components/door-page.js).
+#}
+{% macro doorPage(d, loc) %}
+  {% set builderHref = '/site/door-builder.html?door=' ~ d.id %}
+  {% call pdpPage(d, loc) %}
+    <div x-data="initDoorPage" data-builder-href="{{ builderHref }}">
+      {{ builderCard(builderHref ~ '&size=' ~ d.firstSizeIndex, [d.type], 'builderLink') }}
+    </div>
+  {% endcall %}
+{% endmacro %}

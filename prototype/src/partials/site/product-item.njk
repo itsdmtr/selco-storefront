@@ -35,6 +35,11 @@
         collection: { status, qty? } }
   status: in_stock | low | always_available | out_of_stock | restricted |
           not_ranged | company_level | loading | unavailable
+
+  Door builder concept (partials/site/doors.njk) – optional: img as a full
+  path; sizes: [{ label, full, blocked, selected }] – chips for the sizes on
+  offer (selected = the one the card adds; at most four, then "+N");
+  price.from ("From" before a price that varies by size).
 #}
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/field.njk" import fieldIcon %}
@@ -71,13 +76,14 @@
 
 {# One price line pair; `lead` is the basis shown large. #}
 {# deal: products with the Real Deals badge lead in red (Figma 11842:9021). #}
-{% macro priceLines(exVat, lead, deal = false) %}
+{% macro priceLines(exVat, lead, deal = false, from = false) %}
   {% set leadColour = 'text-price-deal' if deal else 'text-primary' %}
+  {% set fromText %}{% if from %}<span class="text-sm leading-5 text-ink-subtle">From</span>{% endif %}{% endset %}
   {% if lead == 'ex' %}
-    <p class="flex items-baseline gap-1.5"><span class="text-xl leading-7 font-bold {{ leadColour }}">{{ exVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">ex. VAT</span></p>
+    <p class="flex items-baseline gap-1.5">{{ fromText | safe }}<span class="text-xl leading-7 font-bold {{ leadColour }}">{{ exVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">ex. VAT</span></p>
     <p class="text-sm leading-5 text-ink-subtle">{{ exVat | incVat | gbp }} inc. VAT</p>
   {% else %}
-    <p class="flex items-baseline gap-1.5"><span class="text-xl leading-7 font-bold {{ leadColour }}">{{ exVat | incVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">inc. VAT</span></p>
+    <p class="flex items-baseline gap-1.5">{{ fromText | safe }}<span class="text-xl leading-7 font-bold {{ leadColour }}">{{ exVat | incVat | gbp }}</span><span class="text-sm leading-5 text-ink-subtle">inc. VAT</span></p>
     <p class="text-sm leading-5 text-ink-subtle">{{ exVat | gbp }} ex. VAT</p>
   {% endif %}
 {% endmacro %}
@@ -100,7 +106,7 @@
         <div class="vat-{{ basis }} flex flex-col gap-0.5">
           {% if pr.byMethod %}<p class="sr-only">Collection price:</p>{% endif %}
           {% if pr.standardExVat and pr.standardExVat > pr.exVat %}<p class="sr-only">Your price:</p>{% endif %}
-          {{ priceLines(lead, basis, p.badgeKind == 'deal') }}
+          {{ priceLines(lead, basis, p.badgeKind == 'deal', pr.from) }}
           {% if pr.byMethod %}
             <p class="text-sm leading-5 text-ink-subtle">Delivery {{ (pr.byMethod.delivery if basis == 'ex' else pr.byMethod.delivery | incVat) | gbp }} {{ basis }}. VAT</p>
           {% endif %}
@@ -155,6 +161,24 @@
   {% endif %}
 {% endmacro %}
 
+{# Size chips (door cards): "Width (mm)" and up to four sizes, then "+N". The card adds the selected one. #}
+{% macro sizeChips(sizes) %}
+  {% set shown = 4 %}
+  <div class="flex flex-wrap items-center gap-1.5 text-sm leading-5">
+    <span class="text-ink-subtle">Width (mm):</span>
+    <ul class="contents">
+      {% for s in sizes %}
+        {% if loop.index <= shown %}
+          <li class="inline-flex min-h-6 items-center rounded-full border px-2 {{ 'border-primary font-medium text-ink-strong' if s.selected else ('border-rule bg-surface text-ink-subtle line-through' if s.blocked else 'border-rule bg-surface text-ink-strong') }}" title="{{ s.full }}">
+            {{ s.label }}<span class="sr-only"> ({{ s.full }}{% if s.selected %}, added by this card{% elif s.blocked %}, not offered{% endif %})</span>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+    {% if sizes | length > shown %}<span class="font-medium text-ink-strong">+{{ sizes | length - shown }}<span class="sr-only"> more sizes</span></span>{% endif %}
+  </div>
+{% endmacro %}
+
 {% macro productItem(p, prefix = '', layout = 'card') %}
   {% set list = layout == 'list' %}
   {% set uid = prefix ~ p.id %}
@@ -179,7 +203,7 @@
     <div class="flex flex-col gap-4 {{ 'max-sm:flex-row sm:min-h-[calc(100cqw+178px)]' if list else 'min-h-[calc(100cqw+178px)]' }}">
       <div class="relative aspect-square overflow-hidden bg-surface {{ 'max-sm:size-20 max-sm:shrink-0' if list }}">
         {% if p.img %}
-          <img src="/site/img/products/{{ p.img }}.jpg" width="544" height="544" alt="" loading="lazy" class="size-full object-cover" />
+          <img src="{{ p.img if p.img[0] == '/' else ('/site/img/products/' ~ p.img ~ '.jpg') }}" width="544" height="544" alt="" loading="lazy" class="size-full object-cover" />
         {% else %}
           {# No product photo in the demo data – neutral placeholder. #}
           <svg viewBox="0 0 1 1" width="544" height="544" class="size-full text-divider" aria-hidden="true"><rect width="1" height="1" fill="currentColor"/></svg>
@@ -193,7 +217,8 @@
           <div class="{{ 'max-sm:order-1' if list }}">{{ rating(p) }}</div>
           <div class="flex flex-col gap-1">
             <h3 id="{{ uid }}-name" class="text-base leading-6 font-medium text-ink-strong"><a href="{{ href }}" class="line-clamp-2 underline-offset-4 hover:underline" data-card-link>{{ p.name }}</a></h3>
-            <p class="text-sm leading-5 text-ink-subtle"><span class="sr-only">Item code </span>{{ p.sku }}</p>
+            {% if p.sku %}<p class="text-sm leading-5 text-ink-subtle"><span class="sr-only">Item code </span>{{ p.sku }}</p>{% endif %}
+            {% if p.sizes %}{{ sizeChips(p.sizes) }}{% endif %}
           </div>
         </div>
         {{ itemPrice(p) }}
