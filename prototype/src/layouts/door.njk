@@ -1,0 +1,13 @@
+{#
+  Door page layout – door builder concept. Each page in src/site/doors/ sets
+  doorId and extends this; the door comes from doorCatalogue (vite.config.js).
+  Hyvä boundary: Magento_Catalog::product/view.
+#}
+{% extends "layouts/site.njk" %}
+{% from "partials/site/doors.njk" import doorPage %}
+{% set door = doorCatalogue.doors[doorId] %}
+{% set title = door.name %}
+{% block head %}<script type="module" src="/js/components/door-page.js"></script>{% endblock %}
+{% block content %}
+  {{ doorPage(door, draftLocation) }}
+{% endblock %}

@@ -29,6 +29,8 @@ document.addEventListener('alpine:init', () => {
         multiplier: Number(radio.dataset.multiplier) || 1,
         uom: radio.dataset.uom,
         label,
+        // Door sizes: each has its own basket line.
+        key: radio.dataset.key,
       };
       window.dispatchEvent(new CustomEvent('pdp-option', { detail }));
     },

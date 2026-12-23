@@ -150,6 +150,8 @@ test('anywhere on a product card opens the product page; its controls still work
   await page.goto('/design/listing.html');
   await page.getByRole('button', { name: 'List view' }).click();
   const row = page.locator('[data-view-list="list"] article').first();
+  // The list shows after Alpine reacts to the click: measure only once it's there.
+  await expect(row.locator('.font-mono')).toBeVisible();
   const sku = (await row.locator('.font-mono').boundingBox())!;
   const box = (await row.boundingBox())!;
   await row.click({ position: { x: sku.x - box.x + 4, y: sku.y - box.y + 4 } });

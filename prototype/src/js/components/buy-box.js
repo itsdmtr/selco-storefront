@@ -103,10 +103,13 @@ document.addEventListener('alpine:init', () => {
       }
       // Final PDP options: a pallet is N bags – its price, unit and stock (in
       // pallets) replace the bag's. ASSUMPTION until designed.
-      this.base = { exVat: this.cfg.exVat, uom: this.cfg.uom, name: this.cfg.name };
+      this.base = { exVat: this.cfg.exVat, uom: this.cfg.uom, name: this.cfg.baseName };
       this.per = 1;
+      // An option with its own basket line (a door size): its key.
+      this.optionKey = this.cfg.optionKey;
       window.addEventListener('pdp-option', (event) => {
-        const { multiplier, uom, label } = event.detail;
+        const { multiplier, uom, label, key } = event.detail;
+        this.optionKey = key ?? '';
         this.per = multiplier;
         this.cfg.exVat = this.base.exVat * multiplier;
         this.cfg.uom = uom || this.base.uom;
@@ -273,7 +276,7 @@ document.addEventListener('alpine:init', () => {
       };
       const exFor = (m) => this.cfg.byMethod?.[m] ?? this.cfg.exVat;
       const line = addToBasket(this.cfg.item, key, this.qty, {
-        optionKey: this.per > 1 ? `x${this.per}` : undefined,
+        optionKey: this.optionKey || (this.per > 1 ? `x${this.per}` : undefined),
         name: this.cfg.name,
         uom: this.cfg.uom,
         exVat: exFor(key),

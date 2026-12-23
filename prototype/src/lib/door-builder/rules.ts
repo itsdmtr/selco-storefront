@@ -33,9 +33,6 @@ import type {
 
 export const DATA = raw as unknown as DoorBuilderData;
 
-export const DATA_LABEL =
-  'Concept prototype. Product data and photos captured from selcobw.com on 16 Dec 2026. Prices may be out of date.';
-
 /** The three honesty labels, plus the data-gap message. */
 export const LABELS: Record<Basis, string> = {
   'product-page': 'Stated by supplier',
@@ -727,8 +724,37 @@ export function latchOptions(job: Job): RuleResult<LatchLock> {
   const door = findDoor(job.doorId);
   if (!door || !job.doorFunction) return { items: [], notes: [] };
   const r10 = r10Mechanism(job.doorFunction, DATA.latchesAndLocks);
+  const pack = job.route === 'pack' ? findPack(job.packId) : null;
+  // Compatibility (audit 18/12/2026): Jigtech furniture fits its own jig-cut
+  // latch. None was captured, and a standard mortice latch isn't confirmed to
+  // fit, so the latch is left to the branch.
+  if (pack?.system === 'jigtech')
+    return {
+      items: [],
+      notes: [
+        ...r10.notes,
+        note(
+          'R15',
+          'No Jigtech latch was captured, and a standard mortice latch isn’t confirmed to fit the Jigtech system. Ask in branch for the matching latch.',
+          'data-gap',
+        ),
+      ],
+    };
   const r12 = r12FireLatches(door.type, r10.items);
-  const notes = [...r10.notes, ...r12.notes];
+  const lockToBranch = door.type === 'fire' && !r12.items.length && r10.mechanism === 'lock';
+  // A lockable fire door says once what to do instead of the general R12 gap.
+  const notes = [
+    ...r10.notes,
+    ...(lockToBranch ? r12.notes.filter((n) => n.basis !== 'data-gap') : r12.notes),
+  ];
+  if (lockToBranch)
+    notes.push(
+      note(
+        'R12',
+        'No fire-suitable mortice lock was captured. Choose the fire door kit as a pack instead, or ask in branch for the lock and its handles.',
+        'data-gap',
+      ),
+    );
   if (door.type === 'external')
     notes.push(
       note(
@@ -744,7 +770,80 @@ export function latchOptions(job: Job): RuleResult<LatchLock> {
 export function handleOptions(job: Job): RuleResult<Handle> & { families: HandleFamily[] } {
   if (!job.doorFunction) return { items: [], notes: [], families: [] };
   const { mechanism } = r10Mechanism(job.doorFunction, []);
-  return r11Handles(mechanism);
+  const r11 = r11Handles(mechanism);
+  const door = findDoor(job.doorId);
+  const gap = (text: string) => note('R11', text, 'data-gap');
+  if (door?.type === 'fire')
+    r11.notes.push(
+      gap(
+        'No handle page says it’s suitable for fire doors. Check against the door’s fire certificate.',
+      ),
+    );
+  if (door?.type === 'external') {
+    const unconfirmed = r11.items.filter((h) => !externalConfirmed(h)).map((h) => h.name);
+    if (unconfirmed.length)
+      r11.notes.push(gap(`External use not confirmed for ${unconfirmed.join(' and ')}.`));
+  }
+  return r11;
+}
+
+/** A handle's own page says it suits external doors (and doesn't say internal only). */
+export const externalConfirmed = (h: Handle) =>
+  /external doors/i.test(h.notes ?? '') && !/internal doors only/i.test(h.notes ?? '');
+
+/**
+ * A lockable fire door bought as separate parts with no fire-suitable lock
+ * captured: the lock goes to the branch, so its handles do too.
+ */
+export function handlesWithBranchLock(job: Job): boolean {
+  const door = findDoor(job.doorId);
+  return (
+    door?.type === 'fire' &&
+    job.doorFunction === 'lockable' &&
+    job.route !== 'pack' &&
+    latchOptions(job).items.length === 0
+  );
+}
+
+const FINISHES = [
+  'chrome plated',
+  'satin chrome',
+  'satin nickel',
+  'brass plated',
+  'polished chrome',
+  'satin stainless steel',
+];
+
+/**
+ * Compatibility (audit 18/12/2026): a pack's own hinges set the size, type
+ * and finish of the extra hinges, so one door doesn't mix hinges. From the
+ * pack's contents (size, ball bearing), finish from the contents or the pack.
+ */
+export function packHinges(pack: Pack, hinges: Hinge[]): RuleResult<Hinge> {
+  const text = (pack.contents?.hinges ?? '').toLowerCase();
+  const size = Number(/(\d+)\s*mm/.exec(text)?.[1] ?? NaN);
+  const ball = text.includes('ball bearing');
+  const finish = FINISHES.find((f) => text.includes(f)) ?? pack.finish?.toLowerCase() ?? '';
+  const items = hinges.filter(
+    (h) =>
+      h.sizeMm === size &&
+      h.name.toLowerCase().includes('ball bearing') === ball &&
+      finish !== '' &&
+      h.name.toLowerCase().includes(finish),
+  );
+  const described = `${size}mm${ball ? ' ball bearing' : ''}, ${finish || 'finish not stated'}`;
+  return {
+    items,
+    notes: items.length
+      ? [note('R13', `Matches the pack’s own hinges (${described}).`)]
+      : [
+          note(
+            'R13',
+            `No hinge matching the pack’s own (${described}) was captured. Choose 2 per door, or ask in branch for a matching one.`,
+            'data-gap',
+          ),
+        ],
+  };
 }
 
 export interface HingeOptions {
@@ -786,9 +885,15 @@ export function hingeOptions(job: Job): HingeOptions {
   const perDoor = r8.perDoorOptions.includes(job.hingesPerDoor) ? job.hingesPerDoor : r8.perDoor;
   const r7 = r7HingeWeight(door, r8.items);
   const r13 = r13PackEffect(pack, perDoor);
+  const match = pack && r13.hingesFromPack > 0 ? packHinges(pack, r7.items) : null;
   return {
-    items: r7.items,
-    notes: [...r8.notes, ...r7.notes, ...r13.notes.filter((n) => n.message.includes('hinges'))],
+    items: match ? match.items : r7.items,
+    notes: [
+      ...r8.notes,
+      ...r7.notes,
+      ...r13.notes.filter((n) => n.message.includes('hinges')),
+      ...(match && r13.extraHingesPerDoor > 0 ? match.notes : []),
+    ],
     perDoor,
     perDoorOptions: r8.perDoorOptions,
     fromPack: r13.hingesFromPack,
@@ -856,7 +961,8 @@ export function partsFor(job: Job): PartsSection[] {
   const effect = r13PackEffect(pack, job.hingesPerDoor);
   const kit = r19FireKit(pack);
   if (!(effect.skipLatch || kit.replaces.includes('latch'))) sections.push('latch');
-  if (!(effect.skipHandle || kit.replaces.includes('handle'))) sections.push('handle');
+  if (!(effect.skipHandle || kit.replaces.includes('handle') || handlesWithBranchLock(job)))
+    sections.push('handle');
   if (!kit.replaces.includes('hinges')) sections.push('hinges');
   if (door?.type === 'fire') sections.push('fire');
   return sections;
@@ -996,7 +1102,14 @@ export function summarise(job: Job): Summary {
   // Handle
   if (steps.includes('handle')) {
     const handle = byId(DATA.handles, job.handleId);
-    if (handle) add('Handles', handle, doors, each(doors, 'pair'));
+    if (handle) {
+      add('Handles', handle, doors, each(doors, 'pair'));
+      if (door.type === 'fire') gaps.push(`${handle.name}: not stated as suitable for fire doors.`);
+      if (door.type === 'external' && !externalConfirmed(handle))
+        gaps.push(`${handle.name}: external use not confirmed.`);
+    }
+  } else if (handlesWithBranchLock(job)) {
+    gaps.push('Handles: ask in branch with the lock, as no fire-suitable lock was captured.');
   }
 
   // Hinges (R21)

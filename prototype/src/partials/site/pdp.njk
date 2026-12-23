@@ -27,6 +27,14 @@
   Price, rating and stock come from the product's card, so they match.
 
   p = catalogue entry (fixtures/products.json + card – see vite.config.js)
+
+  Door pages (door builder concept, partials/site/doors.njk) use the same
+  page through optional fields: p.crumbLinks (breadcrumb links that aren't
+  the listing), card.price.from, p.options.inName (the
+  chosen option names the basket line, from the start) with a key per
+  option (its basket line), and a card from {% call pdpPage %}: under the
+  title block's buttons on desktop, after the buy box on phones and tablets
+  (so it doesn't push the photo down).
 #}
 {% from "partials/site/plp.njk" import breadcrumb %}
 {% from "partials/site/product-item.njk" import rating %}
@@ -61,10 +69,12 @@
 {% endmacro %}
 
 {# Price for one option: Gibson 40/48 lead, "ex. VAT / bag", the other basis under it. Follows the header's VAT switch. #}
-{% macro optionPrice(exVat, uom, deal) %}
+{# from: "From" before a price that varies by option (the doors pages). #}
+{% macro optionPrice(exVat, uom, deal, from = false) %}
   {% for basis in ['ex', 'inc'] %}
     <div class="vat-{{ basis }} flex flex-col gap-0.5">
       <p class="flex flex-wrap items-baseline gap-x-1.5">
+        {% if from %}<span class="text-sm leading-5 text-ink-subtle">From</span>{% endif %}
         <span class="font-display text-display-xl font-bold {{ 'text-price-deal' if deal else 'text-primary' }}">{{ (exVat if basis == 'ex' else exVat | incVat) | gbp }}</span>
         <span class="text-sm leading-5 text-ink-subtle">{{ basis }}. VAT{% if uom %} / {{ uom }}{% endif %}</span>
       </p>
@@ -73,12 +83,13 @@
   {% endfor %}
 {% endmacro %}
 
-{% macro buyBox(p, loc) %}
+{# row: its desktop row – 3 when a card sits between it and the title block. #}
+{% macro buyBox(p, loc, row = 2) %}
   {% set c = p.card %}
   {% set uid = 'pdp-' ~ c.id %}
   {% set deal = c.badgeKind == 'deal' %}
   {% set selected = p.options.selected if (p.options and p.options.selected) else 0 %}
-  <div class="flex flex-col gap-6 border-t border-rule pt-8 lg:col-start-2 lg:row-start-2">
+  <div class="flex flex-col gap-6 border-t border-rule pt-8 lg:col-start-2 {{ 'lg:row-start-3' if row == 3 else 'lg:row-start-2' }}">
     {% if p.options %}
       {# Pills (library Swatch): the radio is the pill's outline, so it shows focus itself. #}
       <fieldset>
@@ -86,7 +97,7 @@
         <div class="mt-3 flex flex-wrap gap-2">
           {% for o in p.options.values %}
             <label class="relative inline-flex h-11 cursor-pointer items-center px-5 text-base leading-6 text-field-value has-checked:font-medium">
-              <input type="radio" name="{{ uid }}-option" value="{{ loop.index0 }}" data-label="{{ o.label }}" data-multiplier="{{ o.multiplier }}" data-uom="{{ o.uom }}" class="absolute inset-0 cursor-pointer appearance-none rounded-full border-2 border-rule bg-bg checked:border-primary" {% if loop.index0 == selected %}checked{% endif %} @change="onOption" />
+              <input type="radio" name="{{ uid }}-option" value="{{ loop.index0 }}" data-label="{{ o.label }}" data-multiplier="{{ o.multiplier }}" data-uom="{{ o.uom }}"{% if o.key is defined %} data-key="{{ o.key }}"{% endif %}{% if o.sizeIndex is defined %} data-size-index="{{ o.sizeIndex }}"{% endif %} class="absolute inset-0 cursor-pointer appearance-none rounded-full border-2 border-rule bg-bg checked:border-primary" {% if loop.index0 == selected %}checked{% endif %} @change="onOption" />
               <span class="pointer-events-none relative">{{ o.label }}</span>
             </label>
           {% endfor %}
@@ -98,18 +109,20 @@
       <h2 class="sr-only">Price</h2>
       {% if p.options %}
         {% for o in p.options.values %}
-          <div data-option-price="{{ loop.index0 }}" {% if loop.index0 != selected %}hidden{% endif %}>{{ optionPrice(c.price.exVat * o.multiplier, o.uom, deal) }}</div>
+          <div data-option-price="{{ loop.index0 }}" {% if loop.index0 != selected %}hidden{% endif %}>{{ optionPrice(c.price.exVat * o.multiplier, o.uom, deal, c.price.from) }}</div>
         {% endfor %}
       {% else %}
-        {{ optionPrice(c.price.exVat, p.uom, deal) }}
+        {{ optionPrice(c.price.exVat, p.uom, deal, c.price.from) }}
       {% endif %}
     </div>
 
     {# "How do you want it?" – shared quantity, Collect and Deliver panels (no price: it's above). #}
+    {% set opt = p.options.values[selected] if p.options else null %}
     <div>
       <h2 class="sr-only">How do you want it?</h2>
       {{ methodBuyBox({
-        id: c.id, name: c.name, uom: p.uom or 'each', mode: 'ex', followVat: true,
+        id: c.id, name: (c.name ~ ' – ' ~ opt.label) if (opt and p.options.inName) else c.name, baseName: c.name,
+        optionKey: opt.key if opt else '', uom: p.uom or 'each', mode: 'ex', followVat: true,
         price: c.price, collection: c.collection, delivery: c.delivery, branches: p.branches, item: c.item
       }, loc, true, 'pdp-', false) }}
     </div>
@@ -155,22 +168,24 @@
 {% macro pdpPage(p, loc) %}
   {% set c = p.card %}
   <div class="container-site pt-8 pb-20 lg:pt-10" x-data="initPdp" data-pdp data-name="{{ c.name }}" data-loc-scope data-loc-postcode="{{ loc.deliveryPostcode }}" data-loc-branch="{{ loc.collectionBranch }}">
-    {{ breadcrumb(['Home'].concat(p.breadcrumb, [c.name])) }}
-    {# Phones: title block, gallery, buying. Desktop: gallery left; title block and buying right. #}
-    <div class="mt-6 grid grid-cols-1 gap-8 lg:mt-10 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-10">
+    {{ breadcrumb(['Home'].concat(p.breadcrumb, [c.name]), p.crumbLinks or {}) }}
+    {# Phones: title block, gallery, buying, card. Desktop: gallery left; title block, card and buying right. #}
+    <div class="mt-6 grid grid-cols-1 gap-8 lg:mt-10 lg:grid-cols-2 {{ 'lg:grid-rows-[auto_auto_1fr]' if caller else 'lg:grid-rows-[auto_1fr]' }} lg:gap-x-10">
       <div class="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1">
         {{ rating(c) }}
         {# 40/48 as designed from 1024 px; smaller below (ASSUMPTION) so long names leave room for the gallery. #}
         <h1 class="font-display text-2xl leading-8 font-bold text-heading sm:text-display-lg lg:text-display-xl">{{ c.name }}</h1>
-        <p class="text-sm leading-5 text-ink-subtle">Item code: {{ p.sku }}</p>
+        {% if p.sku %}<p class="text-sm leading-5 text-ink-subtle">Item code: {{ p.sku }}</p>{% endif %}
         <div class="mt-3 flex flex-wrap gap-3">
           <button type="button" class="{{ buttonClasses('primary', false, 's', 'leading') | trim }}" @click="addToList">{{ uiIcon('plus', 20) }}Add to project list</button>
           <button type="button" class="{{ buttonClasses('tertiary', false, 's') | trim }}" @click="share">Share</button>
         </div>
       </div>
       {# Tablets: at most 560 px wide, so the image doesn't fill the screen (ASSUMPTION). #}
-      <div class="min-w-0 sm:max-w-[560px] lg:sticky lg:top-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-start">{{ gallery(p) }}</div>
-      {{ buyBox(p, loc) }}
+      <div class="min-w-0 sm:max-w-[560px] lg:sticky lg:top-6 lg:col-start-1 {{ 'lg:row-span-3' if caller else 'lg:row-span-2' }} lg:row-start-1 lg:max-w-none lg:self-start">{{ gallery(p) }}</div>
+      {{ buyBox(p, loc, 3 if caller else 2) }}
+      {# -mt-5: 12 px under the title block's buttons on desktop, as its own gaps. #}
+      {% if caller %}<div class="min-w-0 lg:col-start-2 lg:row-start-2 lg:-mt-5">{{ caller() }}</div>{% endif %}
     </div>
     {{ details(p) }}
     {{ branchModal(p, loc) }}

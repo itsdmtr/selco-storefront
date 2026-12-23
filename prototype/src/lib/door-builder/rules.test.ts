@@ -2,7 +2,6 @@ import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   DATA,
-  DATA_LABEL,
   LABELS,
   R22_SENTENCE,
   emptyJob,
@@ -38,6 +37,8 @@ import {
   r8InternalHinges,
   r9HingePads,
   sizeOptions,
+  handleOptions,
+  latchOptions,
   partsFor,
   stepsFor,
   summarise,
@@ -396,7 +397,7 @@ describe('flow and photos', () => {
 
   it('has a captured photo for every product, and the label says so', () => {
     const photos = new Set(
-      readdirSync(new URL('../../assets/door-builder/', import.meta.url)).map((f) =>
+      readdirSync(new URL('../../../public/site/img/door-builder/', import.meta.url)).map((f) =>
         f.replace(/\.jpg$/, ''),
       ),
     );
@@ -412,7 +413,6 @@ describe('flow and photos', () => {
       ...DATA.seals,
     ];
     expect(products.filter((p) => !photos.has(p.id)).map((p) => p.id)).toEqual([]);
-    expect(DATA_LABEL).toContain('Product data and photos captured from selcobw.com');
   });
 });
 
@@ -426,9 +426,11 @@ describe('door count', () => {
       sizeIndex: 0,
       wall: 'block-100',
       liningId: 'lining-firecheck-38x138',
-      doorFunction: 'lockable',
+      // Passage: a fire-suitable latch and its handles, so every part scales.
+      doorFunction: 'passage',
       route: 'parts',
-      handleId: 'handle-sandal-lock',
+      latchId: 'latch-dale-bt-63',
+      handleId: 'handle-sandal-latch',
       hingeId: 'hinge-fire-c7-102-cp',
       sealId: 'seal-intumescent-10',
       closerId: 'closer-union-size3',
@@ -466,7 +468,7 @@ describe('door count', () => {
     }
     const fire = summarise(fireParts(n)).lines.map((l) => l.part);
     expect(fire).toEqual(
-      expect.arrayContaining(['Door', 'Lining', 'Handles', 'Hinges', 'Intumescent strip']),
+      expect.arrayContaining(['Door', 'Lining', 'Latch', 'Handles', 'Hinges', 'Intumescent strip']),
     );
   });
 
@@ -516,21 +518,22 @@ describe('the three acceptance builds', () => {
       liningId: 'lining-firecheck-38x138',
       doorFunction: 'lockable',
       route: 'parts',
-      handleId: 'handle-sandal-lock',
       hingeId: 'hinge-fire-c7-102-cp',
       sealId: 'seal-intumescent-10',
     });
-    expect(partsFor(j)).toEqual(['route', 'latch', 'handle', 'hinges', 'fire']);
+    // No fire-suitable lock captured, so the lock and its handles go to the branch.
+    expect(partsFor(j)).toEqual(['route', 'latch', 'hinges', 'fire']);
     const s = summarise(j);
     expect(s.lines.find((l) => l.part === 'Intumescent strip')?.qty).toBe(12);
     expect(s.lines.find((l) => l.part === 'Hinges')?.qtyDetail).toBe(
       '4 packs of 3 = 12 hinges, 0 spare',
     );
     expect(s.fireStatement).toBe(R22_SENTENCE);
-    expect(s.notConfirmed.some((n) => n.includes('fire doors; ask in branch'))).toBe(true);
-    // 4 × 60.00 + 4 × 31.33 + 4 × 12.55 + 4 × 5.05 + 12 × 2.69
-    expect(s.totalExVat).toBe(468);
-    expect(s.totalIncVat).toBe(561.6);
+    expect(s.notConfirmed.some((n) => n.startsWith('No fire-suitable mortice lock'))).toBe(true);
+    expect(s.notConfirmed.some((n) => n.startsWith('Handles: ask in branch'))).toBe(true);
+    // 4 × 60.00 + 4 × 31.33 + 4 × 5.05 + 12 × 2.69
+    expect(s.totalExVat).toBe(417.8);
+    expect(s.totalIncVat).toBe(501.36);
   });
 
   it('Belize Oak FD30 686: no lining, the R4 message, send to branch', () => {
@@ -544,5 +547,85 @@ describe('the three acceptance builds', () => {
     const s = summarise(j);
     expect(s.notConfirmed.some((n) => n.startsWith('No confirmed lining found online'))).toBe(true);
     expect(s.outcome.outcome).toBe('branch');
+  });
+});
+
+// Every combination the builder offers was checked against the raw data
+// (18/12/2026); these cover the gaps that audit found.
+describe('compatibility', () => {
+  const internal = { doorType: 'internal' as const, doorId: 'door-hardboard-white', sizeIndex: 3 };
+  const fire = { doorType: 'fire' as const, doorId: 'door-primed-fd30', sizeIndex: 0 };
+  const external = { doorType: 'external' as const, doorId: 'door-external-plywood', sizeIndex: 0 };
+
+  it('a Jigtech pack gets no standard mortice latch: the latch is left to the branch', () => {
+    const o = latchOptions(
+      job({ ...internal, doorFunction: 'passage', route: 'pack', packId: 'pack-jigtech-vecta-sc' }),
+    );
+    expect(o.items).toEqual([]);
+    expect(o.notes.some((n) => n.basis === 'data-gap' && n.message.includes('Jigtech'))).toBe(true);
+  });
+
+  it('a pack’s extra hinges match the pack’s own hinges', () => {
+    const o = hingeOptions(
+      job({ ...internal, doorFunction: 'passage', route: 'pack', packId: 'pack-vscroll-latch-pc' }),
+    );
+    expect(o.unitsPerDoor).toBe(1);
+    expect(o.items.map((h) => h.id)).toEqual(['hinge-butt-75-cp']);
+  });
+
+  it('no matching hinge captured: none offered, with the gap and a way out', () => {
+    const o = hingeOptions(
+      job({ ...internal, doorFunction: 'passage', route: 'pack', packId: 'pack-zenith-sss' }),
+    );
+    expect(o.items).toEqual([]);
+    expect(o.notes.some((n) => n.basis === 'data-gap' && n.message.includes('2 per door'))).toBe(
+      true,
+    );
+    const two = hingeOptions(
+      job({
+        ...internal,
+        doorFunction: 'passage',
+        route: 'pack',
+        packId: 'pack-zenith-sss',
+        hingesPerDoor: 2,
+      }),
+    );
+    expect(two.unitsPerDoor).toBe(0);
+  });
+
+  it('without a pack, every non-fire hinge is still offered', () => {
+    const o = hingeOptions(job({ ...internal, doorFunction: 'passage', route: 'parts' }));
+    expect(o.items.length).toBe(DATA.hinges.filter((h) => !h.fireRated).length);
+  });
+
+  it('handles on a fire door are flagged as not stated fire suitable', () => {
+    const j = job({
+      ...fire,
+      doorFunction: 'passage',
+      route: 'parts',
+      handleId: 'handle-sandal-latch',
+    });
+    expect(handleOptions(j).notes.some((n) => n.basis === 'data-gap')).toBe(true);
+    expect(
+      summarise(j).notConfirmed.some((g) => g.includes('not stated as suitable for fire doors')),
+    ).toBe(true);
+  });
+
+  it('lockable fire door as separate parts: no lock captured, so handles go to the branch too', () => {
+    const j = job({ ...fire, doorFunction: 'lockable', route: 'parts' });
+    expect(latchOptions(j).items).toEqual([]);
+    expect(partsFor(j)).not.toContain('handle');
+    expect(summarise(j).notConfirmed.some((g) => g.startsWith('Handles: ask in branch'))).toBe(
+      true,
+    );
+    // The fire door kit is still the way to buy it all.
+    expect(packOptions(j).confirmed.map((p) => p.id)).toContain('kit-union-fire-sashlock');
+  });
+
+  it('external doors: handles not stated for external use are flagged; Sandal says it is', () => {
+    const o = handleOptions(job({ ...external, doorFunction: 'lockable', route: 'parts' }));
+    const gap = o.notes.find((n) => n.basis === 'data-gap')!;
+    expect(gap.message).toContain('Victorian Scroll');
+    expect(gap.message).not.toContain('Sandal');
   });
 });

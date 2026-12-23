@@ -1,11 +1,11 @@
 {#
-  Door builder: five screens (Job, Door, Lining, Function, Parts list), one
+  Door builder: five screens (Door type, Size & door, Lining, Function, Parts list), one
   macro each. Parts that vary are sections inside a screen: hardware on
   Function, fire strips on Lining. Sections that don't apply are left out by
   rules.partsFor, never shown disabled.
   PRD: none – door builder concept (docs/door-builder/).
 #}
-{% from "partials/site/door-builder/bits.njk" import countStepper, notes, productCard, productChoices, simpleChoices, groupHeading, vatPrice, vatAmount, totalRows %}
+{% from "partials/site/door-builder/bits.njk" import countStepper, rulesButton, rulesDialog, productCard, productChoices, simpleChoices, groupHeading, vatPrice, vatAmount, totalRows %}
 {% from "partials/button.njk" import buttonClasses %}
 {% from "partials/site/ui-icon.njk" import uiIcon %}
 {% from "partials/icon.njk" import icon %}
@@ -16,7 +16,7 @@
   choice and shows this message there. The section's group is described by it.
 #}
 {% macro missing(key) %}data-missing="{{ key }}" aria-describedby="db-missing-{{ key }}"{% endmacro %}
-{% macro missingNote(key) %}<p id="db-missing-{{ key }}" class="mb-3 flex items-start gap-1.5 font-bold text-error" x-show="err.{{ key }}">{{ icon('alert-circle', 18, '', 'mt-0.5 shrink-0') }}<span x-text="err.{{ key }}"></span></p>{% endmacro %}
+{% macro missingNote(key) %}<p id="db-missing-{{ key }}" class="motion-enter mb-3 flex items-start gap-1.5 font-bold text-error" x-show="err.{{ key }}">{{ icon('alert-circle', 18, '', 'mt-0.5 shrink-0') }}<span x-text="err.{{ key }}"></span></p>{% endmacro %}
 
 {#
   Text styles, kept few: the screen heading (h2); one section heading for
@@ -24,54 +24,47 @@
   section (subLegend); body text and text-sm for notes and details.
   A choice is never repeated back under its own question.
 #}
-{% macro legend(text) %}<legend class="mb-3"><h3 class="font-display text-xl font-bold text-heading">{{ text }}</h3></legend>{% endmacro %}
+{# rules: [list, id] adds the rules info button; the fieldset then needs aria-labelledby="<id>-heading". #}
+{% macro legend(text, rules = null) %}<legend class="mb-3{% if rules %} flex items-center gap-1{% endif %}"><h3 {% if rules %}id="{{ rules[1] }}-heading" {% endif %}class="font-display text-xl font-bold text-heading">{{ text }}</h3>{% if rules %}{{ rulesButton(rules[0], rules[1]) }}{% endif %}</legend>{% if rules %}{{ rulesDialog(rules[0], rules[1], text) }}{% endif %}{% endmacro %}
 {% macro subLegend(text) %}<legend class="mb-3 font-bold text-ink-strong">{{ text }}</legend>{% endmacro %}
 
 {% macro stepJob() %}
-  <div class="flex flex-col gap-6" x-show="show.job">
+  <div class="motion-fade flex flex-col gap-6" x-show="show.job">
     <fieldset class="scroll-mt-6" {{ missing('doorType') }}>
       {{ legend('Door type') }}
       {{ missingNote('doorType') }}
       {{ simpleChoices('doorTypes', 'doorType', 'db-door-type') }}
     </fieldset>
-    {{ countStepper('db-count', 'Number of identical doors', 'Every door in this job is the same size, with the same parts. You can change this later from the total.') }}
   </div>
 {% endmacro %}
 
+{# Size first – every size this door type comes in – then the doors made in that size. #}
 {% macro stepDoor() %}
-  <div class="flex flex-col gap-6" x-show="show.door">
-    {{ notes('doorNotes') }}
-    <fieldset class="scroll-mt-6" {{ missing('door') }}>
-      {{ legend('Door and size') }}
+  <div class="motion-fade flex flex-col gap-6" x-show="show.door">
+    <fieldset class="scroll-mt-6" {{ missing('size') }}>
+      {{ legend('Size') }}
+      <p class="-mt-2 mb-3 text-sm text-fg">Height x width x thickness. You’ll see the doors made in the size you choose.</p>
+      {{ missingNote('size') }}
+      {# Pills, as on the product page (pdp.njk): the radio is the pill's outline, so it shows focus itself. #}
+      <ul class="flex flex-wrap gap-2">
+        <template x-for="s in sizes" :key="s.id">
+          <li>
+            <label class="relative inline-flex h-11 cursor-pointer items-center gap-2 px-5 text-base leading-6 text-field-value has-checked:font-medium">
+              <input type="radio" name="db-size" data-field="sizeKey" :value="s.value" :checked="s.selected" @change="choose" class="absolute inset-0 cursor-pointer appearance-none rounded-full border-2 border-rule bg-bg checked:border-primary" />
+              <span class="pointer-events-none relative" x-text="s.text"></span>
+              <span class="pointer-events-none relative text-sm font-normal text-ink-subtle">(<span x-text="s.countText"></span>)</span>
+            </label>
+          </li>
+        </template>
+      </ul>
+    </fieldset>
+    <fieldset class="motion-enter scroll-mt-6" x-show="hasSize" {{ missing('door') }} aria-labelledby="db-rules-door-heading">
+      <legend class="mb-3 flex items-center gap-1"><h3 id="db-rules-door-heading" class="font-display text-xl font-bold text-heading" x-text="doorsHeading"></h3>{{ rulesButton('doorNotes', 'db-rules-door') }}</legend>
+      {{ rulesDialog('doorNotes', 'db-rules-door', 'Doors') }}
       {{ missingNote('door') }}
-      {# The chosen door's card opens to show its sizes. #}
       <ul class="flex flex-col gap-3">
         <template x-for="p in doors" :key="p.id">
-          <li class="choice-group">
-            {{ productCard('doorId', 'db-door') }}
-            <template x-if="p.selected">
-              <fieldset class="flex scroll-mt-6 flex-col gap-3 border-t border-rule p-4" {{ missing('size') }}>
-                <legend class="float-left mb-1 font-bold text-ink-strong">Size (height x width x thickness)</legend>
-                <div class="clear-left">{{ missingNote('size') }}</div>
-                {# Pills, as on the product page (pdp.njk): the radio is the pill's outline, so it shows focus itself. #}
-                <ul class="clear-left flex flex-wrap gap-2">
-                  <template x-for="s in sizes" :key="s.id">
-                    <li>
-                      <label class="relative inline-flex h-11 cursor-pointer items-center px-5 text-base leading-6 text-field-value has-checked:font-medium has-disabled:cursor-not-allowed has-disabled:text-ink-subtle">
-                        <input type="radio" name="db-size" data-field="sizeIndex" :value="s.value" :checked="s.selected" :disabled="s.blocked" @change="choose" class="absolute inset-0 cursor-pointer appearance-none rounded-full border-2 border-rule bg-bg checked:border-primary disabled:cursor-not-allowed disabled:border-dashed disabled:bg-surface" />
-                        <span class="pointer-events-none relative" x-text="s.text"></span>
-                      </label>
-                    </li>
-                  </template>
-                </ul>
-                <div class="flex flex-col gap-2" x-show="hasSizeWarnings">
-                  <template x-for="w in sizeWarnings" :key="w">
-                    <p class="text-sm"><span class="tag mr-1" data-tone="data-gap">Size warning</span> <span x-text="w"></span></p>
-                  </template>
-                </div>
-              </fieldset>
-            </template>
-          </li>
+          <li class="choice-group">{{ productCard('doorId', 'db-door') }}</li>
         </template>
       </ul>
     </fieldset>
@@ -79,15 +72,15 @@
 {% endmacro %}
 
 {% macro stepLining() %}
-  <div class="flex flex-col gap-6" x-show="show.lining">
-    <fieldset class="scroll-mt-6" x-show="lining.asksWall" {{ missing('wall') }}>
+  <div class="motion-fade flex flex-col gap-6" x-show="show.lining">
+    <fieldset class="motion-enter scroll-mt-6" x-show="lining.asksWall" {{ missing('wall') }}>
       {{ legend('What kind of wall is the door going in?') }}
       {{ missingNote('wall') }}
       {{ simpleChoices('lining.walls', 'wall', 'db-wall', 'sm:grid-cols-2') }}
     </fieldset>
-    {{ notes('lining.notes') }}
-    <fieldset class="flex scroll-mt-6 flex-col gap-4" x-show="lining.showLists" {{ missing('lining') }}>
-      <legend class="mb-3"><h3 class="font-display text-xl font-bold text-heading" x-text="lining.heading"></h3></legend>
+    <fieldset class="motion-enter flex scroll-mt-6 flex-col gap-4" x-show="lining.showLists" {{ missing('lining') }} aria-labelledby="db-rules-lining-heading">
+      <legend class="mb-3 flex items-center gap-1"><h3 id="db-rules-lining-heading" class="font-display text-xl font-bold text-heading" x-text="lining.heading"></h3>{{ rulesButton('lining.notes', 'db-rules-lining') }}</legend>
+      {{ rulesDialog('lining.notes', 'db-rules-lining', 'Door lining') }}
       {{ missingNote('lining') }}
       {# One list: confirmed linings first, then those whose size isn't confirmed (tagged), then "without". #}
       {{ productChoices('lining.choices', 'liningId', 'db-lining', 'lining.offerNone', 'lining.noneSelected', 'No lining – ask in branch', 'Continue without a lining and get one in branch.') }}
@@ -101,13 +94,12 @@
 {% endmacro %}
 
 {% macro stepFunction() %}
-  <div class="flex flex-col gap-6" x-show="show.function">
-    <fieldset class="scroll-mt-6" {{ missing('function') }}>
-      {{ legend('What does the door need to do?') }}
+  <div class="motion-fade flex flex-col gap-6" x-show="show.function">
+    <fieldset class="scroll-mt-6" {{ missing('function') }} aria-labelledby="db-rules-function-heading">
+      {{ legend('What does the door need to do?', ['functionNotes', 'db-rules-function']) }}
       {{ missingNote('function') }}
       {{ simpleChoices('functions', 'doorFunction', 'db-function') }}
     </fieldset>
-    {{ notes('functionNotes') }}
     {{ sectionRoute() }}
     {{ sectionLatch() }}
     {{ sectionHandle() }}
@@ -117,46 +109,42 @@
 {% endmacro %}
 
 {% macro sectionRoute() %}
-  <div class="flex flex-col gap-6 border-t border-rule pt-6" x-show="sec.route">
-    <fieldset class="scroll-mt-6" {{ missing('route') }}>
-      {{ legend('Handles: pack or separate parts?') }}
+  <div class="motion-enter flex flex-col gap-6 border-t border-rule pt-6" x-show="sec.route">
+    <fieldset class="scroll-mt-6" {{ missing('route') }} aria-labelledby="db-rules-pack-heading">
+      {{ legend('Handles: pack or separate parts?', ['packs.rules', 'db-rules-pack']) }}
       {{ missingNote('route') }}
       {{ simpleChoices('routes', 'route', 'db-route', 'sm:grid-cols-2') }}
     </fieldset>
-    <div class="flex flex-col gap-4" x-show="showPacks">
-      {{ notes('packs.notes') }}
+    <div class="motion-enter flex flex-col gap-4" x-show="showPacks">
       <fieldset class="flex scroll-mt-6 flex-col gap-4" {{ missing('pack') }}>
         <legend class="sr-only">Pack</legend>
         {{ missingNote('pack') }}
-        <div x-show="packs.hasConfirmed">{{ productChoices('packs.confirmed', 'packId', 'db-pack') }}</div>
-        <div class="flex flex-col gap-3" x-show="packs.hasUnconfirmed">
+        <div class="motion-enter" x-show="packs.hasConfirmed">{{ productChoices('packs.confirmed', 'packId', 'db-pack') }}</div>
+        <div class="motion-enter flex flex-col gap-3" x-show="packs.hasUnconfirmed">
           <p class="font-bold text-ink-strong">Door thickness not confirmed</p>
           {{ productChoices('packs.unconfirmed', 'packId', 'db-pack') }}
         </div>
       </fieldset>
-      {{ notes('packs.effectNotes') }}
     </div>
   </div>
 {% endmacro %}
 
 {% macro sectionLatch() %}
-  <div class="flex flex-col gap-4 border-t border-rule pt-6" x-show="sec.latch">
-    <fieldset class="flex scroll-mt-6 flex-col gap-3" {{ missing('latch') }}>
-      {{ legend('Latch or lock') }}
+  <div class="motion-enter flex flex-col gap-4 border-t border-rule pt-6" x-show="sec.latch">
+    <fieldset class="flex scroll-mt-6 flex-col gap-3" {{ missing('latch') }} aria-labelledby="db-rules-latch-heading">
+      {{ legend('Latch or lock', ['latch.notes', 'db-rules-latch']) }}
       {{ missingNote('latch') }}
-      {{ notes('latch.notes') }}
       {{ productChoices('latch.items', 'latchId', 'db-latch', 'latch.offerNone', 'latch.noneSelected', 'No latch or lock – ask in branch', 'Continue without one and get it in branch.') }}
     </fieldset>
   </div>
 {% endmacro %}
 
 {% macro sectionHandle() %}
-  <div class="flex scroll-mt-6 flex-col gap-4 border-t border-rule pt-6" x-show="sec.handle" data-missing="handle">
-    {{ groupHeading('Handles') }}
+  <div class="motion-enter flex scroll-mt-6 flex-col gap-4 border-t border-rule pt-6" x-show="sec.handle" data-missing="handle">
+    {{ groupHeading('Handles', ['handle.notes', 'db-rules-handle']) }}
     {{ missingNote('handle') }}
-    {{ notes('handle.notes') }}
     <template x-for="f in handle.families" :key="f.id">
-      <fieldset class="flex flex-col gap-3" aria-describedby="db-missing-handle">
+      <fieldset class="motion-enter flex flex-col gap-3" aria-describedby="db-missing-handle">
         <legend class="mb-3 font-bold text-ink-strong" x-text="f.family"></legend>
         {{ productChoices('f.variants', 'handleId', 'db-handle') }}
       </fieldset>
@@ -165,30 +153,27 @@
 {% endmacro %}
 
 {% macro sectionHinges() %}
-  <div class="flex flex-col gap-4 border-t border-rule pt-6" x-show="sec.hinges">
-    {{ groupHeading('Hinges') }}
-    {{ notes('hinges.notes') }}
-    <fieldset x-show="hinges.canChangePerDoor">
+  <div class="motion-enter flex flex-col gap-4 border-t border-rule pt-6" x-show="sec.hinges">
+    {{ groupHeading('Hinges', ['hinges.rules', 'db-rules-hinges']) }}
+    <fieldset class="motion-enter" x-show="hinges.canChangePerDoor">
       {{ subLegend('Hinges per door') }}
       {{ simpleChoices('hinges.perDoorOptions', 'hingesPerDoor', 'db-hpd', 'sm:grid-cols-2') }}
     </fieldset>
-    <p class="text-fg" x-show="hinges.hasHingeText" x-text="hinges.hingeText"></p>
-    <fieldset class="scroll-mt-6" x-show="hinges.needed" {{ missing('hinges') }}>
+    <p class="motion-enter text-fg" x-show="hinges.hasHingeText" x-text="hinges.hingeText"></p>
+    <fieldset class="motion-enter scroll-mt-6" x-show="hinges.needed" {{ missing('hinges') }}>
       <legend class="sr-only">Choose hinges</legend>
       {{ missingNote('hinges') }}
-      {{ productChoices('hinges.items', 'hingeId', 'db-hinge') }}
+      {{ productChoices('hinges.items', 'hingeId', 'db-hinge', 'hinges.offerNone', 'hinges.noneSelected', 'No extra hinge – ask in branch', 'Get one to match the pack’s hinges in branch.') }}
     </fieldset>
-    {{ notes('hinges.padNotes') }}
-    <p class="text-sm text-fg" x-show="hinges.hasMaths"><span class="tag" data-tone="derived">Worked out from product data</span> <span x-text="hinges.mathsText"></span> <span class="text-xs text-ink-subtle">Rule R21</span></p>
+    <p class="motion-enter text-sm text-fg" x-show="hinges.hasMaths"><span class="tag" data-tone="derived">Worked out from product data</span> <span x-text="hinges.mathsText"></span> <span class="text-xs text-ink-subtle">Rule R21</span></p>
   </div>
 {% endmacro %}
 
 {% macro sectionStrips() %}
-  <div class="flex flex-col gap-4 border-t border-rule pt-6" x-show="sec.strips">
-    <fieldset class="flex scroll-mt-6 flex-col gap-3" {{ missing('seal') }}>
-      {{ legend('Intumescent strip (required for a fire door)') }}
+  <div class="motion-enter flex flex-col gap-4 border-t border-rule pt-6" x-show="sec.strips">
+    <fieldset class="flex scroll-mt-6 flex-col gap-3" {{ missing('seal') }} aria-labelledby="db-rules-seal-heading">
+      {{ legend('Intumescent strip (required for a fire door)', ['fire.sealNotes', 'db-rules-seal']) }}
       {{ missingNote('seal') }}
-      {{ notes('fire.sealNotes') }}
       {{ productChoices('fire.seals', 'sealId', 'db-seal') }}
       <p class="text-sm text-fg" x-text="fire.stripsText"></p>
     </fieldset>
@@ -196,22 +181,22 @@
 {% endmacro %}
 
 {% macro sectionCloser() %}
-  <div class="flex flex-col gap-4 border-t border-rule pt-6" x-show="sec.closer">
-    <fieldset class="flex flex-col gap-3">
-      {{ legend('Door closer (optional, where required)') }}
-      {{ notes('fire.closerNotes') }}
+  <div class="motion-enter flex flex-col gap-4 border-t border-rule pt-6" x-show="sec.closer">
+    <fieldset class="flex flex-col gap-3" aria-labelledby="db-rules-closer-heading">
+      {{ legend('Door closer (optional, where required)', ['fire.closerNotes', 'db-rules-closer']) }}
       {{ productChoices('fire.closers', 'closerId', 'db-closer', 'fire.closerStep', 'fire.noCloser', 'No closer', 'Not required at this door.') }}
     </fieldset>
   </div>
-  <p class="border-t border-rule pt-6 text-fg" x-show="sec.kitCloser">The fire door kit includes a closer.</p>
+  <p class="motion-enter border-t border-rule pt-6 text-fg" x-show="sec.kitCloser">The fire door kit includes a closer.</p>
 {% endmacro %}
 
 {#
   Parts list. Left: the parts, then quieter extras. Right (below on phones):
   the total with the door count, then how to get it – Collect and Deliver as
   on the product page (partials/buy-box.njk methodPanel), each adding every
-  part to the basket – or, when a part can't be bought online, the branch
-  quote. ASSUMPTION: the door data has no stock, so the panels say so.
+  part to the basket. ASSUMPTIONS: the door data has no stock, so the panels
+  say so; parts the data has as branch order only are added like the rest
+  (the brief's branch quote, rule R20, isn't shown in this concept).
 #}
 {% macro fulfilPanel(key) %}
   {% set isC = key == 'collection' %}
@@ -228,13 +213,13 @@
       {{ icon('store' if isC else 'truck', 18) }}<span x-text="fulfil.{{ k }}Label">{{ 'Collect' if isC else 'Deliver' }} all</span>
     </button>
     <div id="db-{{ k }}-status" role="status" class="text-sm">
-      <p class="flex items-start gap-1.5 text-success" x-show="fulfil.{{ k }}Added" x-cloak>{{ icon('check', 16, '', 'mt-0.5 shrink-0') }}<span><span x-text="fulfil.{{ k }}AddedText"></span> <button type="button" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4" @click="openBasket">View basket</button></span></p>
+      <p class="motion-enter flex items-start gap-1.5 text-success" x-show="fulfil.{{ k }}Added" x-cloak>{{ icon('check', 16, '', 'mt-0.5 shrink-0') }}<span><span x-text="fulfil.{{ k }}AddedText"></span> <button type="button" class="inline-flex min-h-(--size-target-min) items-center text-ink underline underline-offset-4" @click="openBasket">View basket</button></span></p>
     </div>
   </section>
 {% endmacro %}
 
 {% macro stepSummary() %}
-  <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]" x-show="show.summary">
+  <div class="motion-fade grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]" x-show="show.summary">
     <div class="flex min-w-0 flex-col gap-8">
       <ul class="flex flex-col border-t border-rule" aria-label="Parts">
         <template x-for="l in summary.lines" :key="l.key">
@@ -256,7 +241,7 @@
         </template>
       </ul>
 
-      <p class="border-l-2 border-warning pl-3 text-sm text-fg" x-show="summary.isFire">Fire door: <span x-text="summary.fireStatement"></span></p>
+      <p class="motion-enter border-l-2 border-warning pl-3 text-sm text-fg" x-show="summary.isFire">Fire door: <span x-text="summary.fireStatement"></span></p>
 
       {# Secondary actions: quiet, so Collect / Deliver stay the main actions. #}
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -292,19 +277,10 @@
         <p class="sr-only" role="status" x-text="countStatus"></p>
       </div>
 
-      <div class="flex flex-col gap-3" x-show="summary.basket">
+      <div class="flex flex-col gap-3">
         <h3 class="sr-only">How do you want it?</h3>
         {{ fulfilPanel('collection') }}
         {{ fulfilPanel('delivery') }}
-      </div>
-
-      <div class="flex flex-col gap-3 rounded-lg border border-border p-4" x-show="summary.branch">
-        <div id="db-branch-why" class="flex flex-col gap-1 text-sm text-fg">
-          <h3 class="font-bold text-ink-strong">This list ends in a quote from your branch</h3>
-          <template x-for="r in summary.reasons" :key="r"><p x-text="r"></p></template>
-        </div>
-        <button type="button" class="{{ buttonClasses('primary', true) | trim }}" @click="sendToBranch" aria-describedby="db-branch-why">Send list to branch for a quote</button>
-        <p role="status" class="text-sm font-bold text-ink-strong" x-text="confirmation"></p>
       </div>
     </section>
   </div>

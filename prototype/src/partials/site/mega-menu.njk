@@ -92,9 +92,10 @@
                   <section id="mega-sub-{{ ci }}-{{ loop.index0 }}" aria-labelledby="mega-sub-{{ ci }}-{{ loop.index0 }}-title" data-mega-panel="sub-{{ ci }}-{{ loop.index0 }}" hidden>
                     {{ columnHead(s.label, 'mega-sub-' ~ ci ~ '-' ~ loop.index0 ~ '-title') }}
                     <ul>
-                      <li><a href="/site/listing.html" class="{{ linkClasses() }}" @keydown="onKey">Shop all</a></li>
+                      {# s.href: a category with its own listing (Doors – the door builder concept's). #}
+                      <li><a href="{{ s.href or '/site/listing.html' }}" class="{{ linkClasses() }}" @keydown="onKey">Shop all</a></li>
                       {% for g in s.children %}
-                        <li><a href="/site/listing.html" class="{{ linkClasses() }}" @keydown="onKey">{{ g }}</a></li>
+                        <li><a href="{{ (s.childHrefs and s.childHrefs[g]) or '/site/listing.html' }}" class="{{ linkClasses() }}" @keydown="onKey">{{ g }}</a></li>
                       {% endfor %}
                       {# Feature links (e.g. the door builder) after the category's lists. #}
                       {% for l in s.links %}

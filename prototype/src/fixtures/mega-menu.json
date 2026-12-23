@@ -417,6 +417,12 @@
       "children": [
         {
           "label": "Doors",
+          "href": "/site/doors.html",
+          "childHrefs": {
+            "Internal Doors": "/site/doors.html#doors-internal",
+            "External Doors": "/site/doors.html#doors-external",
+            "Fire Doors": "/site/doors.html#doors-fire"
+          },
           "children": ["Internal Doors", "External Doors", "Door Frames & Lining", "Fire Doors"],
           "links": [["Build the complete door", "/site/door-builder.html"]]
         },
